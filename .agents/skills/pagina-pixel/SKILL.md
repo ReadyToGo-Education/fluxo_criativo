@@ -13,7 +13,7 @@ Instala o Meta Pixel em uma página HTML existente. Não regenera nada da copy, 
 
 ## Quando Usar
 
-- Depois de gerar a página com `/copy-pagina` ou `/ht-pagina-inscricao`.
+- Depois de gerar a página com `/copy-pagina`.
 - Quando o usuário disser "instala o pixel", "coloca o pixel da Meta", "preciso rastrear conversão", "preciso medir Lead".
 - Antes de subir tráfego pago. Sem pixel, sem otimização de campanha.
 
@@ -23,7 +23,9 @@ Instala o Meta Pixel em uma página HTML existente. Não regenera nada da copy, 
 
 Leia `meus-produtos/.ativo` e `meus-produtos/{ativo}/resumo-produto.md` (se não existir, gere conforme o CLAUDE.md).
 
-Leia o `.env` da raiz do projeto e verifique `META_PIXEL_ID`. Se já estiver preenchido, use direto e confirme com o aluno antes de seguir. Se estiver vazio ou ausente, peça na pergunta 2.
+Verifique `META_PIXEL_ID` no `.env` da raiz do projeto sem abrir o arquivo (nunca usar Read, Edit ou Write no `.env`, seção "LEITURA SEGURA DO .env" do CLAUDE.md). O ID do pixel não é segredo, então pode ser lido com `grep "^META_PIXEL_ID=" .env | cut -d= -f2-`. Se já estiver preenchido, use direto e confirme com o aluno antes de seguir. Se estiver vazio ou ausente, peça na pergunta 2.
+
+Se a página não for um HTML do projeto (checkout Hotmart, Kiwify, Cartpanda, WordPress, Hotmart Pages, Elementor, Lovable), siga o guia `references/pixel-plataformas.md` em vez dos passos 3 a 5. Regra que vale para todas: nunca instalar o mesmo pixel duas vezes no mesmo funil (ex.: código no `<head>` e plugin ao mesmo tempo).
 
 ### 2. Coletar dados (uma pergunta por vez)
 
@@ -41,7 +43,11 @@ Encontrei o Pixel ID {valor} salvo no .env.
 2. Trocar por outro
 ```
 
-Quando o usuário colar um Pixel novo, valide que tem só dígitos e entre 15 e 16 caracteres. Salve em `META_PIXEL_ID` no `.env` da raiz do projeto. Se a chave já existir vazia, atualize o valor; se não existir, adicione a linha. Nunca duplicar a chave. O mesmo Pixel é reaproveitado por `/trafego-criar-campanha`.
+Quando o usuário colar um Pixel novo, valide que tem só dígitos e entre 15 e 16 caracteres. Salve em `META_PIXEL_ID` no `.env` da raiz do projeto pelo comando de gravação simples (item 4 da "LEITURA SEGURA DO .env"), que apaga a linha antiga, inclusive a vazia, e acrescenta a nova sem imprimir nada:
+```bash
+touch .env && sed -i '/^META_PIXEL_ID=/d' .env && { [ -z "$(tail -c1 .env)" ] || echo >> .env; } && printf 'META_PIXEL_ID=%s\n' "<id>" >> .env
+```
+Assim a chave nunca fica duplicada. O mesmo Pixel é reaproveitado por `/trafego-criar-campanha`.
 
 **Pergunta 3. Qual o tipo dessa página?**
 1. Página de vendas (PageView + ViewContent + InitiateCheckout no clique do CTA)
@@ -54,7 +60,28 @@ Quando o usuário colar um Pixel novo, valide que tem só dígitos e entre 15 e 
 1. Não, só o pixel no navegador (padrão pra começar)
 2. Sim, tenho Access Token
 
-Se 2, peça o Access Token e o Test Event Code (opcional). Salve no `.env` como `META_PIXEL_CAPI_TOKEN` e `META_PIXEL_TEST_EVENT_CODE`. Confirme antes que o `.env` está no `.gitignore` (token é sensível). Se já houver valores nessas chaves, mostre os atuais e pergunte se quer sobrescrever.
+Se 2, antes de pedir qualquer coisa:
+
+1. Confirme que o `.env` está no `.gitignore` com `git check-ignore -q .env && echo "protegido" || echo "fora do gitignore"`. Se estiver fora, avise o aluno e não grave o token até corrigir.
+2. Cheque se já existe token, sem mostrar o valor:
+   ```bash
+   grep -q "^META_PIXEL_CAPI_TOKEN=." .env && echo "presente" || echo "ausente"
+   ```
+   Mostre ao aluno só "presente" ou "ausente". Se presente, pergunte:
+   ```
+   Já existe um token da API de Conversões salvo.
+   1. Manter o atual
+   2. Trocar por outro
+   ```
+
+Peça então o Access Token (só se ausente ou se o aluno escolheu trocar) e o Test Event Code (opcional). Grave o token pelo item 4 da "LEITURA SEGURA DO .env", em duas chamadas `Bash` separadas:
+
+- Primeira chamada, sem o valor: `touch .env && sed -i '/^META_PIXEL_CAPI_TOKEN=/d' .env && { [ -z "$(tail -c1 .env)" ] || echo >> .env; }`
+- Segunda chamada, só o acréscimo: `printf 'META_PIXEL_CAPI_TOKEN=%s\n' "<valor colado>" >> .env`. Nada mais vai nessa chamada.
+
+Depois, confirme só com "salvo". Nunca repita, ecoe ou mostre o token, nem mascarado por inteiro.
+
+O `META_PIXEL_TEST_EVENT_CODE` não é segredo: grave pelo comando de gravação simples do item 4 (`touch .env && sed -i '/^META_PIXEL_TEST_EVENT_CODE=/d' .env && { [ -z "$(tail -c1 .env)" ] || echo >> .env; } && printf 'META_PIXEL_TEST_EVENT_CODE=%s\n' "<código>" >> .env`).
 
 ### 3. Gerar o snippet
 
@@ -154,6 +181,7 @@ Como testar:
 1. Abra a página no Chrome
 2. Instale a extensão "Meta Pixel Helper"
 3. Clique no ícone, deve mostrar 1 pixel ativo e os eventos disparando
+4. Para conferir o funil inteiro (vendas, checkout e obrigado), use o roteiro de validação manual do /trafego-pixel
 
 Próximo passo sugerido:
 - /pagina-checkout         (preparar integração de checkout)
@@ -163,9 +191,10 @@ Próximo passo sugerido:
 
 ## Regras
 
-- Nunca peça login ou senha do Facebook Business. Só o Pixel ID e, se for o caso, o Access Token, que o usuário cola no chat.
+- Nunca peça login ou senha do Facebook Business. Só o Pixel ID e, se for o caso, o Access Token, que o usuário cola no chat. O token colado vai direto para o `.env` pelas duas chamadas do passo 2 e nunca é repetido na resposta.
+- Nunca instale o mesmo pixel duas vezes no mesmo funil (código no `<head>` e plugin, ou página e plataforma cobrindo a mesma URL). Guia por plataforma em `references/pixel-plataformas.md`.
 - Nunca inclua eventos sem que façam sentido pro tipo de página. Sem evento "Purchase" em página de vendas, por exemplo.
 - Nunca duplique pixel sem perguntar.
 - Sempre gere backup antes de sobrescrever.
-- Pixel ID e Access Token ficam no `.env` da raiz do projeto. O `.env` precisa estar no `.gitignore` (se não estiver, avisar o usuário antes de salvar o token). O Pixel ID é público, mas o `META_PIXEL_CAPI_TOKEN` é sensível e nunca deve ser commitado. Ao gravar, usar a forma `CHAVE=VALOR` numa única linha, sem aspas e sem espaços ao redor do `=`. Se a chave já existir no `.env`, atualizar o valor existente (não duplicar a linha).
+- Pixel ID e Access Token ficam no `.env` da raiz do projeto. O `.env` precisa estar no `.gitignore` (se não estiver, avisar o usuário antes de salvar o token). O Pixel ID é público, mas o `META_PIXEL_CAPI_TOKEN` é sensível e nunca deve ser commitado nem exibido. Nunca abrir o `.env` com Read, Edit ou Write, nem usar `cat` ou `grep` que imprima a linha do token. Presença do token: só `grep -q "^META_PIXEL_CAPI_TOKEN=." .env`. Gravação: sempre pelo item 4 da "LEITURA SEGURA DO .env" (apaga a linha antiga e acrescenta a nova, na forma `CHAVE=VALOR` sem aspas), o que já evita linha duplicada.
 - Não use travessão em nenhum texto exibido ao usuário.

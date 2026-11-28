@@ -14,7 +14,7 @@ Roda uma auditoria de performance em uma página HTML que já existe no projeto 
 
 ## Quando Usar
 
-- Logo após gerar uma página com `/copy-pagina` ou `/ht-pagina-inscricao`.
+- Logo após gerar uma página com `/copy-pagina`.
 - Quando o usuário disser "audita essa página", "tá lenta", "melhora o PageSpeed", "otimiza essa página", "deixa essa página leve".
 - Antes de instalar Pixel ou publicar via Lovable. Página rápida primeiro, tracking depois.
 

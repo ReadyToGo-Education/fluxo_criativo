@@ -54,6 +54,8 @@ A skill nunca prossegue sem essa validação passar.
 [9]  Duplicar com variação               copia o que já existe mudando 1 coisa
 [10] Campanha de remarketing             fluxo composto: público + campanha
 [11] Ler resultado de teste              lê no 7º dia, classifica, registra o aprendizado
+[12] Teste geográfico da vencedora       5 capitais de maior PIB vs resto do país
+[13] Teste demográfico da vencedora      gênero e faixa de idade em cópias separadas
 
 Digite o número:
 ```
@@ -97,6 +99,9 @@ Se 3: seguir para o Passo 3.
 | [9] | `sub-skills/duplicar-variando.md` |
 | [10] | `sub-skills/campanha-remarketing.md` (junta `/trafego-publicos` e `/trafego-criar-campanha`, no modo lote pré-aprovado) |
 | [11] | `sub-skills/leitura-resultado.md` (lê no 7º dia, classifica, registra) |
+| [12] e [13] | seção 1.1 da SKILL (acha a campanha vencedora, cria as cópias PAUSED variando só a região ou só o público, com um único bloco 🛡️ para o lote) |
+
+> **Opções [12] e [13]:** a seção 1.1 da SKILL tem o próprio fluxo de 4 passos (vencedora, variações, bloco 🛡️ único, documento de hipótese). Seguir por ele no lugar dos Passos 3 a 6.
 
 > **Opção [11]:** pular os Passos 3 a 6. A `leitura-resultado.md` tem o próprio fluxo de 8 passos.
 

@@ -58,7 +58,7 @@ Pergunte UMA vez:
 Qual o objetivo desse vídeo?
 
 1. Anúncio de tráfego pago (Reels/Stories, até 60s)
-2. VSL para página de vendas (2 a 10 minutos)
+2. VSL para página de vendas (duração conforme o preço do produto)
 3. Conteúdo orgânico (Reels, TikTok, YouTube Shorts)
 4. Vídeo de lançamento ou aquecimento
 5. Editar um vídeo que já existe (cortes, legendas, música)
@@ -85,7 +85,19 @@ Não sei qual formato usar?
 
 ---
 
-**OPÇÃO 2. VSL (2 a 10 minutos)**
+**OPÇÃO 2. VSL (duração pela tabela de ticket)**
+
+Antes de direcionar, confira o preço do produto no resumo e aplique a tabela da skill `vsl-video-vendas`:
+
+| Preço do produto | Formato | Duração da VSL |
+|---|---|---|
+| Até R$ 97 | Sem VSL: página em texto pelo `/lt-pagina` | não se aplica |
+| R$ 97 a R$ 297 | VSL curta | 12 a 15 minutos |
+| R$ 397 a R$ 900 | VSL média | 30 a 40 minutos |
+| R$ 1.000 a R$ 2.500 | VSL longa | 40 minutos a 1h20 |
+| Acima de R$ 2.500 | Sem VSL: captura, WhatsApp, call e pitch | não se aplica |
+
+Se o produto cair numa faixa sem VSL, explique o motivo e indique o caminho certo (`/lt-pagina` para até R$ 97; `/comercial-playbook` ou o agente `consultor-comercial` acima de R$ 2.500). Preço entre faixas (ex.: R$ 300 a R$ 396, R$ 901 a R$ 999): use a faixa mais próxima e avise que é uma aproximação.
 
 ```
 VSL é peça central do funil. Com o roteiro pronto:

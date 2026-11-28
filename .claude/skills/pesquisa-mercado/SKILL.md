@@ -20,7 +20,7 @@ SEMPRE que qualquer fluxo de concepção de produto estiver ativo:
 - `/produto-novo` → depois de definir Quadro e Furadeira, antes de Identidades
 - `/produto-concepcao` → logo depois de salvar o Quadro, em segundo plano
 - `/lt-funil` e `/lt-criar-produto` → antes de sugerir preço e posicionamento low ticket
-- `/ht-big-idea` e `/ht-oferta` → antes de sugerir stack de valor e preço high ticket
+- `/estrategia-lancamento` e `/copy-pagina` em produto high ticket (Big Idea e oferta) → antes de sugerir stack de valor e preço high ticket
 - Agentes `estrategista-de-produto`, `estrategista-low-ticket`, `estrategista-middle-ticket`, `estrategista-ht` → como passo obrigatório da fase de concepção
 
 Se a conversa chegar num desses fluxos e a pesquisa ainda não foi feita (ou está desatualizada), o assistente faz a pesquisa antes de continuar. Sem pesquisa, sem sugestão.

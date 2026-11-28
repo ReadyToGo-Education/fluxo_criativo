@@ -82,7 +82,7 @@ elementos literários. Use /copy-pagina agora.
                  escolhendo os tipos certos para Descoberta, Conversão
                  e Remarketing. Copy, headline, direção criativa e CTA.
 
-Se for anúncio para evento C10X, use /ht-anuncios em vez de /copy-anuncio.
+Se for anúncio para evento C10X, use /copy-anuncio com objetivo de inscrição no evento e a Big Idea do /estrategia-lancamento (as skills HT dedicadas ainda serão criadas).
 Use /copy-anuncio agora.
 ```
 
@@ -158,7 +158,7 @@ Use /copy-bullets agora.
 
 - Regras de Light Copy (princípio central, 15 princípios, 20 vícios proibidos) vivem em `.claude/skills/revisora/references/manual-copy.md`. Toda sub-skill `/copy-*` carrega o manual antes de escrever. Não repita as regras aqui, aponte para o manual quando o usuário pedir.
 - Cada tipo de copy tem sua skill. Não force uma skill a cobrir outra. Copy de anúncio vai em `/copy-anuncio`, copy de página vai em `/copy-pagina`, carrossel vai em `/copy-carrossel`.
-- Produto High Ticket (evento C10X) tem skills próprias (`/ht-*`). Não use as skills perpétuas para C10X. A linguagem, o CTA e a estrutura são diferentes.
+- Produto High Ticket (evento C10X) ainda não tem skills próprias. Use `/estrategia-lancamento` para Big Idea, pitch e oferta, e as skills de copy deixando claro que o objetivo é inscrição no evento. A linguagem, o CTA e a estrutura são diferentes do perpétuo.
 - Se o usuário quer "uma copy genérica que serve para tudo", explique que não existe. Cada peça tem estrutura e objetivo próprios.
 - Se o usuário tem copy pronta e só quer polir, direcione para `/elementos-literarios` (trecho específico) ou `/feedback-pagina` (página inteira). Não reescreva do zero.
 - Toda peça gerada por uma sub-skill passa pela `revisora` antes de ir ao usuário. Isso é automático, você não precisa lembrar a sub-skill.

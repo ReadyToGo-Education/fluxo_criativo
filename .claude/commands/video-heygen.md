@@ -479,11 +479,125 @@ Quem vai aparecer no video? (novos no topo, * = ja usado antes)
 8. * [Nome] - feminina, executiva (usado no video anterior)
 
 9. Enviar minha foto propria (cria avatar customizado)
+10. Personagem com IA (criar um porta-voz único, passo a passo no site do HeyGen)
 ```
+
+Se escolher **10**, siga a seção "PASSO 6B. Personagem com IA" logo abaixo. Nas opções 1 a 9, siga o fluxo normal.
 
 Apos escolher, buscar vozes pt-BR compativeis com o genero e listar 5 opcoes.
 
 **Atualizar o historico:** apos gerar o video com sucesso, adicionar o avatar (ou avatares) escolhidos em `.avatares-usados.json` com a data. Manter so os 5 ultimos.
+
+---
+
+## PASSO 6B. Personagem com IA (fluxo guiado, fora da API)
+
+Use quando o aluno escolher a opção 10 do Passo 6, ou quando pedir direto "quero um personagem", "não quero aparecer nem usar avatar pronto", "quero um porta-voz pro meu produto".
+
+**Por que é guiado e não automático:** não está confirmado que a API do HeyGen aceita Avatar IV com áudio próprio do aluno. Por isso este fluxo não chama a API nem gasta créditos pela integração: o Severino prepara tudo (prompt do personagem, texto do áudio, checklist) e o aluno faz a geração final no site do HeyGen. Não há integração com a API do ElevenLabs; se o aluno usar o ElevenLabs, ele gera o áudio no site deles.
+
+### 6B.0. Personagem já existe?
+
+Antes de começar, procure `meus-produtos/{ativo}/entregas/videos/personagem/personagem.md`. Se existir, mostre o resumo do personagem salvo (descrição e caminho da imagem) e pergunte:
+
+```
+Você já tem um personagem salvo para este produto.
+
+1. Usar o mesmo personagem (pula direto para o áudio)
+2. Criar um personagem novo
+```
+
+Reaproveitar o mesmo rosto em vários vídeos faz o público reconhecer o porta-voz. Só crie outro se o aluno pedir.
+
+### 6B.1. Referência no Pinterest (só inspiração)
+
+Oriente o aluno, em linguagem simples:
+
+```
+Passo 1/4: escolher a referência
+
+1. Entre em pinterest.com e busque por "personagem 3D", "mascote", "cartoon" ou "avatar", junto com o tema do seu nicho.
+2. Salve de 3 a 5 imagens que combinam com o seu público.
+3. Escolha UMA, com rosto de frente, nítido e bem iluminado. Essa é a que funciona melhor no HeyGen.
+
+Atenção: essa imagem é só inspiração. No próximo passo ela vira um personagem novo, só seu. Usar a foto do jeito que está pode dar problema de direito de imagem.
+
+Quando escolher, me diga em uma frase como ela é (ex: "mulher de uns 40 anos, cabelo curto, estilo 3D Pixar") ou cole a imagem aqui.
+```
+
+### 6B.2. Prompt do personagem único
+
+⏳ Passo 2/4: gerar o prompt do personagem.
+
+Leia o `resumo-produto.md` (já carregado no Passo 1) e tire de lá: nicho, público (idade, gênero predominante, estilo de vida) e tom do comunicador. Monte um personagem que o público reconheça como "alguém como eu, um passo à frente".
+
+Regras do prompt:
+- Mude o que for preciso em relação à referência: **idade, estilo e expressão; roupa, cores e cabelo; e um acessório marcante** que vire a marca do personagem (ex: óculos redondos amarelos, lenço estampado, boné de uma cor só).
+- Exija **rosto de frente, olhando para a câmera, fundo neutro e boa iluminação**, enquadramento do peito para cima, formato vertical.
+- Nunca peça para copiar o rosto da referência nem de pessoa real ou famosa.
+
+Modelo (preencha os colchetes com dados do resumo, nunca deixe colchete vazio na entrega):
+
+```
+Use a imagem anexada só como referência de estilo e crie um personagem novo e único, que não seja parecido com nenhuma pessoa real.
+
+Personagem: [gênero], [idade aproximada], [estilo visual: ex. 3D estilo animação, ilustração, realista].
+Roupa e cores: [roupa coerente com o nicho], paleta em [2 ou 3 cores].
+Cabelo: [corte e cor].
+Expressão: [ex. simpática e confiante, sorriso leve].
+Acessório marcante: [um acessório que vira a marca do personagem].
+
+Rosto de frente, olhando para a câmera, do peito para cima, fundo neutro liso, boa iluminação suave, formato vertical 9:16, alta resolução, sem texto na imagem.
+```
+
+Mostre o prompt preenchido e oriente:
+
+```
+Cole esse prompt no ChatGPT (chatgpt.com), no Gemini (gemini.google.com) ou no Grok (grok.com), junto com a imagem de referência.
+Se o resultado não ficar bom, peça ajustes no mesmo chat (ex: "deixe o fundo mais claro", "mude o acessório").
+Quando gostar, baixe a imagem e me mande aqui (ou me diga onde salvou).
+```
+
+Quando o aluno enviar a imagem, salve em `meus-produtos/{ativo}/entregas/videos/personagem/personagem.png` (ou a extensão original) e grave `personagem.md` na mesma pasta com: descrição do personagem, acessório marcante, prompt usado e data. Assim o personagem é reaproveitado nos próximos vídeos.
+
+### 6B.3. Áudio do personagem
+
+Passe ao aluno o texto do roteiro aprovado no Passo 4 (todas as cenas em sequência, só a fala) e ofereça os dois caminhos:
+
+```
+Passo 3/4: o áudio
+
+1. Gravar com a sua voz
+   - Grave no celular, num lugar silencioso
+   - Fale perto do microfone, sem pressa
+   - Salve em MP3 ou WAV
+
+2. Criar no ElevenLabs (elevenlabs.io)
+   - Escolha uma voz em português na biblioteca
+   - Cole o texto que o personagem vai falar
+   - Gere o áudio e baixe em MP3
+
+Os dois caminhos terminam igual: um arquivo de áudio pronto para subir no HeyGen.
+```
+
+Se o aluno gravar a voz dele, lembre que a voz combina com o personagem (gênero e idade aparente). Se não combinar, sugira o ElevenLabs.
+
+### 6B.4. Gerar no HeyGen (o aluno faz no site)
+
+```
+Passo 4/4: fazer o personagem falar
+
+1. Entre em heygen.com com a sua conta.
+2. Na página inicial, clique em Avatar IV (foto para vídeo).
+3. Suba a imagem do personagem (a que você salvou no passo 2).
+4. Clique em Upload Audio e envie o áudio do passo 3.
+5. Escolha o formato vertical (9:16), para Reels, Stories e TikTok.
+6. Clique em Generate, espere terminar e baixe o vídeo.
+
+O HeyGen faz a boca do personagem acompanhar o áudio (lip sync), como se ele estivesse falando de verdade.
+```
+
+Peça para o aluno salvar o vídeo em `meus-produtos/{ativo}/entregas/videos/` e confirme o caminho absoluto no chat. Depois siga para o Passo 11 (entrega e próximo passo). Os Passos 7 a 10 (backgrounds, payload e polling da API) não se aplicam a este fluxo.
 
 ---
 

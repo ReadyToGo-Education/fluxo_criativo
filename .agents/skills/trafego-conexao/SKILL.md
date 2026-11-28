@@ -196,22 +196,36 @@ As de escrita (`ads_experiment_abtest_create_test`, `ads_experiment_abtest_updat
 
 Sem estes 5 itens nenhum dos dois modos funciona:
 
-1. **Business Manager** (Portfólio Empresarial) criado em business.facebook.com.
-2. **Página do Facebook** vinculada ao Business Manager.
+1. **Business Manager** (Portfólio Empresarial) criado em business.facebook.com, de preferência com o mesmo nome da Página (fica mais fácil achar na tela de autorização do Facebook e evita escolher o portfólio errado).
+2. **Página do Facebook** vinculada ao Business Manager (adicionar a Página que já existe, não criar uma nova).
 3. **Conta de Anúncios** ativa dentro do Business Manager, com moeda e fuso configurados.
-4. **Forma de pagamento** cadastrada na Conta de Anúncios.
+4. **Forma de pagamento** cadastrada na Conta de Anúncios. Cartão e PIX ativam no mesmo dia; boleto leva de 1 a 3 dias úteis para compensar, e a conta só entrega anúncio depois disso.
 5. **Pixel** (Conjunto de Dados) criado no Gerenciador de Eventos.
+
+E estas 4 conferências de acesso, que são a causa mais comum de "conectei e não aparece nada":
+
+6. **Verificação em duas etapas (2FA) ativa** no perfil do Facebook que vai fazer o login. Sem ela, a Meta pode recusar o acesso ao Business Manager e ao conector.
+7. **Admin da BM e também Admin Access na conta de anúncios.** Ser administrador do Business Manager não basta: o usuário precisa estar adicionado na própria conta de anúncios com controle total (Configurações do negócio > Contas > Contas de anúncios > Atribuir pessoas). Sem isso aparece o erro "User does not have permission to access ad account".
+8. **Ativos atribuídos ao seu usuário na BM:** Página, conta de anúncios, Instagram e Pixel, cada um com o papel adequado (Configurações do negócio > Usuários > Pessoas > Atribuir ativos).
+9. **Instagram profissional (Comercial ou Criador) vinculado à Página**, se for anunciar no Instagram. Sem ele, os anúncios não entregam em Reels e Stories.
 
 Se o aluno não tiver certeza, perguntar:
 
 ```
-Antes de conectar com o Meta, você precisa ter 5 coisas prontas:
+Antes de conectar com o Meta, confira se está tudo pronto:
 
-1. Business Manager criado
+1. Business Manager criado (com o mesmo nome da Página)
 2. Página do Facebook vinculada a ele
 3. Conta de Anúncios ativa
-4. Forma de pagamento cadastrada
+4. Forma de pagamento cadastrada e já ativa (cartão e PIX ativam
+   no mesmo dia, boleto leva de 1 a 3 dias úteis)
 5. Pixel criado
+6. Verificação em duas etapas ligada no seu Facebook
+7. Você é admin da BM e também tem acesso de administrador na
+   conta de anúncios
+8. Página, conta, Instagram e Pixel atribuídos ao seu usuário na BM
+9. Instagram profissional vinculado à Página (se for anunciar
+   em Reels e Stories)
 
 Você já tem tudo isso?
 
@@ -238,6 +252,17 @@ Sem problema. Crie o que falta no Meta e depois volte aqui:
 5. Pixel: Gerenciador de Eventos > Conectar fontes de dados > Web.
    Para instalar o pixel numa página feita aqui no projeto, use
    /pagina-pixel depois.
+6. Verificação em duas etapas: Facebook > Configurações >
+   Central de Contas > Senha e segurança > Autenticação de dois
+   fatores.
+7. Acesso na conta de anúncios: Configurações do negócio > Contas >
+   Contas de anúncios > Atribuir pessoas > seu usuário com
+   controle total.
+8. Ativos: Configurações do negócio > Usuários > Pessoas > seu
+   usuário > Atribuir ativos (Página, conta, Instagram e Pixel).
+9. Instagram: Configurações do negócio > Contas > Contas do
+   Instagram > Adicionar, e vincular à Página. A conta precisa
+   ser profissional (Comercial ou Criador).
 
 Quando estiver tudo pronto, rode /trafego-conexao de novo.
 ```
@@ -400,6 +425,22 @@ Para adicionar o conector da Meta na sua conta do Claude:
 
 > **O conector é da conta do Claude, não da máquina.** Em outra máquina logada na mesma conta, o conector já aparece ativo. Não precisa adicionar de novo.
 
+**Reforço recomendado: "Needs approval" nas ferramentas de escrita.** Depois de conectar, sugerir ao aluno (sem travar o fluxo):
+
+```
+Uma camada extra de segurança, opcional: no Claude Desktop, em
+Customize > Connectors > Meta Ads > permissões das ferramentas,
+marque "Needs approval" (precisa de aprovação) nas ferramentas
+que criam, alteram ou apagam algo na conta (as que começam com
+ads_create, ads_update, ads_activate, ads_delete e ads_boost).
+
+Assim o próprio Claude pede um clique seu antes de mexer na conta.
+Eu continuo mostrando o resumo de confirmação aqui no chat antes de
+qualquer mudança: as duas travas somam.
+```
+
+Essa opção é um reforço e **não substitui** o bloco 🛡️ do CLAUDE.md: toda escrita continua passando pela confirmação no chat, com ou sem "Needs approval" ligado. A skill nunca liga ou desliga essa opção pelo aluno nem aprova o pedido de permissão por ele.
+
 Com a confirmação, seguir para a seção 5.1.
 
 ---
@@ -521,8 +562,29 @@ Resultados:
   ```
 
   Tentar de novo quando o aluno avisar. Se, depois dessas conferências, o conector continuar sem responder na segunda tentativa (ou o aluno não conseguir adicionar o conector no Claude dele), aí sim oferecer o App como caminho alternativo (seção 4), explicando em 1 linha que ele faz o mesmo pela API, com um token salvo no computador.
-- **Erro de permissão:** o conector está ativo, mas nenhuma conta foi autorizada no login do Facebook. Pedir para refazer o passo 6 da seção 3.1.
+- **Erro de permissão:** o conector está ativo, mas nenhuma conta foi autorizada no login do Facebook. Pedir para refazer o passo 6 da seção 3.1. Se o erro for "User does not have permission to access ad account", o usuário é admin da BM mas não foi adicionado na conta de anúncios: item 7 da seção 0.
+- **Falta uma BM ou uma conta na lista** (o aluno esperava ver e não está): não precisa refazer o login nem remover o conector. Orientar:
+
+  ```
+  Dá para incluir o que faltou sem refazer a conexão:
+
+  1. Abra facebook.com/settings/?tab=business_tools
+     (Configurações > Integrações comerciais).
+  2. Clique no app do conector da Meta com o Claude e em "Ver e
+     editar".
+  3. Marque o Business Manager e a conta de anúncios que faltaram
+     e salve.
+  4. Me avise aqui que eu listo as contas de novo.
+  ```
+
+  Depois do aviso, chamar `ads_get_ad_accounts` uma vez e seguir para a 5.1.1.
 - **Conta não liberada no conector:** seção 5.1.2.
+
+**Ritmo de chamadas no modo MCP (regra para todas as skills de tráfego).** O conector herda o limite da Graph API, de cerca de 200 chamadas por hora por usuário.
+
+- **Quando der erro, não repetir a mesma chamada em sequência.** Tentativas seguidas podem ser lidas pela Meta como abuso (raspagem de dados) e atrasar a liberação ou bloquear o acesso por um tempo. Diagnosticar pela tabela da seção 5.3, aplicar o protocolo de erro da seção 5.1.2 e só tentar de novo depois que o aluno fizer a conferência pedida. No máximo uma nova tentativa por conferência.
+- **Preferir uma leitura consolidada a várias pequenas.** Pedir os campos e o período de uma vez (por exemplo, uma chamada de insights com todas as métricas e `time_increment` no lugar de uma chamada por dia ou por métrica) e reaproveitar o retorno dentro do mesmo fluxo, em vez de chamar de novo.
+- Se aparecer erro de limite de chamadas, parar, avisar o aluno em 1 linha ("A Meta limitou as consultas por enquanto. Vamos esperar cerca de 1 hora antes de consultar de novo.") e não insistir.
 
 ### 5.1.1 Selecionar e salvar a conta padrão (modo MCP)
 
@@ -558,25 +620,50 @@ Salvar o `ad_account_id` escolhido (só dígitos) como `FB_AD_ACCOUNT_ID` e a li
 
 ### 5.1.2 Conta não liberada no conector
 
-Quando todas as contas vierem "ainda não" (`is_ads_mcp_enabled` ou `is_queryable` igual a `false`), quando o aluno precisar de uma conta ainda não liberada, ou quando a chamada devolver "Ads MCP is gradually being rolled out":
+Quando todas as contas vierem "ainda não" (`is_ads_mcp_enabled` ou `is_queryable` igual a `false`), quando o aluno precisar de uma conta ainda não liberada, ou quando a chamada devolver "Ads MCP is gradually being rolled out" ou "You may not have access to this feature yet":
+
+**Antes de oferecer o App, sugerir outra BM.** A liberação da Meta vale por usuário e por portfólio: se o aluno é admin de outro Business Manager já liberado, conectar por ele resolve sem token.
 
 ```
 A Meta ainda não liberou essa conta de anúncios para o conector do
-Claude. A liberação está sendo feita aos poucos, conta por conta, e
-não depende de nenhuma configuração sua.
+Claude. A liberação está sendo feita aos poucos e não depende de
+nenhuma configuração sua.
 
-Enquanto isso, dá para usar o App do Facebook Developers, que faz
-tudo pela API e não depende dessa liberação. Leva de 8 a 12 minutos
-para configurar.
+Antes de partir para outro caminho: você é administrador de outro
+Business Manager? Se ele já estiver liberado, dá para conectar por
+ele (com a conta de anúncios dentro dele) e continuar sem token.
+
+1. Tentar por outra BM em que sou admin
+2. Não tenho outra BM, quero ver a alternativa
+
+Digite o número:
+```
+
+- **Opção 1:** orientar a incluir essa BM e a conta pelo caminho de "Falta uma BM ou uma conta na lista" (seção 5.1), ou a remover e adicionar o conector de novo marcando essa BM no login. Depois, chamar `ads_get_ad_accounts` uma vez e voltar para a 5.1.1.
+- **Opção 2:** mostrar a alternativa do App:
+
+```
+Enquanto a liberação não chega, dá para usar o App do Facebook
+Developers, que faz tudo pela API e não depende dessa liberação.
+Leva de 8 a 12 minutos para configurar.
 
 1. Configurar o App agora
-2. Esperar a liberação e tentar de novo depois
+2. Esperar a liberação e tentar de novo depois (de 1 a 2 dias)
 
 Digite o número:
 ```
 
 - **Opção 1:** seção 4.
-- **Opção 2:** encerrar sem gravar `META_AUTH_MODO=MCP_CONECTOR`. O conector continua adicionado no Claude.
+- **Opção 2:** encerrar sem gravar `META_AUTH_MODO=MCP_CONECTOR`. O conector continua adicionado no Claude. Avisar que não adianta tentar várias vezes seguidas nem abrir chamado no suporte da Meta: isso não acelera a fila e pode ser lido como abuso.
+
+**Protocolo de erro do conector (ordem fixa).** Quando o conector der erro que não seja "conta não liberada" (ferramentas sumiram, erro genérico, conexão caiu), conduzir nesta ordem, um passo por vez, com uma única nova tentativa depois de cada passo:
+
+1. Recarregar: fechar e abrir de novo o Claude Desktop ou o Claude Code (ou recarregar a aba, no navegador).
+2. Reconectar: em Customize > Connectors, remover o "Meta Ads" e adicionar de novo (seção 3.1).
+3. Outro perfil admin: fazer o login do conector com outro perfil do Facebook que seja admin da BM e tenha acesso de administrador na conta de anúncios.
+4. Outra BM: conectar por outro Business Manager em que o aluno seja admin.
+
+Se os 4 passos falharem, aí sim oferecer o App (seção 4).
 
 ### 5.2 Modo `APP`
 
@@ -624,7 +711,11 @@ Depois de cada teste, descrever o resultado em linguagem natural ("Teste 1 passo
 |---|---|---|
 | Nenhuma tool `ads_*` encontrada | Conector não adicionado, desconectado ou Claude não reiniciado | Mensagem da seção 5.1 |
 | Erro de permissão em `ads_get_ad_accounts` | Nenhuma conta autorizada no login do Facebook | Refazer o passo 6 da seção 3.1 |
-| `is_ads_mcp_enabled: false`, `is_queryable: false` ou "Ads MCP is gradually being rolled out" | Conta ainda não liberada pela Meta | Seção 5.1.2 |
+| `is_ads_mcp_enabled: false`, `is_queryable: false`, "Ads MCP is gradually being rolled out" ou "You may not have access to this feature yet" | Conta ainda não liberada pela Meta | Seção 5.1.2 (primeiro outra BM, depois o App) |
+| "User does not have permission to access ad account" | Admin da BM, mas sem acesso de administrador na conta de anúncios | Item 7 da seção 0 |
+| Falta uma BM ou conta na lista | Não foi marcada no login do Facebook | facebook.com/settings/?tab=business_tools (seção 5.1), sem refazer o login |
+| Conectado, mas sem ferramentas no chat | Cache do Claude | Protocolo de erro da seção 5.1.2 (recarregar, reconectar) |
+| Limite de chamadas atingido | Mais de cerca de 200 chamadas por hora | Parar e esperar cerca de 1 hora (ritmo de chamadas da seção 5.1) |
 | "This tool is new and is being gradually rolled out" | Uma tool específica ainda não liberada para a conta | Plano B da skill que chamou (ver "Conta não liberada no conector") |
 
 Se a tela do Business Manager ou do Facebook Developers não bater com o roteiro, pedir ao aluno que descreva o que está vendo. A Meta muda a interface sem aviso.
@@ -724,7 +815,7 @@ Toda skill que fala com o Meta Ads, no Passo 0 (depois de ler o produto ativo e 
 
 1. Ler `META_AUTH_MODO` com `grep "^META_AUTH_MODO=" .env | cut -d= -f2-`.
 2. **Vazio, ausente ou valor não reconhecido** (inclusive o legado `HIBRIDO`): acionar `/trafego-conexao` e aguardar. Não adivinhar, não cair em fallback, não pedir credencial avulsa.
-3. **`MCP_CONECTOR`:** usar as tools do conector, descobertas pelo final do nome (seção 5.1). O `ad_account_id` vem de `FB_AD_ACCOUNT_ID`: conferir antes se ele tem valor (`grep -q "^FB_AD_ACCOUNT_ID=." .env`). Se faltar (conexão feita por uma versão antiga, que no MCP não gravava a conta), acionar `/trafego-conexao`, que vai direto à opção "Validar a conexão atual" do Caso 1 (seção 1) e completa a conta pela 5.1.1: lista com `ads_get_ad_accounts`, grava sem perguntar quando há 1 conta liberada e pergunta quando há mais. Depois, voltar à skill. Nunca chamar o conector com a conta vazia. Nunca montar `curl` com token nesse modo, mesmo que exista um token antigo no `.env`; a única exceção é o upload de mídia do caminho 2 da L5. Nas 5 lacunas, seguir o passo manual guiado (seção "Lacunas do MCP").
+3. **`MCP_CONECTOR`:** usar as tools do conector, descobertas pelo final do nome (seção 5.1). O `ad_account_id` vem de `FB_AD_ACCOUNT_ID`: conferir antes se ele tem valor (`grep -q "^FB_AD_ACCOUNT_ID=." .env`). Se faltar (conexão feita por uma versão antiga, que no MCP não gravava a conta), acionar `/trafego-conexao`, que vai direto à opção "Validar a conexão atual" do Caso 1 (seção 1) e completa a conta pela 5.1.1: lista com `ads_get_ad_accounts`, grava sem perguntar quando há 1 conta liberada e pergunta quando há mais. Depois, voltar à skill. Nunca chamar o conector com a conta vazia. Nunca montar `curl` com token nesse modo, mesmo que exista um token antigo no `.env`; a única exceção é o upload de mídia do caminho 2 da L5. Nas 5 lacunas, seguir o passo manual guiado (seção "Lacunas do MCP"). Respeitar o ritmo de chamadas da seção 5.1: sem repetir chamada que deu erro e com leitura consolidada no lugar de várias pequenas (limite de cerca de 200 chamadas por hora).
 4. **`APP`:** conferir se `FB_ACCESS_TOKEN_PERMANENTE` e `FB_AD_ACCOUNT_ID` têm valor, com o padrão da seção "LEITURA SEGURA DO .env" do CLAUDE.md (linha vazia conta como ausente). Se faltar algum, acionar `/trafego-conexao`. Chamadas por `curl`, uma por `Bash`, com o token por substituição dentro do próprio comando e `curl -g` quando o `fields=` tiver campos aninhados (regras do CLAUDE.md).
 5. **Escrita na conta, nos dois modos:** bloco 🛡️ do CLAUDE.md antes de executar, um "sim" por lote dentro do mesmo fluxo, e exclusão sempre com bloco e "sim" próprios (L4).
 
@@ -744,3 +835,5 @@ Esta skill é idempotente: pode ser chamada várias vezes sem efeito colateral.
 8. **Nunca tocar em `RELATORIO_AUTH_MODO`.**
 9. **Nunca gravar `HIBRIDO`.** Só existem `MCP_CONECTOR` e `APP`. Lacuna do conector se resolve com passo manual guiado, não com troca de modo. O token só de mídia da L5 não muda o modo.
 10. **Nunca pedir o ID da conta ao aluno** quando a listagem automática está disponível.
+11. **Nunca insistir no conector com tentativas seguidas.** Erro pede diagnóstico e conferência do aluno antes de uma nova tentativa (seção 5.1).
+12. **"Needs approval" é reforço, nunca substituto do bloco 🛡️.** A confirmação no chat vale com ou sem essa opção ligada.

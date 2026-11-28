@@ -88,6 +88,8 @@
 | Instalar o editor rápido na primeira vez | 5 a 10 minutos | minutos |
 | Transcrever vídeo de até 3 minutos | cerca de 90 segundos | segundos |
 | Edição rápida completa de vídeo de até 3 minutos | 3 a 6 minutos | minutos |
+| Gerar o prompt do personagem (Personagem com IA, /video-heygen) | cerca de 30 segundos | segundos |
+| Montar roteiro de VSL curta (12 a 15 min) | 2 a 3 minutos | minutos |
 
 ---
 
@@ -161,6 +163,8 @@
 | Teste A/B na campanha inteira | 2 a 3 minutos | minutos |
 | Campanha de remarketing completa | 2 a 3 minutos | minutos |
 | Ler o resultado do teste | cerca de 60 segundos | segundos |
+| Módulo "Parou de vender" do /trafego-diagnostico (duas metades de 14 dias) | cerca de 90 segundos | segundos |
+| Saúde administrativa da conta (status, limite, pagamento, pendências) | cerca de 30 segundos | segundos |
 
 ---
 

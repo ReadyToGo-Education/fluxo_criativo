@@ -22,7 +22,7 @@ O aluno não escolhe o modo no início. Se ele pedir o App antes de testar, expl
 
 ## Pré-requisitos no Meta (antes do Passo 0)
 
-Aplicar a seção **0. Pré-requisitos no Meta** da SKILL. Se o aluno não tiver certeza de que já tem Business Manager, Página, Conta de Anúncios, forma de pagamento e pixel, perguntar. Faltando algo, mostrar o mapa de onde criar cada item, encerrar e pedir para rodar `/trafego-conexao` de novo quando terminar.
+Aplicar a seção **0. Pré-requisitos no Meta** da SKILL. Se o aluno não tiver certeza de que já tem Business Manager (com o mesmo nome da Página), Página, Conta de Anúncios, forma de pagamento já ativa (cartão e PIX no mesmo dia, boleto de 1 a 3 dias úteis) e pixel, além das conferências de acesso (verificação em duas etapas ligada, admin da BM com acesso de administrador também na conta de anúncios, ativos atribuídos ao usuário na BM e Instagram profissional vinculado, sem o qual os anúncios não entregam em Reels e Stories), perguntar. Faltando algo, mostrar o mapa de onde criar cada item, encerrar e pedir para rodar `/trafego-conexao` de novo quando terminar.
 
 ---
 
@@ -47,7 +47,7 @@ Aplicar a seção **2. Passo 1** da SKILL: sem perguntar o modo, explicar em pou
 
 🔍 Próximo passo: adicionar o conector da Meta no Claude Desktop. Tempo estimado: cerca de 60 segundos.
 
-Aplicar a seção **3.1** da SKILL: o aluno adiciona o conector personalizado (URL `https://mcp.facebook.com/ads`, nome "Meta Ads"), autoriza no Facebook e avisa "conectei". Depois, Passo 3.
+Aplicar a seção **3.1** da SKILL: o aluno adiciona o conector personalizado (URL `https://mcp.facebook.com/ads`, nome "Meta Ads"), autoriza no Facebook e avisa "conectei". Recomendar ligar "Needs approval" nas ferramentas de escrita do conector, como reforço do bloco 🛡️ do chat (nunca no lugar dele). Depois, Passo 3.
 
 Este passo também é usado pelo `/trafego-dashboard` quando o aluno ainda não tem o conector: nesse caso, depois do "conectei", voltar para o `/trafego-dashboard`.
 
@@ -76,7 +76,7 @@ Depois, Passo 3.
 
 Aplicar a seção **5** da SKILL, conforme o modo:
 
-- **MCP:** seção 5.1 (descobrir a tool pelo final do nome `ads_get_ad_accounts` e chamar) e 5.1.1 (conta padrão com a coluna do conector, por `is_ads_mcp_enabled` e `is_queryable`). Conta não liberada no conector: seção 5.1.2, que explica e recomenda o App (Passo 2B). Conector sem resposta: as conferências da 5.1 primeiro; só se a segunda tentativa falhar, oferecer o App.
+- **MCP:** seção 5.1 (descobrir a tool pelo final do nome `ads_get_ad_accounts` e chamar) e 5.1.1 (conta padrão com a coluna do conector, por `is_ads_mcp_enabled` e `is_queryable`). Faltou uma BM ou conta na lista: marcar em facebook.com/settings/?tab=business_tools, sem refazer o login (seção 5.1). Conta não liberada no conector: seção 5.1.2, que primeiro sugere conectar por outra BM em que o aluno seja admin e só depois recomenda o App (Passo 2B). Conector com erro ou sem resposta: protocolo de erro da 5.1.2 (recarregar, reconectar, outro perfil admin, outra BM); só se falhar, oferecer o App. Nunca repetir tentativas seguidas e respeitar o ritmo de cerca de 200 chamadas por hora (seção 5.1).
 - **APP:** seção 5.2 (3 testes, cada um numa chamada `Bash` própria) e, em caso de erro, o mapa de erros da seção 5.3.
 
 Nunca salvar `META_AUTH_MODO` antes da validação passar.

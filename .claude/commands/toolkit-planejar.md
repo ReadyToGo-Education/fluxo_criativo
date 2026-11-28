@@ -49,15 +49,15 @@ Com base no roteiro, monte uma sequência de etapas. Cada etapa é uma linha da 
 ```markdown
 | # | Etapa | Skill ou comando | Entregável esperado | Depende de | Status |
 |---|---|---|---|---|---|
-| 1 | Big Idea do evento | /ht-big-idea | meus-produtos/{ativo}/entregas/comercial/big-idea.md | - | pendente |
-| 2 | Oferta completa | /ht-oferta | meus-produtos/{ativo}/entregas/comercial/oferta.md | 1 | pendente |
-| 3 | Página de inscrição | /ht-pagina-inscricao | meus-produtos/{ativo}/entregas/paginas/inscricao.html | 1, 2 | pendente |
-| 4 | Cronograma do evento | /ht-cronograma | meus-produtos/{ativo}/entregas/comercial/cronograma.md | 1 | pendente |
-| 5 | Conteúdo dos blocos | /ht-conteudo | meus-produtos/{ativo}/entregas/comercial/conteudo-blocos.md | 4 | pendente |
-| 6 | Pitch de palco | /ht-pitch-palco | meus-produtos/{ativo}/entregas/comercial/pitch-palco.md | 2, 5 | pendente |
-| 7 | Comunicação pré-evento | /ht-comunicacao-pre | meus-produtos/{ativo}/entregas/emails/pre-evento.md | 3 | pendente |
-| 8 | Anúncios de captação | /ht-anuncios | meus-produtos/{ativo}/entregas/criativos/captacao.md | 3 | pendente |
-| 9 | Follow-up pós-evento | /ht-follow-up | meus-produtos/{ativo}/entregas/emails/follow-up.md | 6 | pendente |
+| 1 | Big Idea do evento | /estrategia-lancamento | meus-produtos/{ativo}/entregas/comercial/big-idea.md | - | pendente |
+| 2 | Oferta completa | /copy-pagina (oferta final + referência vieses-decisao) | meus-produtos/{ativo}/entregas/comercial/oferta.md | 1 | pendente |
+| 3 | Página de inscrição | /copy-pagina | meus-produtos/{ativo}/entregas/paginas/inscricao.html | 1, 2 | pendente |
+| 4 | Cronograma do evento | /estrategia-lancamento | meus-produtos/{ativo}/entregas/comercial/cronograma.md | 1 | pendente |
+| 5 | Conteúdo dos blocos | /estrategia-lancamento | meus-produtos/{ativo}/entregas/comercial/conteudo-blocos.md | 4 | pendente |
+| 6 | Pitch de palco | /estrategia-lancamento | meus-produtos/{ativo}/entregas/comercial/pitch-palco.md | 2, 5 | pendente |
+| 7 | Comunicação pré-evento | /estrategia-lancamento | meus-produtos/{ativo}/entregas/emails/pre-evento.md | 3 | pendente |
+| 8 | Anúncios de captação | /copy-anuncio | meus-produtos/{ativo}/entregas/criativos/captacao.md | 3 | pendente |
+| 9 | Follow-up pós-evento | /comercial-playbook | meus-produtos/{ativo}/entregas/emails/follow-up.md | 6 | pendente |
 ```
 
 ### 4. Apresentar para aprovação

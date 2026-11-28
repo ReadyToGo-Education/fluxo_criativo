@@ -241,7 +241,7 @@ Nao. Tudo funciona pela internet. O HeyGen roda nos servidores deles.
 Sim. O /video-heygen tem a opcao de enviar uma foto e o HeyGen transforma em avatar falante. A foto precisa ser de rosto frontal, bem iluminada.
 
 **Posso usar foto do Pinterest ou banco de imagens?**
-Sim. Pode usar qualquer foto de rosto frontal. Muitos infoprodutores usam fotos de banco de imagens para criar um "porta-voz" para o produto.
+Use só como referência e transforme num personagem único (isso evita problema de direito de imagem). O /video-heygen tem o fluxo "Personagem com IA": você escolhe de 3 a 5 imagens de inspiração, o Severino gera um prompt para o ChatGPT, o Gemini ou o Grok criar um personagem novo (outra idade, estilo, roupa, cabelo e um acessório marcante) e depois você dá voz a ele no Avatar IV do HeyGen.
 
 **Quanto tempo leva para gerar um video?**
 Entre 2 e 5 minutos, dependendo da duracao do roteiro.

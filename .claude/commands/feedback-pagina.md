@@ -25,6 +25,29 @@ Fluxo obrigatório:
 
 ---
 
+## Triagem rápida. Os erros invisíveis
+
+Antes do Bloco 1, passe a página por esta lista. São os erros que o mentorado olha e não enxerga. Marque os que aparecem e use a lista para ordenar a prioridade dos blocos. Cada erro aponta para a skill que corrige, para sugerir como próximo passo na entrega final.
+
+| # | Erro | Sinal na página | Skill que corrige |
+|---|---|---|---|
+| 1 | Oferta confusa | Não dá para dizer em uma frase o que a pessoa recebe e por quanto | `/copy-pagina` (bloco de oferta final) |
+| 2 | Sem prova | Faltam depoimentos com resultado, números ou demonstração | Bloco 3 desta skill e `/copy-pagina` (provas sociais) |
+| 3 | CTA escondido | Botão só no fim, pouco contraste, sem CTA flutuante no celular | `/pagina-ajuste` (conversão) |
+| 4 | Título fraco | Headline genérica, sem Quadro e sem lacuna | `/pagina-ajuste` (headline) ou Bloco 1 desta skill |
+| 5 | Público errado | A página fala com um público e o anúncio traz outro | `/trafego-publicos` |
+| 6 | Página lenta | Carregamento demorado, imagem pesada, connect rate baixo | `/pagina-performance` |
+| 7 | Promessa genérica | Promessa que serviria para qualquer concorrente do nicho | `/copy-pagina` ou `/produto-concepcao` (rever o Quadro) |
+| 8 | Criativo errado | O anúncio promete uma coisa e a página entrega outra | `/trafego-criativos` (diagnóstico) e `/copy-anuncio` ou `/criativo-estatico` (novo criativo) |
+| 9 | Funil quebrado | Link errado, etapa faltando, pixel sem marcar a venda | `/trafego-oferta-funil` e `/trafego-pixel` |
+| 10 | Copy sem urgência | Nada explica por que decidir hoje e não daqui a um mês | `/copy-pagina` com `.claude/skills/vtsd-completo/references/vieses-decisao.md` |
+| 11 | Checkout com atrito | Campos demais, página do checkout diferente da página de vendas, erro no pagamento | `/pagina-checkout` |
+| 12 | Preço mal ancorado | Preço aparece sem stack de valor nem comparação antes | `/copy-pagina` (stack de valor na oferta final) |
+
+Página low ticket: use `/feedback-low-ticket` no lugar desta skill.
+
+---
+
 ## Erros críticos que não podem passar despercebidos
 
 Cada erro vem com a citação original do Leandro como referência de tom e prioridade.

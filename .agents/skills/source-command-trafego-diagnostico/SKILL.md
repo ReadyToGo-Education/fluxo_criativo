@@ -85,6 +85,9 @@ Qual investigação você quer rodar?
 [5]  SCORE DE CONFIANÇA          confiança numérica por decisão
                                  os dados suportam essa conclusão?
 
+[6]  PAROU DE VENDER             compara as duas metades dos últimos 14 dias
+                                 em que etapa a venda quebrou?
+
 Digite o número:
 ```
 
@@ -141,6 +144,10 @@ Aplicar a sub-skill `falso-vencedor.md`. Classificar cada entidade do escopo.
 🔍 Próximo passo: calcular a confiança por decisão. Tempo estimado: cerca de 30 segundos.
 
 Aplicar a sub-skill `score-confianca.md`. O cálculo sai do script `.claude/skills/trafego-diagnostico/scripts/calcular_score_confianca.py`, rodado com o interpretador detectado na sessão (`python3` ou `py -3`).
+
+### Opção [6]. Parou de vender
+
+Aplicar a seção 2.1 do SKILL.md (só leitura): lista as campanhas que perderam vendas, compara os dias 8 a 14 com os dias 1 a 7 (CPM, CTR, CPC, connect rate, conversão da página, CPA e frequência), cruza com o que mudou na conta, aponta a primeira etapa do funil que quebrou e encaminha para a skill que corrige. O anúncio 🔍 e os 4 passos ⏳ estão na própria seção.
 
 Ao terminar qualquer módulo:
 ```

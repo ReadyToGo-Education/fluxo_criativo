@@ -7,7 +7,7 @@ description: Gerar o playbook comercial completo de venda 1:1 por WhatsApp (midd
 
 Gera o **playbook comercial completo** de venda 1:1 por WhatsApp do produto ativo, usando toda a identidade do produto, do consumidor e do comunicador já cadastrada. **Escopo:** abordagem ativa (outbound), abordagem receptiva (inbound) e recuperação de carrinho. Produtos middle ou low ticket.
 
-**Fora de escopo:** call de venda presencial ou por vídeo, venda high ticket (C10X), pitch de palco, proposta formal de consultoria. Para esses, ver `/ht-*`.
+**Fora de escopo:** call de venda presencial ou por vídeo, venda high ticket (C10X), pitch de palco, proposta formal de consultoria. As skills dedicadas de high ticket ainda não existem: pitch de palco e evento ficam no `/estrategia-lancamento`; para call high ticket, aproveite o fechamento e a quebra de objeções deste playbook, adaptando a linguagem para a call.
 
 **Produto final:** arquivo **HTML** único, bem formatado, com CSS para tela e impressão, convertível em PDF pelo navegador (Imprimir, Salvar como PDF). Siga a skill `playbook-comercial` para estrutura e requisitos do HTML.
 
@@ -459,6 +459,8 @@ Sequência de mensagens pronta para copiar e colar:
 4. Envio do link: "Vou te mandar o checkout agora. Me confirma a compra que já libero seus acessos."
 
 Proibido perguntar "quer comprar?". Assuma o interesse.
+
+Quando o lead trava na decisão ("vou pensar", "agora não"), use os vieses de decisão e a decisão assimétrica de `.claude/skills/vtsd-completo/references/vieses-decisao.md` no fechamento e na quebra de objeções.
 
 **9. Quebra de objeções pelo Framework dos 7 Argumentos:**
 
