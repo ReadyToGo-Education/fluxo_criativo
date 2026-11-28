@@ -121,6 +121,9 @@ Apos receber, verifique se o arquivo existe com `ls` ou `Read`. Se nao existir, 
 > 13. Juntar audio novo em video existente (dublagem)
 > 14. Outra operacao (descrever)
 > 15. Efeitos visuais (texto de gancho, lower third, color grade, progress bar, CTA final, vinheta)
+> 16. Edição rápida automática (corta erros, legenda e animações)
+
+**Se o aluno escolher a opção 16:** anuncie `🔍 Próximo passo: editar o seu vídeo, cortando os erros e colocando legenda e animações (7 passos). Tempo estimado: 3 a 6 minutos.` (tempo de `.claude/rules/tempo-estimado.md`, seção "Vídeo", para vídeo de até 3 minutos), acione a skill `editor-de-video-rapido` (via Skill tool) passando o caminho do vídeo recebido na Pergunta 1 e pare este fluxo aqui. A skill cuida de tudo: pasta de trabalho, instalação na primeira vez (com confirmação do aluno), transcrição, cortes, legenda, animações e entrega no formato Reels. Não faça as perguntas seguintes deste command.
 
 ### Pergunta 3 em diante
 
@@ -246,14 +249,21 @@ Isso gera `legendas.srt`. Para um video de ~3 min no modelo small, a transcricao
 
 ### Adicionar legendas hardcoded (queimadas no video)
 
+Reels e Feed vertical (1080x1920):
+
 ```bash
-ffmpeg -i entrada.mp4 -vf "subtitles=legendas.srt:force_style='FontName=Arial,FontSize=20,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=40'" -c:v libx264 -preset fast -crf 23 -c:a copy saida.mp4
+ffmpeg -i entrada.mp4 -vf "subtitles=legendas.srt:force_style='PlayResX=1080,PlayResY=1920,FontName=Arial,FontSize=64,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=4,Shadow=1,Alignment=2,MarginL=90,MarginR=90,MarginV=700'" -c:v libx264 -preset fast -crf 23 -c:a copy saida.mp4
 ```
 
-Observacoes:
-- `Alignment=2` = centralizado no rodape
-- `MarginV=40` = afasta 40px do fundo (evita sobreposicao com logo do Instagram/TikTok)
-- Re-codifica o video (nao use `-c:v copy` aqui, o subtitles filter exige re-encode)
+Stories (1080x1920): troque só `MarginV=700` por `MarginV=300`.
+
+Observações:
+- `PlayResX=1080,PlayResY=1920` faz o tamanho da fonte e as margens valerem em pixels reais do vídeo vertical. Sem isso, o libass usa uma tela de 288 linhas de altura e as margens saem fora de escala.
+- `Alignment=2` = centralizado no rodapé.
+- **Área segura do Reels:** a interface do Instagram cobre cerca de 35% de baixo (672 px de 1920: legenda do post, nome e botões), cerca de 14% de cima (270 px) e 6% de cada lado (65 px). `MarginV=700` coloca a base da legenda logo acima dessa faixa de baixo; `MarginL=90` e `MarginR=90` mantêm o texto longe das laterais.
+- **Área segura do Stories:** a faixa de baixo coberta é menor, cerca de 14% (270 px, campo de resposta). Por isso `MarginV=300`.
+- Para vídeo horizontal (16:9, YouTube), use `PlayResX=1920,PlayResY=1080` e `MarginV=60`.
+- Re-codifica o vídeo (não use `-c:v copy` aqui, o filtro subtitles exige re-encode).
 
 ### Adicionar musica de fundo (mixando com audio original)
 
@@ -387,7 +397,7 @@ Substitua `HEXCOR` pela cor sem # (ex: `ff4444` para vermelho).
 DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "entrada.mp4")
 INICIO=$(echo "$DUR - 3" | bc)
 ffmpeg -i "entrada.mp4" \
-  -vf "drawtext=text='SALVA ESSE VIDEO':fontfile='C\\:/Windows/Fonts/arialbd.ttf':fontsize=72:fontcolor=yellow:x=(w-text_w)/2:y=h-260:alpha='min((t-$INICIO)/0.5\,1)':enable='gte(t\,$INICIO)':shadowcolor=black:shadowx=4:shadowy=4" \
+  -vf "drawtext=text='SALVA ESSE VIDEO':fontfile='C\\:/Windows/Fonts/arialbd.ttf':fontsize=72:fontcolor=yellow:x=(w-text_w)/2:y=h-760:alpha='min((t-$INICIO)/0.5\,1)':enable='gte(t\,$INICIO)':shadowcolor=black:shadowx=4:shadowy=4" \
   -c:v libx264 -preset fast -crf 22 -c:a copy "saida.mp4"
 ```
 

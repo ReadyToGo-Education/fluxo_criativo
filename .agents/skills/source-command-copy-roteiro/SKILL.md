@@ -1,6 +1,6 @@
 ---
 name: "source-command-copy-roteiro"
-description: "Criar roteiros de vídeo para os 3 formatos principais. Avatar IA (HeyGen), Reels 60 segundos e VVV (vídeo de vendas completo). Salva em meus-produtos/{ativo}/entregas/criativos/."
+description: "Criar roteiros de vídeo nos formatos principais. Avatar IA (HeyGen), Reels 60 segundos, VVV (vídeo de vendas completo) e anúncio com você falando para a câmera (Gancho, Desenvolvimento, CTA). Salva em meus-produtos/{ativo}/entregas/criativos/."
 ---
 
 # source-command-copy-roteiro
@@ -13,7 +13,7 @@ Use esta skill quando o usuário pedir o comando `/copy-roteiro` do workshop (ou
 
 # Roteiro de Vídeo
 
-Cria roteiros nos 3 formatos principais do marketing VTSD, seguindo Light Copy.
+Cria roteiros nos 4 formatos principais do marketing VTSD, seguindo Light Copy.
 
 ## O Que Fazer
 
@@ -33,6 +33,7 @@ Qual formato de vídeo?
 1. Avatar IA (roteiro para HeyGen, até 90s)
 2. Reels 60 segundos (Instagram/TikTok)
 3. VVV completo (vídeo de vendas, 12-20 min)
+4. Anúncio com você falando para a câmera (gancho, desenvolvimento e CTA)
 
 Digite o número:
 ```
@@ -64,6 +65,19 @@ Onde será publicado?
 Digite o número:
 ```
 
+**Pergunta extra (só no formato 4, Anúncio com você falando para a câmera):**
+
+```
+O anúncio vai para quem já conhece você ou para quem ainda não conhece?
+
+1. Quem ainda não conhece (público frio)
+2. Quem já conhece ou já viu a oferta (público quente, remarketing)
+
+Digite o número:
+```
+
+A resposta define o CTA pela regra da temperatura da skill `anuncios-video` (seção "CTAs por Objetivo"): público frio recebe CTA leve ("Saiba mais", "Descubra", "Entenda", "Ver detalhes"); público quente recebe CTA direto ("Compre agora", "Garanta sua vaga", "Entre agora", "Assine hoje"). Se o aluno não souber, trate como frio.
+
 **Confirmação:**
 
 ```
@@ -71,6 +85,7 @@ Resumo do que vou criar:
 - Formato: [formato]
 - Objetivo: [objetivo]
 - Plataforma: [plataforma]
+- Público: [frio ou quente] (só no formato 4)
 
 1. Tudo certo, pode gerar
 2. Quero ajustar algo
@@ -95,6 +110,42 @@ Resumo do que vou criar:
 [16-42s] ENTREGA   — Ensina ou revela algo real e concreto.
 [43-48s] REGANCHO  — Texto síntese da ideia central (âncora para quem assiste sem som).
 [49-55s] CTA       — Convite direto e leve.
+```
+
+#### Anúncio com você falando para a câmera
+
+Antes de escrever, leia a skill `anuncios-video` (alavancas de gancho, ferramentas de desenvolvimento e regra da temperatura do CTA). O roteiro é o texto que a pessoa vai falar, de 30 a 60 segundos, em três partes:
+
+```
+GANCHO (0 a 3s)
+Para o scroll. Uma afirmação com uma alavanca (curiosidade, choque, identificação,
+polêmica, contraste, dor ou surpresa) ligada ao tipo da Mandala escolhido.
+Nunca pergunta, nunca clickbait vazio. Filtro de copy nos primeiros segundos.
+
+DESENVOLVIMENTO (3 a 45s)
+Faz a pessoa desejar: o problema, por que ele existe, a solução e o mecanismo.
+Pelo menos uma ferramenta: prova, demonstração, comparação ou quebra de objeção.
+Sempre que couber, fale em lista ("são três coisas: a primeira..."), porque
+na edição rápida cada item vira animação na tela.
+
+CTA (últimos 5 a 10s)
+Diz claramente o próximo passo, na temperatura do público:
+leve para quem ainda não conhece, direto para quem já conhece.
+```
+
+Entregue o texto corrido de cada parte, em frases curtas, do jeito que se fala. Marque `[pausa]` entre uma ideia e outra.
+
+No fim do roteiro, inclua sempre este bloco (adaptando os exemplos ao produto):
+
+```
+COMO GRAVAR
+
+1. Leia o roteiro em voz alta algumas vezes até ficar natural. Não precisa decorar.
+2. Grave com o celular em pé (vertical), num lugar silencioso e bem iluminado.
+3. Faça uma pausa curta entre uma ideia e outra. Isso deixa os cortes limpos.
+4. Errou? Respire e repita a frase inteira. A edição fica com a última versão e corta o resto.
+5. Quando o roteiro tiver uma lista, fale como lista ("são três coisas: a primeira..."). Na edição, cada item vira animação na tela.
+6. Capriche no gancho: os primeiros segundos decidem se a pessoa continua assistindo.
 ```
 
 #### VVV Completo (8 blocos)
@@ -138,3 +189,4 @@ Após aprovação, salvar em:
 - Avatar: "Use `/video-heygen` para gerar o vídeo automaticamente com o avatar."
 - Reels: "Grave seguindo o roteiro. Use `/criativo` para criar os criativos estáticos da campanha."
 - VVV: "Use `/criativo` para criar os anúncios que vão direcionar para este vídeo."
+- Anúncio com você falando para a câmera: "Grave seguindo o bloco Como gravar. Depois use `/video-editar` e escolha a opção Edição rápida automática: ela corta os erros e os silêncios, coloca a legenda e as animações e entrega no formato Reels."

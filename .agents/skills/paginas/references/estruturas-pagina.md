@@ -161,6 +161,25 @@ Captar inscrições para evento online (ao vivo ou gravado).
 
 ### Taxa de conversão esperada: 30-50%
 
+### Fórmula validada: aula gratuita em 3 coisas
+
+Quando a captura entrega uma aula gravada, o hero inteiro segue esta ordem, sem parágrafo antes do vídeo:
+
+1. **Headline** com o resultado que o público quer (a transformação, não o tema da aula).
+2. **Linha de chamada:** "Assista à aula gratuita e aprenda 3 coisas:" (ou variação muito próxima).
+3. **3 bullets numerados** (círculos 1, 2 e 3), cada um com uma descoberta específica que só a aula responde: um "como", um "por que" ou um número concreto.
+4. **Vídeo da aula** logo abaixo, com o selo "Assista à aula" sobre a capa.
+
+Exemplos que funcionaram (só o nicho e a lógica):
+- **Fonoaudiologia (avaliação neuropsicológica):** headline promete diagnósticos mais rápidos e completos; um dos bullets traz um número que incomoda ("por que avaliar só linguagem oral e escrita cobre menos de 40% de uma boa avaliação").
+- **Cabeleireiros (cortes de alto valor):** headline promete cortes caros que impressionam o cliente; os bullets misturam técnica pedida nas redes, a virada de preço do próprio criador (de R$ 60 para R$ 700 por corte) e um problema técnico comum.
+- **Odontologia (residência em bucomaxilofacial):** headline promete o caminho para a especialidade; os bullets cobrem por onde começar, como montar a rotina de estudos e a análise de 2 casos reais.
+
+Regras da fórmula:
+- Sempre 3 bullets, nem 2 nem 5: o número 3 já está prometido na linha de chamada.
+- Cada bullet abre uma lacuna que o vídeo fecha; bullet que entrega a resposta inteira tira o motivo de assistir.
+- Número dentro do bullet só quando é real (veio do criador).
+
 ---
 
 ## Página de Obrigado (Thank You Page)

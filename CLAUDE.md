@@ -706,6 +706,7 @@ Em seguida, liste os comandos disponíveis organizados por categoria:
 - `/video-heygen`. Criar vídeo com avatar IA
 - `/video-remotion`. Criar vídeo para Meta Ads com Remotion
 - `/video-editar`. Editar vídeos existentes com FFmpeg
+- `/video-editar`, opção "Edição rápida automática". Pega o vídeo falado bruto, corta erros, repetições e silêncios, coloca legenda revisada e animações no estilo de uma imagem de referência e entrega no formato Reels, dentro da área segura (skill `editor-de-video-rapido`)
 
 **Infraestrutura de Página (rodam após gerar a página):**
 - `/pagina-ajuste`. Ajustes pós-merge guiados por perguntas (diagnóstico, cores para layout, menu: copy, headline, placeholders e ideias de imagens, conversão, SEO, imagens, depois edição)

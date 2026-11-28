@@ -81,6 +81,16 @@
 
 ---
 
+## Vídeo
+
+| Operação | Tempo estimado | Unidade |
+|----------|----------------|---------|
+| Instalar o editor rápido na primeira vez | 5 a 10 minutos | minutos |
+| Transcrever vídeo de até 3 minutos | cerca de 90 segundos | segundos |
+| Edição rápida completa de vídeo de até 3 minutos | 3 a 6 minutos | minutos |
+
+---
+
 ## Painel e Scripts
 
 | Operação | Tempo estimado | Unidade |
