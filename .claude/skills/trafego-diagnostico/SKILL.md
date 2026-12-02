@@ -12,8 +12,9 @@ description: >
   /trafego-otimizar (ação), /trafego-escalar (crescimento, com o falso vencedor e o score como
   freio) e /trafego-analise (narrativa). Use quando o aluno pedir "onde está o problema?", "essa
   campanha é vencedora mesmo?", "minha conta está bagunçada?", "posso confiar nesse resultado?",
-  "diagnóstico completo", "vale a pena escalar?", "por que meu CPA subiu?" ou "tô gastando sem
-  resultado".
+  "diagnóstico completo", "vale a pena escalar?", "por que meu CPA subiu?", "tô gastando sem
+  resultado" ou "parou de vender" (módulo que compara as duas metades dos últimos 14 dias e
+  aponta a etapa onde a venda quebrou).
 ---
 
 # Tráfego Diagnóstico. Central de Diagnóstico Estratégico
@@ -251,6 +252,9 @@ Qual investigação você quer rodar?
 [5]  SCORE DE CONFIANÇA          confiança numérica por decisão
                                  os dados suportam essa conclusão?
 
+[6]  PAROU DE VENDER             compara as duas metades dos últimos 14 dias
+                                 em que etapa a venda quebrou?
+
 Digite o número:
 ```
 
@@ -268,6 +272,7 @@ Se o aluno chamar a skill com intenção específica, pular o menu:
 | "vale a pena escalar essa campanha?" | Falso vencedor + score de confiança |
 | "por que meu CPA subiu?" | Diagnóstico diferencial |
 | "tô gastando sem resultado" | Diagnóstico completo (urgência provável crítica ou alta) |
+| "parou de vender" / "as vendas caíram de repente" / "vendia e agora não vende" | Parou de vender (seção 2.1) |
 
 Se a intenção for ambígua, mostrar o menu.
 
@@ -356,6 +361,85 @@ Abaixo do sumário, entregar os detalhes completos de cada módulo (relatório d
 
 ---
 
+## 2.1. Módulo "Parou de vender" (opção 6, só leitura)
+
+Para a campanha que vendia e deixou de vender. Compara as duas metades dos últimos 14 dias (dias 1 a 7 contra dias 8 a 14 atrás) e aponta **a etapa onde a venda quebrou**, encaminhando para a skill que corrige. Não mexe na conta: nenhuma escrita, nenhum bloco 🛡️. O período do Passo 0.9 não se aplica aqui: a janela é sempre de 14 dias, fechando ontem (o dia de hoje está incompleto).
+
+```
+🔍 Próximo passo: investigar onde a venda quebrou nos últimos 14 dias (4 passos). Tempo estimado: {faixa da linha "Módulo Parou de vender" em .claude/rules/tempo-estimado.md}.
+
+⏳ Passo 1/4: campanhas que perderam vendas.
+⏳ Passo 2/4: comparação das duas semanas, etapa por etapa.
+⏳ Passo 3/4: o que mudou na conta no período.
+⏳ Passo 4/4: veredito e próximo passo.
+```
+
+**Passo 1. Escolher a campanha.** Pedir à `/trafego-insights` uma leitura só, no nível campanha, com `comparar_periodos` entre os últimos 7 dias e os 7 anteriores (sem uma chamada por campanha). Listar as campanhas ativas em que as compras (ou leads, em captação) caíram 20% ou mais, ordenadas pela queda em reais de receita (ou em número de conversões):
+
+```
+Campanhas que perderam vendas na última semana:
+
+| # | Campanha | Compras (7 dias anteriores) | Compras (últimos 7 dias) | Variação |
+|---|----------|-----------------------------|--------------------------|----------|
+| 1 | {nome}   | {n}                         | {n}                      | -{x}%    |
+
+Qual você quer investigar? Digite o número.
+```
+
+Se nenhuma campanha caiu 20% ou mais, dizer isso em 1 linha e oferecer o Diagnóstico diferencial (opção 2) para a conta.
+
+**Passo 2. Comparar as duas metades.** Para a campanha escolhida, as 7 métricas abaixo, cada uma com o valor dos dias 8 a 14, o dos dias 1 a 7, a variação percentual e a direção (régua de ±10% da seção 5):
+
+| Métrica | Etapa que ela mede | Quando piora, aponta para |
+|---|---|---|
+| CPM | Leilão e público | Concorrência no leilão, público saturado ou estreito, sazonalidade |
+| CTR (link) | Criativo | Criativo cansado ou gancho fraco |
+| CPC (link) | Criativo + leilão | Consequência do CPM e do CTR: ler junto com os dois |
+| Connect rate (visualizações da página ÷ cliques no link) | Clique até a página | Página lenta, fora do ar, link quebrado, pixel deixou de registrar a visita |
+| Conversão da página (compras ÷ visualizações da página; em captação, leads ÷ visualizações) | Página e oferta | Oferta, preço, checkout, mudança na página |
+| CPA (ou CPL) | Resultado | Efeito de tudo acima: nunca é a causa sozinho |
+| Frequência | Saturação | Acima de 3 em 7 dias no público frio: fadiga de criativo ou público pequeno |
+
+Definições e cálculo das derivadas (connect rate, conversão por etapa) vêm da `/trafego-insights` §5. Denominador zero e dado imaturo seguem as regras da §5.3 e §5.4 da insights.
+
+**Passo 3. O que mudou na conta.** Cruzar com as alterações feitas no período: no MCP, `ads_account_get_activity_logs` (seção 3.2), se existir; no App, orientar o aluno a abrir o **Histórico da conta** no Gerenciador. Marcar se houve troca de criativo, de orçamento (aumento acima de 20% num dia reinicia o aprendizado), de público, de página ou de preço. Perguntar ao aluno, em 1 pergunta, se ele mexeu na página ou no checkout no período (isso não aparece na conta de anúncios).
+
+**Passo 4. Veredito.** Ler as métricas na ordem do funil (CPM → CTR → CPC → connect rate → conversão da página) e apontar **a primeira etapa que piorou 10% ou mais**: é ali que a venda quebrou. As etapas seguintes que pioraram junto são consequência, não causa. Se duas etapas pioraram sem relação entre si, listar as duas com peso. Se nada piorou 10% ou mais e as compras caíram, o volume caiu (gasto menor, entrega travada, conta ou pagamento com problema): encaminhar para a "Saúde administrativa da conta" da `/trafego-insights`.
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAROU DE VENDER. {nome da campanha}
+Dias 8 a 14: {datas} | Dias 1 a 7: {datas}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Compras: {antes} → {depois} ({variação}%)
+
+| Métrica | Dias 8 a 14 | Dias 1 a 7 | Variação | Direção |
+|---------|-------------|------------|----------|---------|
+| ...     |             |            |          |         |
+
+ONDE QUEBROU: {etapa}
+Por quê: {hipótese em 1 frase, com o número que sustenta}
+O que mudou na conta: {alteração ou "nenhuma alteração registrada"}
+O que os dados NÃO dizem: {limite da leitura}
+Teste para confirmar: {1 frase}
+
+→ Próximo passo: {skill da tabela abaixo}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+| Onde quebrou | Encaminhar para |
+|---|---|
+| CPM (leilão ou público) | `/trafego-otimizar` (público, orçamento, distribuição) ou `/trafego-publicos` (público novo) |
+| CTR, CPC ou frequência (criativo) | `/trafego-criativos` (diagnóstico e briefing do próximo criativo) |
+| Connect rate (clique até a página) | `/pagina-performance` (velocidade) e `/trafego-pixel` (registro da visita) |
+| Conversão da página (página e oferta) | `/trafego-oferta-funil` |
+| Volume ou entrega (nada piorou, mas as compras caíram) | `/trafego-insights`, atalho "Saúde administrativa da conta" |
+
+Aplicam-se a camada transversal (seção 7), a urgência e proteção de caixa (seção 6) e os anti-padrões (seção 10). Com menos de 10 compras somadas nas duas metades, rebaixar o veredito para hipótese e dizer que o volume é baixo para cravar a causa. No YAML da seção 11, `modulo: parou_de_vender`.
+
+---
+
 ## 3. Dados via `/trafego-insights` (integração)
 
 A `trafego-diagnostico` **nunca faz fetch direto** de métricas de performance. Toda leitura de desempenho passa pela `/trafego-insights`, que já tem cache compartilhado (se o aluno rodou `/trafego-analise` ou `/trafego-otimizar` há pouco, os dados vêm do cache em `meus-produtos/{ativo}/trafego/insights/`).
@@ -368,6 +452,7 @@ A `trafego-diagnostico` **nunca faz fetch direto** de métricas de performance. 
 | Auditoria estrutural | `conta_completa` | `campaign` + `adset` + `ad` | últimos 30d | `effective_status`, `created_time`, `daily_budget`, `objective` |
 | Falso vencedor | campanha(s) específica(s) ou `conta_completa` | `campaign` + `adset` + `ad` | 3 da trilha | frequência, `serie_diaria` |
 | Diagnóstico diferencial | campanha(s) específica(s) ou `conta_completa` | todos | 3 da trilha + período anterior | todas as derivadas, `comparar_periodos` |
+| Parou de vender | `conta_completa` (listagem) e depois a campanha escolhida | `campaign` | últimos 7d vs os 7d anteriores (fechando ontem) | CPM, CTR, CPC, connect rate, conversão da página, CPA, frequência, `comparar_periodos` |
 
 **Comparação temporal:** pedir 2 leituras à insights: período atual + período anterior (mesmo tamanho). A insights cacheia as duas.
 
@@ -563,7 +648,7 @@ Bloco estruturado complementar ao relatório humano:
 ```yaml
 diagnostico:
   skill: trafego-diagnostico
-  modulo: completo | diferencial | auditoria_estrutural | falso_vencedor | score_confianca
+  modulo: completo | diferencial | auditoria_estrutural | falso_vencedor | score_confianca | parou_de_vender
   executa_acoes_na_conta: false
   ad_account_id: "act_<id>"
   produto_ativo: "<slug>"

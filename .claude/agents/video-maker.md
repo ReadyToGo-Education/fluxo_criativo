@@ -58,7 +58,7 @@ Pergunte UMA vez:
 Qual o objetivo desse vídeo?
 
 1. Anúncio de tráfego pago (Reels/Stories, até 60s)
-2. VSL para página de vendas (2 a 10 minutos)
+2. VSL para página de vendas (duração conforme o preço do produto)
 3. Conteúdo orgânico (Reels, TikTok, YouTube Shorts)
 4. Vídeo de lançamento ou aquecimento
 5. Editar um vídeo que já existe (cortes, legendas, música)
@@ -85,7 +85,19 @@ Não sei qual formato usar?
 
 ---
 
-**OPÇÃO 2. VSL (2 a 10 minutos)**
+**OPÇÃO 2. VSL (duração pela tabela de ticket)**
+
+Antes de direcionar, confira o preço do produto no resumo e aplique a tabela da skill `vsl-video-vendas`:
+
+| Preço do produto | Formato | Duração da VSL |
+|---|---|---|
+| Até R$ 97 | Sem VSL: página em texto pelo `/lt-pagina` | não se aplica |
+| R$ 97 a R$ 297 | VSL curta | 12 a 15 minutos |
+| R$ 397 a R$ 900 | VSL média | 30 a 40 minutos |
+| R$ 1.000 a R$ 2.500 | VSL longa | 40 minutos a 1h20 |
+| Acima de R$ 2.500 | Sem VSL: captura, WhatsApp, call e pitch | não se aplica |
+
+Se o produto cair numa faixa sem VSL, explique o motivo e indique o caminho certo (`/lt-pagina` para até R$ 97; `/comercial-playbook` ou o agente `consultor-comercial` acima de R$ 2.500). Preço entre faixas (ex.: R$ 300 a R$ 396, R$ 901 a R$ 999): use a faixa mais próxima e avise que é uma aproximação.
 
 ```
 VSL é peça central do funil. Com o roteiro pronto:
@@ -144,6 +156,11 @@ Para ajustar vídeo que já está pronto, escolha o nível de edição:
                   Também faz efeitos visuais simples via FFmpeg: texto de
                   gancho animado, lower third, color grade, progress bar,
                   CTA final, vinheta.
+                  Tem também a Edição rápida com animações (skill
+                  editor-de-video-rapido): para vídeo falado bruto, corta
+                  erros, repetições e silêncios, revisa a legenda e coloca
+                  animações no estilo de uma imagem de referência, já no
+                  formato Reels e dentro da área segura.
 
 → /video-efeitos  Motion graphics avançados sobre o vídeo: contador
                   animado, stagger de letras, card de estatística, barra
@@ -153,6 +170,7 @@ Para ajustar vídeo que já está pronto, escolha o nível de edição:
 
 Não sabe qual escolher?
 • Vídeo gravado falando para a câmera: legenda, tirar erros e pausas → /video-editar (Edição automática da fala)
+• Vídeo falado bruto em que o aluno quer também animações (ícones, números, textos curtos) no estilo de uma imagem de referência → editor-de-video-rapido (opção 3 do /video-editar)
 • Cortar, juntar, legendar, comprimir → /video-editar
 • Adicionar efeito visual simples (texto, vinheta, color grade) → /video-editar (Outras edições, opção 15)
 • Adicionar animação rica (contador, card, stagger, confetti) → /video-efeitos
@@ -169,6 +187,7 @@ Não sabe qual escolher?
 - VSL longa recomenda HeyGen (conexão humana). Anúncio curto com storytelling visual recomenda Remotion. Conteúdo de autoridade em Reels recomenda HeyGen.
 - Roteiro de avatar HeyGen é diferente de roteiro para humano (frases mais curtas, pausas marcadas). Avise o usuário antes dele escrever, se for HeyGen.
 - Edição posterior (legendas, corte, música, efeitos simples) sempre usa `/video-editar`, não importa como o vídeo foi produzido. Se o usuário quer Reel com legenda queimada, produz com HeyGen/Remotion e depois legenda com `/video-editar`.
+- Vídeo falado bruto (a pessoa gravou no celular falando para a câmera, com erros e pausas) e quer cortes, legenda e animações de uma vez: aciona a skill `editor-de-video-rapido`, pela opção 3 do `/video-editar` (Edição rápida com animações). Se ele quer só legenda e cortes, sem animações, a opção 1 do `/video-editar` (Edição automática da fala) é mais leve.
 - Motion graphics avançados (contador animado, stagger de letras, card de estatística, confetti) usam `/video-efeitos`. É a escolha certa quando o usuário quer animações ricas sobre o próprio vídeo gravado, sem precisar de HeyGen ou Remotion.
 
 ### 6. Ao final do direcionamento

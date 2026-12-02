@@ -1,6 +1,8 @@
 # Objetos Estranhos. Sub-skill do `/criativo-estatico`
 
-Sub-skill chamada pelo orquestrador `/criativo-estatico` quando o aluno escolhe a opção 23 (Objetos Estranhos). Cria criativos UGC ultra-realistas estilo frame de TikTok/Reels onde uma pessoa segura um objeto curioso MUITO perto da câmera como metáfora visual do nicho. Gera 10 ideias de Objetos Estranhos, o aluno escolhe uma, e a sub-skill entrega legenda longa, prompt de Feed pro ChatGPT e prompt de animação pro Freepik (Magnific). Depois pergunta se quer também o prompt no formato Reels (9:16).
+Sub-skill chamada pelo orquestrador `/criativo-estatico` quando o aluno escolhe a opção 23 (Objetos Estranhos). Cria criativos UGC ultra-realistas estilo frame de TikTok/Reels onde uma pessoa segura um objeto curioso MUITO perto da câmera como metáfora visual do nicho. Gera 10 ideias de Objetos Estranhos, o aluno escolhe uma, e a sub-skill entrega legenda longa, prompt de Feed pro ChatGPT, prompt de Stories/Reels (9:16) e prompt de animação pro Freepik (Magnific).
+
+**Produto perpétuo:** este criativo vende um produto que fica à venda o tempo todo. Não pergunte data, evento nem preço. Nenhuma menção a evento, data, ingresso, vaga ou lote na arte, na legenda nem no CTA.
 
 **Por que esse formato funciona:**
 A imagem parece um frame REAL de vídeo gravado com iPhone, não anúncio. O objeto curioso na mão funciona como metáfora visual do problema do nicho e gera curiosidade imediata ("por que essa pessoa tá segurando isso?"). Os textos em faixas pretas com destaques amarelos imitam o padrão nativo de creator brasileiro de TikTok/Reels. O criativo aparece como conteúdo orgânico de descoberta pessoal, não como peça publicitária.
@@ -55,14 +57,15 @@ Usar dados do produto ativo ({slug}) ou informar manualmente?
 2. Informar manualmente
 ```
 
-Se escolher 1, extraia de `meus-produtos/{ativo}/resumo-produto.md` (se não existir, gere conforme o CLAUDE.md): produto, nicho, formato, preço, público. Avise em uma linha qual público assumiu se ele não estiver explícito.
+Se escolher 1, extraia de `meus-produtos/{ativo}/resumo-produto.md` (se não existir, gere conforme o CLAUDE.md): produto, nicho, formato, público e, se houver, o preço (só para registro no arquivo, o preço nunca entra na arte, na legenda nem no CTA). Avise em uma linha qual público assumiu se ele não estiver explícito.
 
 Se escolher 2 (ou se não houver produto ativo), pergunte:
 
 - Qual o nicho?
 - Qual o produto?
 - Qual o formato (curso, mentoria, ebook, app)?
-- Qual o preço?
+
+Não pergunte preço, data nem evento: o produto fica à venda o tempo todo.
 
 Pare e espere a resposta.
 
@@ -74,7 +77,7 @@ Anuncie:
 🔍 Próximo passo: gerar 10 ideias de Objetos Estranhos do seu nicho. Tempo estimado: cerca de 60 segundos.
 ```
 
-Com base no briefing (nicho + produto + formato + preço), gere 10 ideias. Cada ideia deve conter:
+Com base no briefing (nicho + produto + formato + público), gere 10 ideias. Cada ideia deve conter:
 
 - **OBJETO:** objeto curioso e visualmente forte
 - **AMBIENTE:** ambiente coerente com o nicho + elementos visuais do nicho ao fundo
@@ -84,7 +87,7 @@ Com base no briefing (nicho + produto + formato + preço), gere 10 ideias. Cada 
   - "[hook curto e curioso COM NICHO CLARO]"
   - "[mini explicação simples]"
   - "[dor/consequência]"
-  - CTA: "[CTA leve estilo creator]"
+  - CTA: "[CTA leve estilo creator, com o benefício do produto]"
 
 #### Regras das 10 ideias
 
@@ -152,7 +155,18 @@ NUNCA:
 1. **Hook** (topo). Curiosidade que para o scroll, NICHO CLARO.
 2. **Explicação** (meio). O que o objeto representa no nicho.
 3. **Consequência** (meio-baixo). A dor/problema prático.
-4. **CTA** (base). Convite leve estilo creator.
+4. **CTA** (base). Convite leve estilo creator, com o benefício do produto.
+
+#### CTA da arte x botão do anúncio
+
+São duas coisas diferentes:
+
+- **CTA da ARTE** (faixa branca com destaque rosa, na base da imagem): carrega o benefício específico do produto, em tom de creator. Nunca "Saiba mais" genérico, nunca chamada de vaga, ingresso, lote ou data. Exemplos:
+  - Curso de skincare: "Aprenda a recuperar a barreira da pele →"
+  - Curso de tráfego: "Aprenda a parar de perder lead →"
+  - Ebook de dermatite canina: "Veja como acalmar a pele do seu cachorro →"
+  - Programa de diástase: "Aprenda a fechar a diástase em casa →"
+- **Botão nativo do anúncio** (configurado no Gerenciador de Anúncios, fora da arte): padrão "Saiba mais". É ele que aparece sobreposto no rodapé do anúncio.
 
 #### Apresentação
 
@@ -174,7 +188,7 @@ TEXTO:
 "[hook com nicho claro]"
 "[explicação]"
 "[consequência]"
-CTA: "[CTA leve]"
+CTA: "[CTA leve com o benefício do produto]"
 
 ---
 
@@ -191,7 +205,7 @@ Escolha uma ideia.
 Após o aluno escolher um número de 1 a 10 (pode dizer "cria a 3", "faz a 7", etc.), anuncie. Se o número for inválido, peça de novo de forma curta, sem repetir a lista inteira.
 
 ```
-🔍 Próximo passo: gerar legenda longa, prompt de Feed pro ChatGPT e prompt de animação pro Freepik (Magnific). Tempo estimado: cerca de 30 segundos.
+🔍 Próximo passo: gerar legenda longa, prompts de Feed e Stories pro ChatGPT e prompt de animação pro Freepik (Magnific). Tempo estimado: cerca de 30 segundos.
 ```
 
 Desenvolva a ideia escolhida no formato:
@@ -220,11 +234,11 @@ Estrutura:
 - **A virada**. Quando entendeu a causa real.
 - **CTA**. Chamada pro link com emoji 👉.
 
-Tom: primeira pessoa, creator brasileiro, casual, descoberta pessoal. Light Copy aplicada.
+Tom: primeira pessoa, creator brasileiro, casual, descoberta pessoal. Light Copy aplicada. O nome do produto não aparece nas primeiras linhas da legenda. Nenhuma menção a evento, data, ingresso, vaga ou lote.
 
 Depois de entregar, escreva:
 
-**"Aprovou? Se sim, eu gero o prompt da imagem (Feed 4:5) e o de animação."**
+**"Aprovou? Se sim, eu gero os prompts da imagem (Feed 4:5 e Stories 9:16) e o de animação."**
 
 ### PASSO 4. Prompts prontos (Imagem + Animação + Legenda)
 
@@ -234,7 +248,7 @@ Quando o aluno aprovar, anuncie e entregue tudo junto:
 🔍 Próximo passo: montar os prompts finais. Tempo estimado: cerca de 30 segundos.
 ```
 
-Gere três coisas:
+Gere quatro coisas:
 
 #### A) Legenda do Instagram
 
@@ -261,6 +275,8 @@ NÃO pode parecer:
 
 CENA:
 [Descrever pessoa brasileira real: gênero, idade, roupa casual, posição das mãos (uma segura o objeto, outra pode estar no rosto)]
+
+A pessoa é comum, de classe média brasileira, cuidada e bem-apresentada: cabelo penteado, pele saudável, roupa casual limpa. Nunca modelo profissional. Nunca pessoa desleixada, com roupa rasgada ou suja.
 
 O rosto aparece com leve desfoque natural de profundidade de campo de iPhone (NÃO borrado). O rosto precisa ser VISÍVEL e RECONHECÍVEL, com expressão claramente legível. Desfoque sutil, não blur pesado.
 
@@ -310,7 +326,7 @@ Fonte sans-serif bold, branca, sobre FAIXAS PRETAS ARREDONDADAS.
 Palavra-chave em AMARELO DOURADO.
 
 BASE-ESQUERDO:
-"[CTA] →"
+"[CTA COM O BENEFÍCIO DO PRODUTO] →"
 Fonte sans-serif bold, preta, sobre FAIXA BRANCA ARREDONDADA.
 Palavra-chave em ROSA/PINK.
 Seta → no final.
@@ -333,7 +349,19 @@ Margem mínima de 8% em todos os lados.
 IMPORTANT: exact 4:5 Instagram feed aspect ratio. Exact size reference: 1080x1350. SAFE ZONE: keep the bottom 12% of the image free of essential text and CTA, the Meta Ads feed overlay covers this area with the advertiser name and the "Saiba mais" button. LEGIBILITY: use as little text as possible on the art. All text must be large, bold, high contrast and easily readable on a small phone screen at arm's length. Never use small fonts, never shrink the font to fit more content, cut content instead.
 ````
 
-#### C) Prompt de animação pro Freepik (Magnific)
+#### C) Prompt de Stories/Reels (9:16) pro ChatGPT, VERBATIM
+
+Entregue sempre junto com o de Feed, sem esperar o aluno pedir. Texto fixo, sem placeholders: o aluno cola logo depois que a arte de Feed foi gerada, na mesma conversa do ChatGPT. No modo API, a versão Stories é gerada pelo sub-fluxo image-to-image do menu final (com o prompt de recomposição em inglês), não por este texto.
+
+````
+Agora cria a exata mesma foto, mesma pessoa, mesma roupa, mesma expressão, mesmo objeto, mesmos textos, só diagramada pro formato Reels/Stories.
+
+O objeto continua dominante e muito perto da câmera. Os textos mantêm a mesma posição relativa (topo, meio, meio-baixo, base). Deixar espaço seguro no topo e na base pro UI do Instagram.
+
+IMPORTANT: exact 9:16 full-screen vertical composition for Instagram Reels and Stories. Must occupy entire smartphone screen vertically. Exact size reference: 1080x1920. SAFE ZONE: the background art fills the entire canvas. LAYOUT: left-align all the text. The text block starts close to the left edge, with a small margin, and every line is short: break the headline into short lines so that no line goes past three quarters of the width. The right quarter of the canvas shows only the background scene, with no letters, logo, button or arrow, because the Instagram action icons cover that side. The top eighth and the bottom seventh of the height also show only the background, because the profile bar and the Meta Ads overlay cover them. If the art has a call to action, place it right below the headline, also left-aligned, never at the bottom. Do not draw any button at the bottom: Instagram places its own button there. Never let text touch the edges.
+````
+
+#### D) Prompt de animação pro Freepik (Magnific)
 
 Substitua o placeholder do movimento da cena e da música pelos dados reais da ideia escolhida. **O texto final ao usuário não pode ter colchetes.** Esse mesmo prompt de animação serve tanto pro formato Feed quanto pro Reels.
 
@@ -358,6 +386,19 @@ Antes de mostrar ao aluno: aplicar a rotina de auto-revisão de copy do CLAUDE.m
 
 O texto da imagem (hook, explicação, consequência e CTA da arte) e o prompt de animação NÃO passam pela revisora (são conteúdo da arte com tom específico de creator brasileiro), mas devem respeitar Light Copy: sem travessão, sem exclamação, sem promessa exagerada e com nicho claro no hook.
 
+### Autoverificação antes de entregar (obrigatória)
+
+Antes de mostrar qualquer coisa ao aluno, confira cada item abaixo e corrija direto, sem mostrar a versão bruta:
+
+- Nenhum colchete sobrando nos textos finais (legenda, prompts de Feed, Stories e animação).
+- Nenhum travessão em lugar nenhum (use vírgula, ponto final ou parênteses).
+- Legenda sem ponto de exclamação, sem pergunta no título, sem promessa vaga, sem a construção "não é X, é Y", sem nome do produto nas primeiras linhas, com acentuação correta.
+- Hook com o nicho claro de cara.
+- Ambiente com pelo menos 1 elemento reconhecível do nicho.
+- Texto da imagem idêntico ao da ideia escolhida.
+- CTA da arte com o benefício do produto (nunca "Saiba mais" genérico).
+- Nenhuma menção a evento, data, ingresso, vaga ou lote: o produto fica à venda o tempo todo.
+
 ### Apresentação e aprovação
 
 ```
@@ -373,13 +414,16 @@ TEXTO NA IMAGEM:
 "[hook com nicho claro]"
 "[explicação]"
 "[consequência]"
-CTA: "[CTA leve]"
+CTA: "[CTA leve com o benefício do produto]"
 
 📝 LEGENDA LONGA PRO INSTAGRAM
 [legenda gerada com lead, descoberta, erro, virada e CTA]
 
 🎨 PROMPT PRO CHATGPT, FORMATO FEED (4:5)
 [prompt Feed preenchido, dentro de bloco de código]
+
+📱 PROMPT PRO CHATGPT, FORMATO STORIES/REELS (9:16)
+[prompt Stories, dentro de bloco de código, para colar logo depois que a arte de Feed sair]
 
 🎬 PROMPT DE ANIMAÇÃO PRO FREEPIK (MAGNIFIC)
 [prompt de animação preenchido, dentro de bloco de código]
@@ -390,7 +434,7 @@ CTA: "[CTA leve]"
 3. Voltar e escolher outra ideia (das 10)
 ```
 
-Se escolher 2, perguntar o que ajustar (legenda, texto da imagem, descrição visual, objeto, ambiente ou prompt de animação) e refazer apenas a parte indicada.
+Se escolher 2, perguntar o que ajustar (legenda, texto da imagem, descrição visual, objeto, ambiente, prompt de Stories ou prompt de animação) e refazer apenas a parte indicada.
 
 Se escolher 3, apresentar a lista das 10 ideias novamente e perguntar o novo número.
 
@@ -425,7 +469,7 @@ Conteúdo do arquivo:
 **Produto:** [nome do produto]
 **Nicho:** [nicho]
 **Formato:** [curso, mentoria, ebook, app]
-**Preço:** [preço]
+**Preço:** [preço, só se vier do resumo; omitir a linha se não houver. Nunca entra na arte]
 **Público:** [público]
 
 ## Ideia escolhida (nº {numero_ideia} das 10)
@@ -439,7 +483,7 @@ Conteúdo do arquivo:
 - Hook: "[hook com nicho claro]"
 - Explicação: "[explicação]"
 - Consequência: "[consequência]"
-- CTA: "[CTA leve]"
+- CTA: "[CTA leve com o benefício do produto]"
 
 ## Legenda longa pro Instagram
 
@@ -449,6 +493,12 @@ Conteúdo do arquivo:
 
 \`\`\`
 [prompt Feed preenchido]
+\`\`\`
+
+## Prompt pro ChatGPT. Formato Stories/Reels (1080x1920, 9:16)
+
+\`\`\`
+[prompt Stories]
 \`\`\`
 
 ## Prompt de animação pro Freepik (Magnific)
@@ -461,31 +511,15 @@ Conteúdo do arquivo:
 
 1. Abra o ChatGPT (com geração de imagem habilitada).
 2. Cole o **Prompt Feed** e espere a arte ser gerada.
-3. Para animar, suba a imagem gerada no Freepik (Magnific) e cole o **Prompt de animação**. Esse mesmo prompt serve tanto pro Feed quanto pro Reels.
+3. Na mesma conversa, cole o **Prompt Stories** para gerar a versão vertical da mesma arte.
+4. Para animar, suba a imagem gerada no Freepik (Magnific) e cole o **Prompt de animação**. Esse mesmo prompt serve tanto pro Feed quanto pro Reels.
 
 ## Banco completo (as 10 ideias geradas nesta sessão)
 
 [Listar todas as 10 ideias de Objetos Estranhos geradas nesta sessão, com número, objeto, ambiente, enquadramento, expressão e os 4 blocos de texto (hook, explicação, consequência, CTA), para o aluno usar depois sem precisar rodar a sub-skill de novo.]
 ```
 
-Após salvar o `.md`, pergunte se o aluno quer também a versão Reels (9:16):
-
-```
-Quer que eu gere o prompt no formato Reels (9:16) também?
-
-1. Sim, gerar versão Reels
-2. Não, fica só com o Feed
-```
-
-Se escolher 1, entregue o prompt fixo abaixo (não precisa preencher placeholders). No modo ChatGPT, basta colar logo depois que a arte de Feed foi gerada. No modo API, a versão Stories será gerada na etapa 6b com a linha de FORMAT OVERRIDE.
-
-````
-Agora cria a exata mesma foto, mesma pessoa, mesma roupa, mesma expressão, mesmo objeto, mesmos textos, só diagramada pro formato Reels/Stories.
-
-O objeto continua dominante e muito perto da câmera. Os textos mantêm a mesma posição relativa (topo, meio, meio-baixo, base). Deixar espaço seguro no topo e na base pro UI do Instagram.
-
-IMPORTANT: exact 9:16 full-screen vertical composition for Instagram Reels and Stories. Must occupy entire smartphone screen vertically. Exact size reference: 1080x1920. SAFE ZONE: the background art fills the entire canvas. LAYOUT: left-align all the text. The text block starts close to the left edge, with a small margin, and every line is short: break the headline into short lines so that no line goes past three quarters of the width. The right quarter of the canvas shows only the background scene, with no letters, logo, button or arrow, because the Instagram action icons cover that side. The top eighth and the bottom seventh of the height also show only the background, because the profile bar and the Meta Ads overlay cover them. If the art has a call to action, place it right below the headline, also left-aligned, never at the bottom. Do not draw any button at the bottom: Instagram places its own button there. Never let text touch the edges.
-````
+O prompt de Stories/Reels (9:16) já foi entregue junto com o de Feed no Passo 4 e está no `.md` salvo. Não pergunte de novo se o aluno quer a versão Reels. No modo API, a versão Stories sai pelo menu final (image-to-image a partir da imagem do Feed).
 
 ### 6b. Modo API (só se o aluno escolheu a opção 2)
 
@@ -672,11 +706,13 @@ Nem todo criativo vale animar: quanto mais texto na arte, maior a chance de o mo
 
 ## Regras
 
-- **CTA:** o padrão é "Saiba mais", que é o botão nativo do Meta Ads. Se o aluno indicou outro em qualquer momento, usar esse. Nunca inventar CTA. Nunca usar "Link na bio" nem "Clique no link da bio", porque em anúncio pago o clique acontece no botão nativo, não na bio.
-- **Perguntar o CTA antes de gerar:** se o aluno ainda não indicou a chamada, pergunte antes de montar a legenda e os prompts:
+- **CTA da ARTE x botão do anúncio (são coisas diferentes):**
+  - **CTA da arte** (faixa branca com destaque rosa, na base da imagem): carrega o benefício específico do produto em tom de creator (ex.: "Aprenda a recuperar a barreira da pele →", "Veja como acalmar a pele do seu cachorro →"). Nunca "Saiba mais" genérico na arte, nunca chamada de vaga, ingresso, lote ou data.
+  - **Botão nativo do anúncio** (configurado no Gerenciador de Anúncios, fora da arte): o padrão é "Saiba mais". Se o aluno indicou outro em qualquer momento, usar esse. Nunca inventar. Nunca usar "Link na bio" nem "Clique no link da bio", porque em anúncio pago o clique acontece no botão nativo, não na bio.
+- **Perguntar o botão do anúncio antes de gerar:** se o aluno ainda não indicou o botão, pergunte antes de montar a legenda e os prompts (essa escolha não muda o CTA da arte, que sempre carrega o benefício):
 
   ```
-  Qual chamada você quer no criativo?
+  Qual botão você vai usar no anúncio, lá no Gerenciador?
 
   1. Saiba mais (padrão do Meta Ads)
   2. Cadastre-se
@@ -690,6 +726,9 @@ Nem todo criativo vale animar: quanto mais texto na arte, maior a chance de o mo
 - **Zona segura no formato Stories/Reels:** o rodapé 14% fica vazio, é onde o Meta Ads sobrepõe o nome do anunciante e o botão "Saiba mais". O topo 12% e a lateral direita 15% ficam livres de texto crítico, cobertos pela barra de perfil e pela coluna de ícones. Texto nunca encosta na borda. Para garantir a lateral direita, o prompt de Stories pede o texto alinhado à esquerda, em linhas curtas, com o quarto direito da tela livre: sem essa instrução, o modelo de imagem centraliza o texto e o fim das linhas cai embaixo dos ícones.
 - **Texto legível na arte:** pouco texto e fonte grande. Todo texto da arte precisa ser lido com facilidade na tela de um celular, a um braço de distância. Se o conteúdo não couber com fonte grande, corte conteúdo, nunca diminua a fonte. Título e CTA sempre em alto contraste com o fundo.
 
+- **Produto perpétuo:** o criativo vende um produto que fica à venda o tempo todo. Não pedir data, evento nem preço. Nenhuma menção a evento, data, ingresso, vaga ou lote na arte, na legenda nem no CTA. O preço pode vir do resumo do produto, mas nunca entra na arte.
+- **Padrão de personagem:** pessoa comum de classe média brasileira, cuidada e bem-apresentada (cabelo penteado, pele saudável, roupa casual limpa). Nunca modelo profissional e nunca pessoa desleixada, com roupa rasgada ou suja.
+- **Prompt de Stories junto com o de Feed:** no modo ChatGPT, entregar sempre os dois prompts na mesma resposta, sem esperar o aluno pedir.
 - Light Copy obrigatória na legenda. Sem travessão, sem exclamação, sem promessa vaga, sem "não é X. É Y.".
 - **Exceção documentada: emoji no CTA da legenda.** O Manual da Copy proíbe emojis em geral, mas a legenda do Objetos Estranhos termina com emoji 👉 no CTA porque integra o padrão visual de creator amador, que é o que confere autenticidade ao formato. Essa exceção vale SOMENTE para o CTA da legenda.
 - Produto NÃO aparece no lead da legenda.

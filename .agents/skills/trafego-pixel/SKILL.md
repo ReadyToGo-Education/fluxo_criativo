@@ -231,6 +231,29 @@ Eventos personalizados são listados separadamente, sem categoria fixa.
 - **`Lead` zero em conta de lançamento:** mesma lógica.
 - **`InitiateCheckout` cai mais de 50%** vs a janela anterior: o fluxo de checkout quebrou. Cruzar com o output [8] Problemas Ocultos da `/trafego-analise` e, para a etapa de checkout, com a `/trafego-oferta-funil`.
 
+### 4.2 Validação manual (roteiro para o aluno)
+
+A leitura pela API mostra contagem e último disparo, mas não prova que cada página do funil dispara o evento certo. Quando a skill encontra um sinal crítico da seção 4.1, quando o pixel acabou de ser instalado (`/pagina-pixel` ou plataforma) ou quando o aluno pede para conferir, entregar este roteiro:
+
+1. **Testar Eventos.** No Gerenciador de Eventos, abrir o pixel, aba "Testar eventos", informar a URL da página de vendas e navegar pelo funil inteiro. Os eventos aparecem em tempo real.
+2. **Checklist por página:**
+
+   | Página | Evento esperado |
+   |---|---|
+   | Página de vendas | `PageView` (e `ViewContent`, se configurado) |
+   | Checkout | `InitiateCheckout` |
+   | Obrigado / compra concluída | `Purchase` |
+
+   Funil de captação: página de captura com `PageView` + `Lead`, obrigado com `CompleteRegistration`.
+3. **Compra de teste.** Quando possível, fazer uma compra real com PIX de valor baixo (oferta de teste ou cupom) para ver o `Purchase` chegar, e cancelar ou reembolsar depois. Na Kiwify, conferir se a opção de `Purchase` no PIX confirmado está ligada.
+4. **Problemas comuns:**
+   - Ícone amarelo no Meta Pixel Helper: pixel ou evento duplicado. O mesmo pixel foi instalado duas vezes na mesma página (código no `<head>` e plugin, ou página e plataforma). Deixar uma instalação só (guia em `.claude/skills/pagina-pixel/references/pixel-plataformas.md`).
+   - Nenhum evento aparece: bloqueador de anúncio ou extensão de privacidade. Testar em aba anônima, sem extensões. Se continuar, conferir se o ID do pixel está certo.
+   - `PageView` chega, `Purchase` não: evento desligado na plataforma do checkout ou configurado no lugar errado.
+5. **Esperar antes de concluir.** O pixel só estabiliza depois de 50 a 100 eventos ou 24 horas. Antes disso, não tirar conclusão de campanha nem do status do pixel com base em contagem baixa.
+
+A qualidade da correspondência e a deduplicação com a API de Conversões continuam nas seções 5 e 8; este roteiro cobre só o disparo dos eventos no navegador.
+
 ---
 
 ## 5. Taxa de deduplicação (pixel no navegador × API de Conversões)

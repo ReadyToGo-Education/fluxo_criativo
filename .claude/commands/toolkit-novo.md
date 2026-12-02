@@ -160,4 +160,4 @@ NÃO USE quando:
 - É um único entregável (um anúncio, um email, um post)
 - É ajuste pontual em algo existente
 - É dúvida ou pergunta rápida
-- A tarefa cabe numa skill só (`/copy-pagina`, `/ht-pitch-palco`, etc.)
+- A tarefa cabe numa skill só (`/copy-pagina`, `/copy-anuncio`, etc.)

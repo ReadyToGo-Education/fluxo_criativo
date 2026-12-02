@@ -82,11 +82,13 @@ Depois de receber, confira se o arquivo existe. Se não existir, peça para o al
 >
 > 1. Edição automática da fala: legenda, corte de erros e corte de silêncios (recomendado para Reels, Stories e anúncios gravados)
 > 2. Outra edição (cortar um trecho, juntar vídeos, redimensionar, música, comprimir, efeitos e outras)
+> 3. Edição rápida com animações: além de legenda e cortes, coloca ícones, números e textos curtos no estilo de uma imagem de referência
 >
 > Digite o número:
 
 - **1:** siga a seção **EDIÇÃO AUTOMÁTICA DA FALA**.
 - **2:** siga a seção **OUTRAS EDIÇÕES**.
+- **3:** anuncie `🔍 Próximo passo: editar o seu vídeo, cortando os erros e colocando legenda e animações (7 passos). Tempo estimado: 3 a 6 minutos.` (tempo de `.claude/rules/tempo-estimado.md`, seção "Vídeo (editor rápido, HeyGen e VSL)"), acione a skill `editor-de-video-rapido` (via Skill tool) passando o caminho do vídeo da Pergunta 1 e pare este fluxo aqui. Se o aluno quer só legenda e cortes, sem animações, a opção 1 é mais leve (não instala nada além do whisper.cpp).
 
 ---
 
@@ -511,7 +513,7 @@ Substitua `HEXCOR` pela cor sem # (ex: `ff4444` para vermelho).
 DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "entrada.mp4")
 INICIO=$(echo "$DUR - 3" | bc)
 ffmpeg -i "entrada.mp4" \
-  -vf "drawtext=text='SALVA ESSE VIDEO':fontfile='C\\:/Windows/Fonts/arialbd.ttf':fontsize=72:fontcolor=yellow:x=(w-text_w)/2:y=h-260:alpha='min((t-$INICIO)/0.5\,1)':enable='gte(t\,$INICIO)':shadowcolor=black:shadowx=4:shadowy=4" \
+  -vf "drawtext=text='SALVA ESSE VIDEO':fontfile='C\\:/Windows/Fonts/arialbd.ttf':fontsize=72:fontcolor=yellow:x=(w-text_w)/2:y=h-760:alpha='min((t-$INICIO)/0.5\,1)':enable='gte(t\,$INICIO)':shadowcolor=black:shadowx=4:shadowy=4" \
   -c:v libx264 -preset fast -crf 22 -c:a copy "saida.mp4"
 ```
 

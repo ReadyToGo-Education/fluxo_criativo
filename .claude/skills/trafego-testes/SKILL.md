@@ -9,7 +9,9 @@ description: >
   contaminado, repetir com ajuste), registra o aprendizado e sugere o próximo teste. Para quem
   quer divisão de público garantida pela Meta, cita o teste A/B oficial do MCP. Use quando o
   aluno pedir "testar A vs B", "duplicar minha melhor campanha mudando a idade", "criar
-  campanha de remarketing", "Reels vs Feed", "broad vs segmentado", "como ficou meu teste".
+  campanha de remarketing", "Reels vs Feed", "broad vs segmentado", "como ficou meu teste",
+  "testar capitais contra o resto do país", "testar homens e mulheres por idade". As opções
+  [12] (teste geográfico) e [13] (teste demográfico) partem da campanha vencedora.
 user-invocable: true
 ---
 
@@ -88,6 +90,8 @@ Menu do command `/trafego-testes`:
 [9]  Duplicar com variação               copia o que já existe mudando 1 coisa
 [10] Campanha de remarketing             fluxo composto: público + campanha
 [11] Ler resultado de teste              lê no 7º dia, classifica, registra o aprendizado
+[12] Teste geográfico da vencedora       5 capitais de maior PIB vs resto do país
+[13] Teste demográfico da vencedora      gênero e faixa de idade em cópias separadas
 ```
 
 ### Opção do menu → sub-skill
@@ -107,8 +111,78 @@ As 8 primeiras compartilham a mesma mecânica (variar UMA dimensão com o resto 
 | [9] Duplicar com variação | `sub-skills/duplicar-variando.md` | (não se aplica) |
 | [10] Campanha de remarketing | `sub-skills/campanha-remarketing.md` | (não se aplica) |
 | [11] Ler resultado de teste | `sub-skills/leitura-resultado.md` | (não se aplica) |
+| [12] Teste geográfico da vencedora | seção 1.1 desta SKILL | `geografia` |
+| [13] Teste demográfico da vencedora | seção 1.1 desta SKILL | `demografia` |
 
-A `ab-generico.md` tem a tabela de cada `dimensao`: nível (anúncio, conjunto, campanha), modelo, campos que mudam, métrica principal e avisos.
+A `ab-generico.md` tem a tabela de cada `dimensao`: nível (anúncio, conjunto, campanha), modelo, campos que mudam, métrica principal e avisos. As opções [12] e [13] seguem a mecânica do modelo "conjuntos separados" (seção 5.2) e as "Lições de campo" da `ab-generico.md` para copiar a estrutura.
+
+### 1.1 Testes de região e de público a partir da campanha vencedora ([12] e [13])
+
+Os dois partem da campanha que já vende e criam cópias que mudam **só a segmentação testada** (região na [12], gênero e idade na [13]). Criativos, textos, otimização, evento de conversão, lance e orçamento ficam iguais aos da vencedora.
+
+**Passo 1. Achar a vencedora (só leitura).**
+
+⏳ Passo 1/4: procurar a campanha com o menor custo por compra dos últimos 30 dias.
+
+Ler as campanhas ativas dos últimos 30 dias (MCP: `ads_get_ad_entities` no nível campanha com as métricas de compra; App: `GET /act_<id>/insights?level=campaign`) numa leitura só, sem uma chamada por campanha. Escolher a de menor CPA entre as que têm volume para julgar (50 compras ou mais em low e middle ticket, 30 ou mais em high ticket, régua dos princípios acima). Com captação, usar o CPL. Mostrar e confirmar:
+
+```
+A campanha com o menor custo por compra nos últimos 30 dias é:
+
+{nome da campanha}
+Custo por compra: R$ {cpa}, com {n} compras e R$ {gasto} investidos.
+
+Quer usar ela como base do teste?
+
+1. Sim, usar essa
+2. Quero escolher outra campanha
+
+Digite o número:
+```
+
+Se nenhuma campanha tiver o volume mínimo, avisar que o teste ainda não vale a pena (o resultado sairia inconclusivo) e encaminhar para `/trafego-otimizar`.
+
+**Passo 2. Montar as variações.**
+
+⏳ Passo 2/4: montar as cópias do teste.
+
+**[12] Teste geográfico.** Duas cópias da vencedora, cada uma com um único conjunto:
+
+| Variação | Região |
+|---|---|
+| A | As 5 capitais de maior PIB municipal do país pela edição mais recente do IBGE (em geral São Paulo, Rio de Janeiro, Brasília, Belo Horizonte e Manaus; conferir antes de montar e mostrar a lista no bloco 🛡️) |
+| B | Brasil inteiro, excluindo essas 5 cidades |
+
+Hipótese padrão: "as capitais de maior PIB compram com custo menor porque concentram público com renda e hábito de compra online". O aluno pode ajustar. Se ele preferir comparar com as outras capitais em vez do resto do país, trocar a variação B e registrar a escolha no documento de hipótese.
+
+**[13] Teste demográfico.** Perguntar o recorte antes de montar:
+
+```
+Qual recorte de público você quer testar?
+
+1. Só gênero: mulheres vs homens (2 cópias)
+2. Só idade: 25 a 44 vs 45 a 65+ (2 cópias)
+3. Gênero e idade juntos: 4 cópias (mulheres 25 a 44, mulheres
+   45 a 65+, homens 25 a 44, homens 45 a 65+)
+
+Digite o número:
+```
+
+Cada cópia tem um único conjunto, com a mesma região da vencedora. Na opção 3, a dimensão testada continua sendo uma só (o perfil demográfico de cada célula), mas o volume necessário dobra: avisar que são 4 lados para atingir o mínimo de conversões e que o orçamento total multiplica por 4. Se a vencedora já tiver uma faixa de idade fechada, as faixas novas ficam dentro dela.
+
+**Regras das duas opções:**
+
+- **Mesmo orçamento em todas as cópias**, igual ao orçamento diário de um conjunto da vencedora (o aluno pode definir outro valor, sempre o mesmo para todas). Mostrar o total diário somado no bloco 🛡️.
+- **Público Advantage+ desligado nas cópias** (`advantage_audience: 0`). Com ele ligado, idade e gênero viram só sugestão e a Meta entrega fora do recorte, o que contamina o teste.
+- **Tudo nasce PAUSED** e a vencedora não é alterada.
+- Nome: `[WS-AB] geo-top5pib-vs-resto-{produto-slug}` e `[WS-AB] demo-{recorte}-{produto-slug}` (ex.: `[WS-AB] demo-M25_44-vs-M45_65-vs-H25_44-vs-H45_65-curso-tarot`), com cada cópia levando o sufixo da variação (`- A capitais`, `- B resto`, `- M25_44` etc.).
+- **Copiar pela regra do modo:** no App, "ler e recriar" (campanha casca, conjunto com a segmentação nova, anúncios apontando para o `creative_id` existente), com os códigos das cidades buscados por `GET /search?type=adgeolocation` (leitura). No MCP, copiar o conjunto por `source_adset_id` e aplicar a segmentação nova com `ads_update_entity` só se o schema aceitar o campo sozinho; se exigir a segmentação completa (que o conector não lê), a skill cria as cópias PAUSED e conduz o aluno a ajustar região ou público de cada uma no Gerenciador, com passo a passo, e depois confere.
+
+**Passo 3. Bloco 🛡️ único para o lote.** Todas as cópias (campanhas, conjuntos, anúncios e o ajuste de segmentação) entram num único bloco 🛡️ com um único "sim", no formato do CLAUDE.md. Listar cada cópia com região ou público, orçamento diário e status PAUSED. "Reset de aprendizado esperado: sim (as cópias começam do zero; a vencedora não é tocada)". "Reversível? sim, as cópias nascem pausadas e podem ser arquivadas."
+
+⏳ Passo 3/4: criar as cópias pausadas.
+
+**Passo 4. Documentar.** ⏳ Passo 4/4: salvar a hipótese do teste. Gravar o documento de hipótese da seção 4 (`modelo: campanhas_separadas`), com a vencedora usada como base e a lista de cidades ou faixas de cada lado. A leitura no 7º dia é pela opção [11].
 
 ### Quando NÃO usar esta skill (redirecionamentos)
 
@@ -252,7 +326,7 @@ O fluxo padrão da skill continua sendo o 5.1 e o 5.2 (duplicar variando 1 dimen
 
 ```yaml
 operacao: criar_teste_ab
-sub_fluxo: ab_criativo | ab_headline | ab_audiencia | ab_faixa_etaria | ab_posicionamento | ab_lance | ab_estrutura | ab_cta | duplicar_variando | campanha_remarketing
+sub_fluxo: ab_criativo | ab_headline | ab_audiencia | ab_faixa_etaria | ab_posicionamento | ab_lance | ab_estrutura | ab_cta | duplicar_variando | campanha_remarketing | teste_geografico | teste_demografico
 modo: MCP_CONECTOR | APP
 ad_account_id: act_<id>
 

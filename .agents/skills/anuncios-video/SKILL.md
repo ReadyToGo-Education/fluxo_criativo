@@ -93,6 +93,25 @@ Regras:
 - "A pessoa que mais trava raramente e a que sabe menos." ✓
 - "O caminho mais rapido para travar e estudar da forma que todo mundo ensina." ✓
 
+**Alavancas de gancho (mapa rápido com a Mandala):**
+
+Todo gancho puxa uma alavanca. Escolha a alavanca pelo tipo da Mandala (nomes oficiais em `.claude/skills/mandala-de-anuncios/SKILL.md`):
+
+| Alavanca | O que provoca | Tipos da Mandala que combinam |
+| --- | --- | --- |
+| Curiosidade | Vontade de saber o resto | Curiosidade, Pesquisa Científica, Clickbait |
+| Choque | Interrupção pelo inesperado ou pelo forte | Visual, Sensação, Atualidades |
+| Identificação | "Isso sou eu" | Ultra Segmentado, História, Reflexão |
+| Polêmica | Discordância com o senso comum do nicho | Mito, Dilema, Atualidades Trend |
+| Contraste | Dois lados que não deixam ficar em cima do muro | Contraste, Comparação, Certo vs Errado |
+| Dor | O problema real, com cena concreta | Problema-Solução, Apelo Emocional |
+| Surpresa | Uma saída que a pessoa não enxergava | Oportunidade, Demonstração, Explicação |
+
+Regras da alavanca:
+- O gancho continua sendo afirmação: nenhuma alavanca vira pergunta.
+- Nada de clickbait vazio. Se o gancho chama atenção com algo forte (inclusive no tipo Clickbait), o desenvolvimento entrega o conteúdo prometido logo em seguida.
+- Uma alavanca principal por gancho. Misturar três deixa o começo confuso.
+
 **Bloco 2 — Desenvolvimento (3-45 segundos)**
 - Minimo 2 blocos de conteudo distinto: o primeiro aprofunda o argumento do gancho, o segundo traz a virada, o insight ou a solucao concreta
 - Conte a historia, mostre o problema, apresente a solucao
@@ -100,11 +119,17 @@ Regras:
 - Mantenha ritmo rapido (cortes a cada 3-5 segundos)
 - Use texto na tela para reforcar pontos-chave
 - Mantenha o suspense ate o final
+- **Obrigatório: pelo menos uma ferramenta de desenvolvimento por roteiro**, escolhida entre:
+  - **Prova:** resultado com número, prazo ou print (nada inventado; sem dado real, peça ao aluno);
+  - **Demonstração:** mostrar o método ou o produto funcionando na tela;
+  - **Comparação:** antes e depois, jeito comum contra jeito certo;
+  - **Quebra de objeção:** responder a objeção mais forte do público (use as objeções do resumo do produto).
+  Storytelling e explicação ajudam, mas sozinhos não contam: o roteiro precisa de uma das quatro acima.
 
 **Bloco 3. CTA (ultimos 5-10 segundos)**
-- CTA direto e claro
+- CTA claro, na temperatura do público (ver "Regra da temperatura" em "CTAs por Objetivo")
 - Texto na tela com a acao
-- Urgencia se aplicavel
+- Urgencia só para público quente (remarketing)
 
 ### Formato Descoberta + Video (estrutura obrigatoria)
 
@@ -163,11 +188,13 @@ Tamanho alvo: ~130 palavras por roteiro (~35-45 segundos de fala natural). Calib
 
 O vídeo preenche os 1080x1920 inteiros, mas texto, headline, legenda queimada e CTA precisam ficar dentro da área segura. Fora dela, a interface do Instagram cobre o conteúdo.
 
-| Área | Reservar | O que cobre |
-| --- | --- | --- |
-| Rodapé | 14% | Nome do anunciante e botão nativo "Saiba mais" do Meta Ads |
-| Topo | 12% | Barra de perfil e status |
-| Lateral direita | 15% | Coluna de ícones (curtir, comentar, compartilhar, áudio) |
+| Área | Reels | Stories | O que cobre |
+| --- | --- | --- | --- |
+| Rodapé | 35% (672 px de 1920) | 14% (270 px) | Reels: legenda do post, nome do anunciante e botão nativo "Saiba mais". Stories: campo de resposta e botão |
+| Topo | 12% | 12% | Barra de perfil e status |
+| Lateral direita | 15% | 15% | Coluna de ícones (curtir, comentar, compartilhar, áudio) |
+
+Legenda queimada em Reels fica com a base logo acima dos 35% de baixo (no `/video-editar`, `MarginV=700` em vídeo 1080x1920). Em Stories, acima dos 14% (`MarginV=300`).
 
 Nenhum texto encosta na borda. Se o roteiro pedir texto na tela em algum desses trechos, reposicione para o miolo do quadro.
 
@@ -227,7 +254,9 @@ Antes de publicar, verifique:
 - [ ] Legendas incluidas?
 - [ ] CTA claro no final?
 - [ ] Formato vertical (9:16) para Reels/Stories?
-- [ ] Zona segura respeitada (rodapé 14%, topo 12%, lateral direita 15% livres de texto)?
+- [ ] Zona segura respeitada (rodapé 35% no Reels e 14% no Stories, topo 12%, lateral direita 15% livres de texto)?
+- [ ] Pelo menos uma ferramenta de desenvolvimento (prova, demonstração, comparação ou quebra de objeção)?
+- [ ] CTA na temperatura do público (leve para frio, direto para quente)?
 - [ ] Duracao adequada ao formato?
 - [ ] Copy segue regras Light Copy (sem pontos de exclamacao, sem perguntas no gancho)?
 - [ ] Audio limpo e audivel?
@@ -273,8 +302,14 @@ Quando possível, dar nome próprio ao conceito ensinado no vídeo ("Método da 
 | --- | --- | --- |
 | Descoberta | Atrair novas pessoas que ainda nao conhecem | "Me segue para mais" / "Salva esse video" |
 | Relacionamento | Criar conexao com quem ja segue | "Comenta aqui" / "Marca alguem" / "Compartilha" |
-| Conversao | Vender | "Clique em Saiba mais" / "Clica no botão aqui embaixo" / "Garante sua vaga" |
-| RMKT | Converter quem ja viu a pagina | "Ultimas vagas" / "So ate amanha" / "Garanta agora" |
+| Conversao | Vender (público frio) | "Clique em Saiba mais" / "Clica no botão aqui embaixo" / "Descubra como funciona" / "Entenda o método" / "Ver detalhes" |
+| RMKT | Converter quem já viu a página (público quente) | "Compre agora" / "Garanta sua vaga" / "Entre agora" / "Assine hoje" / "Últimas vagas" |
+
+**Regra da temperatura (vale para todo CTA de anúncio):** quanto mais frio o público, mais leve o CTA.
+- **Público frio** (ainda não conhece você nem a oferta): CTA leve, que convida a ver mais. Use "Saiba mais", "Descubra", "Entenda", "Ver detalhes". Nada de pedir compra nem de urgência.
+- **Público quente ou remarketing** (já conhece a oferta, visitou a página, assistiu ao vídeo): CTA direto. Use "Compre agora", "Garanta sua vaga", "Entre agora", "Assine hoje". Urgência real (prazo, vagas) só aqui.
+- O erro mais caro é usar CTA agressivo com quem ainda não conhece você.
+- Se a temperatura não estiver clara, pergunte ao aluno se o anúncio vai para quem já conhece ou para quem ainda não conhece. Na dúvida, trate como frio.
 
 **Regra de CTA em anúncio pago:** o padrão é "Saiba mais", que é o botão nativo do Meta Ads. Se o aluno indicou outro em qualquer momento, usar esse. Nunca inventar CTA. Nunca usar "Link na bio" nem "Clique no link da bio", porque em anúncio pago o clique acontece no botão, não na bio.
 
@@ -292,6 +327,8 @@ Digite o número:
 ```
 
 Se o aluno já indicou o CTA antes, não repita a pergunta, apenas confirme em uma linha.
+
+Se o aluno escolher "Comprar agora" para um anúncio de público frio, avise em uma linha que a regra da temperatura recomenda CTA leve para quem ainda não conhece a oferta e pergunte se ele quer manter.
 
 ## Pesquisa de Tendencias (OBRIGATORIA antes de gerar)
 

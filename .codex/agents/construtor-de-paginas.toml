@@ -131,13 +131,13 @@ Use /lt-pagina agora.
 ```
 Para captar inscritos em evento C10X, use:
 
-→ /ht-pagina-inscricao  Copy e HTML específicos para evento (Retiro, webinar)
+→ /copy-pagina  Página de captura com copy específica para evento (Retiro, webinar)
 
 A estrutura é diferente da página de vendas 8D. foco é em participar
 do evento, não comprar o produto. A oferta acontece depois, dentro
-do evento (via /ht-pitch-palco).
+do evento (pitch planejado no /estrategia-lancamento).
 
-Use /ht-pagina-inscricao agora.
+Use /copy-pagina agora (escolha página de captura).
 ```
 
 ---

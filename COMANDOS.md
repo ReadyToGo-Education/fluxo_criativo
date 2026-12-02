@@ -24,7 +24,7 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 - `/copy-anuncio`. Criar pacotes completos de anúncios para Meta Ads e Google Ads usando a Mandala de 18 Tipos de Anúncios da metodologia VTSD.
 - `/copy-bullets`. Gerar 110 bullets de copy do produto ativo (frases curtas de curiosidade sobre uma entrega concreta do produto) nas 11 técnicas de bullet, mais os 10 bullets quentes para headline, assunto de e-mail e abertura de…
 - `/copy-pagina`. Criar copy completa e/ou página HTML de vendas, captura ou obrigado.
-- `/copy-roteiro`. Criar roteiros de vídeo para os 3 formatos principais.
+- `/copy-roteiro`. Criar roteiros de vídeo nos formatos principais.
 - `/elementos-literarios`. Aplicar os 26 Elementos Literários (Ladeirísticos) do Light Copy em copy existente ou criar trechos do zero.
 
 ## Conteúdo e Criativos

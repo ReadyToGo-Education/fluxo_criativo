@@ -110,7 +110,7 @@ Confira cada item pela seção correspondente da régua.
 
 ### Estrutura
 - [ ] **Ordem das seções** (ETAPA 2, ORDEM RECOMENDADA): mapear presentes e faltantes. Bullets de curiosidade e quebra das 4 objeções são obrigatórias.
-- [ ] **Abertura Plug & Play:** tem a seção COMO USAR EM 3 PASSOS logo depois do hero?
+- [ ] **Abertura Plug & Play:** tem a seção COMO USAR EM 3 PASSOS logo depois dos depoimentos e antes da demonstração?
 - [ ] **Depoimentos** (DEPOIMENTOS): são a segunda seção, logo depois do hero? De 3 a 6, cada um num ângulo diferente, falando do resultado, com um detalhe concreto da vida e resultado imediato? São reais? Se não forem, entram em "Elementos falsos ou inventados encontrados".
 - [ ] **Abertura Demonstração:** o vídeo (arquivo ou link do YouTube, inclusive Shorts) está no lugar da foto, com smart autoplay? Sem vídeo, o visual estático aparece sem placeholder?
 - [ ] **Abertura dentro da régua:** a página usa uma das 4 aberturas? Se usa Imaginação do Resultado, Defesa de Tese ou Dor Espelhada (com hero estendido), a correção troca por uma das 4.

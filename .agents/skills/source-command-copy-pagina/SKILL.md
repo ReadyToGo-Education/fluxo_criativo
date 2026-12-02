@@ -200,7 +200,7 @@ Use o **MODO_GERACAO** escolhido na confirmação. O arquivo é sempre o mesmo: 
 - **Bloco 13 — Garantia:** prazo (7/15/30), texto de risco zero.
 - **Bloco 14 — Autoridade do criador**
 - **Bloco 15 — FAQ:** 5 a 8 Q&A com objeções da persona.
-- **Bloco 16 — Oferta final:** reprise de valor, preço, último CTA, urgência se houver; linha sobre termos/privacidade se aplicável.
+- **Bloco 16 — Oferta final:** reprise de valor, preço, último CTA, urgência se houver; linha sobre termos/privacidade se aplicável. Para destravar a decisão, consulte `.claude/skills/vtsd-completo/references/vieses-decisao.md` (vieses com fonte científica e decisão assimétrica dos 3 cenários).
 
 ---
 

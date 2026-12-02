@@ -1,48 +1,72 @@
-# Referência: Os 12 Blocos da VSL
+# Referência: Os 12 Blocos da VSL (estrutura alternativa)
+
+> **Estrutura alternativa.** O padrão do projeto são as **7 partes** do SKILL.md (Promessa, Pra quem é, Prova, História, Conteúdo, Oferta, Perguntas e respostas). Use os 12 blocos só quando o usuário pedir esse formato ou quando precisar de mais granularidade dentro de uma parte. Mesmo nos 12 blocos, a duração segue a tabela de ticket do SKILL.md e a copy segue o Manual da Copy.
 
 Guia detalhado para geração de cada bloco. Leia este arquivo quando precisar de instruções específicas para um bloco.
 
+## Mapeamento: 12 blocos para as 7 partes
+
+| Bloco | Nome | Parte da estrutura padrão |
+|-------|------|---------------------------|
+| 1 | Hook + Prova Imediata | 1. Promessa |
+| 2 | Pra Quem Não É | 2. Pra quem é |
+| 3 | Roadmap | 1. Promessa (anúncio do que o vídeo vai mostrar) |
+| 4 | História de Origem | 4. História |
+| 5 | Mecanismo Único | 5. Conteúdo (explicação do método) |
+| 6 | Destruição de Alternativas | 5. Conteúdo (jeito errado x jeito certo) |
+| 7 | Prova Social | 3. Prova |
+| 8 | Amplificação de Desejo | 6. Oferta (ancoragem e CTA emocional) |
+| 9 | Stack da Oferta | 6. Oferta (entregáveis) |
+| 10 | Ancoragem de Preço | 6. Oferta (ancoragem e preço) |
+| 11 | Bônus Pós-Preço | 6. Oferta (bônus) |
+| 12 | Fechamento / Bifurcação | 6. Oferta (garantia e CTA) e fechamento depois da Parte 7 |
+
+**O que os 12 blocos não cobrem e precisa entrar:** a Parte 7 (Perguntas e respostas, com os 3 tipos de pergunta e os 4 porquês) e o lado "pra quem é" da Parte 2. Ao usar os blocos, acrescente os perfis de "pra quem é" junto do Bloco 2 e uma rodada de perguntas e respostas entre o Bloco 11 e o Bloco 12.
+
 ---
 
-## Bloco 1 — Hook + Prova Imediata
+## Bloco 1. Hook + Prova Imediata
 
 **Função:** Quebrar a inércia mental. Gerar "Como assim?" ou "Isso acontece comigo."
 
 **Tipos de hook (usar o calibrado):**
 
-- **violation** — contradizer uma crença arraigada do público
+- **violation**: contradizer uma crença arraigada do público
   > "Fazer dieta é o motivo pelo qual você não emagrece."
-- **pain** — abrir com a dor principal de forma visceral e específica
+- **pain**: abrir com a dor principal de forma visceral e específica
   > "Você acorda toda manhã sabendo que tem clientes para atender, mas o celular não toca."
-- **result_first** — começar pelo resultado concreto, sem apresentação
+- **result_first**: começar pelo resultado concreto, sem apresentação
   > "Trinta dias atrás eu tinha R$ 900 na conta. Hoje fechei R$ 47 mil em vendas."
-- **demo** — demonstrar algo ao vivo nos primeiros 90 segundos
-  > "Vou te mostrar agora como eu gero 30 leads por dia sem gastar um centavo em anúncio."
+- **demo**: demonstrar algo ao vivo nos primeiros 90 segundos
+  > "Vou te mostrar agora como eu gero 30 leads por dia antes de gastar um centavo em anúncio."
 
 **Proibições absolutas no hook:**
 - Nunca começar com "Oi", "Olá", "Tudo bem?", "Meu nome é..."
 - Nunca usar clichês: "O que vou revelar agora...", "Segredo que os gurus não contam..."
-- Nunca fazer pergunta no hook — sempre afirmação ou premissa
+- Nunca fazer pergunta no hook. Sempre afirmação ou premissa.
+- Nunca prometer o curso nem citar o nome do produto ou do método. Prometa a descoberta.
 
 **Budget:** 80 a 150 palavras conforme ticket.
 
 ---
 
-## Bloco 2 — O Que Não É
+## Bloco 2. Pra Quem Não É
 
-**Função:** Limpar o terreno. Eliminar associações negativas que o público projeta.
+**Função:** Filtrar o público e fazer quem está do lado certo se sentir escolhido. Na estrutura padrão, este bloco forma a Parte 2 junto com o "pra quem é".
 
 **Estrutura:**
-> "Antes de continuar... isso aqui não é [X], não é [Y] e não é [Z]."
+> "Antes de continuar, deixa eu ser honesto: isso aqui é pra [perfil 1], pra [perfil 2] e pra [perfil 3]. E fica de fora quem [perfil excluído 1] ou quem [perfil excluído 2]."
 
-Liste 3 a 5 coisas que o público associa negativamente ao tipo de produto. Exemplo para um curso de vendas:
-> "Não é pirâmide. Não é MLM. Não é aquele script engessado que você decora e fica parecendo robô."
+Liste primeiro de 3 a 6 perfis de quem é o público, com situação concreta. Depois liste de 2 a 4 perfis de quem não é. Exemplo para um curso de vendas consultivas:
+> "Isso aqui é pra consultor que já atende, mas fecha menos da metade das conversas. Fica de fora quem procura fórmula mágica pra vender no primeiro dia e quem não está disposto a conversar com cliente."
 
-**Budget:** 40 a 60 palavras. Sempre presente, mesmo comprimido.
+A exclusão filtra lead ruim que ia reclamar depois e faz o público real se sentir do lado certo da linha.
+
+**Budget:** 40 a 80 palavras. Sempre presente, mesmo comprimido.
 
 ---
 
-## Bloco 3 — Roadmap
+## Bloco 3. Roadmap
 
 **Função:** Fazer uma promessa de 3 entregas para prender atenção até o final.
 
@@ -50,25 +74,25 @@ Liste 3 a 5 coisas que o público associa negativamente ao tipo de produto. Exem
 > "Nos próximos minutos eu vou te mostrar 3 coisas: [X], [Y] e [Z]."
 
 As 3 coisas devem ser específicas e despertar curiosidade. Exemplo:
-> "Primeira coisa: por que 90% dos consultores erram no primeiro contato com o cliente. Segunda: o mecanismo que faz o cliente pedir para fechar. Terceira: como aplicar isso amanhã, sem precisar de script."
+> "Primeira coisa: por que 9 em cada 10 consultores erram no primeiro contato com o cliente. Segunda: o mecanismo que faz o cliente pedir para fechar. Terceira: como aplicar isso amanhã, com as palavras que você já usa."
 
 **Budget:** 40 a 70 palavras. Sempre o último elemento da abertura.
 
 ---
 
-## Bloco 4 — História de Origem
+## Bloco 4. História de Origem
 
-**Função:** Gerar identificação e construir autoridade pela jornada.
+**Função:** Gerar identificação e construir autoridade pela jornada. Monte da sumária (ordem dos fatos) para a cênica (diálogos, cenas, sentimentos), como na Parte 4 do SKILL.md.
 
 **Estruturas disponíveis (escolher conforme calibração):**
 
-1. **Jornada do Herói** — somente se há história pessoal real. Crise, tentativas, virada, resultado.
-2. **Descoberta Científica** — para especialistas técnicos. "Depois de anos pesquisando X, percebi que..."
-3. **Falha Sistêmica** — mercado saturado, público cansado de promessas. Atacar o problema do setor.
-4. **Caso Observacional** — sem história pessoal, mas com observação de padrão nos clientes.
-5. **Transformação de Cliente** — quando há pelo menos 1 caso forte. Contar como cliente.
-6. **Anti-História** — público analítico, ticket alto. Ir direto para o mecanismo sem storytelling.
-7. **Manifesto** — público tribal, saturado. Declarar posição clara sobre como fazer as coisas.
+1. **Jornada do Herói.** Somente se há história pessoal real. Padrão em 5 passos: dor, tentativa, frustração, descoberta, transformação.
+2. **Descoberta Científica.** Para especialistas técnicos. "Depois de anos pesquisando X, percebi que..."
+3. **Falha Sistêmica.** Mercado saturado, público cansado de promessas. Atacar o problema do setor.
+4. **Caso Observacional.** Sem história pessoal, mas com observação de padrão nos clientes.
+5. **Transformação de Cliente.** Quando há pelo menos 1 caso forte. Contar como cliente.
+6. **Anti-História.** Público analítico, ticket alto. Ir direto para o mecanismo sem storytelling.
+7. **Manifesto.** Público tribal, saturado. Declarar posição clara sobre como fazer as coisas.
 
 **Regras de construção da história:**
 - Detalhe sensorial em pelo menos 1 momento: cheiro, conversa, lugar específico
@@ -83,7 +107,7 @@ As 3 coisas devem ser específicas e despertar curiosidade. Exemplo:
 
 ---
 
-## Bloco 5 — Mecanismo Único
+## Bloco 5. Mecanismo Único
 
 **Função:** Revelar a causa raiz do problema e o nome do sistema que resolve.
 
@@ -92,21 +116,21 @@ As 3 coisas devem ser específicas e despertar curiosidade. Exemplo:
 Exemplos de nomes: "Método da Inversão", "Sistema 3F", "Protocolo da Âncora", "Técnica da Prova Reversa".
 
 **Estrutura:**
-1. A premissa — o problema é real, validar com dado ou observação
-2. Por que as soluções tradicionais falham — atacam sintoma, não causa
-3. Revelar o mecanismo — como e por que funciona de forma diferente
-4. Se o conceito for complexo — usar analogia obrigatória
+1. A premissa: o problema é real, validar com dado ou observação
+2. Por que as soluções tradicionais falham: atacam sintoma, não causa
+3. Revelar o mecanismo: como e por que funciona de forma diferente
+4. Se o conceito for complexo, usar analogia obrigatória
 
 **Exemplo:**
-> "O problema não é que você não sabe vender. O problema é que você está tentando convencer. E convencer cria resistência. O que funciona é o que eu chamo de Método da Inversão: você faz o cliente se convencer sozinho, usando as próprias palavras dele."
+> "Quem tenta convencer o cliente cria resistência, porque ninguém gosta de se sentir empurrado. O que funciona é o que eu chamo de Método da Inversão: você faz o cliente se convencer sozinho, usando as próprias palavras dele."
 
 **Budget:** 120 a 180 palavras.
 
 ---
 
-## Bloco 6 — Destruição de Alternativas
+## Bloco 6. Destruição de Alternativas
 
-**Função:** Fechar saídas mentais. Mostrar que o que o público já tentou não vai resolver.
+**Função:** Fechar saídas mentais. Mostrar que o que o público já tentou não vai resolver. Na estrutura padrão, vira o jeito errado x jeito certo da Parte 5.
 
 **Estrutura (para peso alto):**
 > "Você já tentou [alternativa A]... mas [por que falha]. Tentou [alternativa B]... mas [por que falha]. E provavelmente já pensou em [alternativa C]... o problema é [por que não resolve a causa raiz]."
@@ -120,29 +144,31 @@ Exemplos de nomes: "Método da Inversão", "Sistema 3F", "Protocolo da Âncora",
 
 ---
 
-## Bloco 7 — Prova Social
+## Bloco 7. Prova Social
 
-**Função:** Construir convicção com evidência de resultado.
+**Função:** Construir convicção com evidência de resultado. Toda prova passa no teste "número, cena e virada" (Parte 3 do SKILL.md). Nunca invente depoimento ou número.
 
 **Conforme proof_mode:**
 
-- **social_proof** — depoimentos reais, distribuídos.
+- **social_proof**: depoimentos reais, distribuídos.
   > "A Camila aplicou isso na primeira semana e fechou 3 contratos. O Rodrigo, que nunca tinha vendido online, fez R$ 8.400 no primeiro mês."
   Distribuir 2-4 casos. Variar perfil (homem/mulher, nicho diferente, resultado distinto).
 
-- **logic_only** — ZERO depoimentos. Usar prova lógica.
+- **logic_only**: ZERO depoimentos. Usar prova lógica.
   > "Funciona porque [A] causa [B], e [B] elimina [C]. É o mesmo princípio que [analogia conhecida]."
 
-- **demo_proof** — dados numéricos e demonstração.
+- **demo_proof**: dados numéricos e demonstração.
   > "Nos últimos 90 dias, 847 pessoas aplicaram esse protocolo. 73% reportaram resultado nas primeiras 2 semanas."
 
-- **hybrid** — combinar 1-2 depoimentos com prova lógica.
+- **hybrid**: combinar 1-2 depoimentos com prova lógica.
+
+Os nomes e números acima são ilustrativos. Na copy real, use só dados fornecidos pelo usuário.
 
 **Budget:** 100 a 180 palavras.
 
 ---
 
-## Bloco 8 — Amplificação de Desejo
+## Bloco 8. Amplificação de Desejo
 
 **Função:** Fazer o espectador visualizar o resultado e sentir o custo de não agir.
 
@@ -167,7 +193,7 @@ Se objeção dominante for preço: calcular o custo financeiro de não resolver 
 
 ---
 
-## Bloco 9 — Stack da Oferta
+## Bloco 9. Stack da Oferta
 
 **Função:** Apresentar cada entrega como solução direta de um problema do avatar.
 
@@ -183,11 +209,11 @@ Se objeção dominante for preço: calcular o custo financeiro de não resolver 
 
 ---
 
-## Bloco 10 — Ancoragem de Preço
+## Bloco 10. Ancoragem de Preço
 
-**Função:** Fazer o preço parecer pequeno antes de revelá-lo.
+**Função:** Fazer o preço parecer pequeno antes de revelá-lo. O preço nunca vem antes do valor.
 
-**3 camadas obrigatórias:**
+**Camadas obrigatórias:**
 
 1. **Somar valor total:**
    > "Se você fosse comprar cada coisa separada... o [componente 1] custa R$ X, o [componente 2] custa R$ Y. Seria R$ [total]."
@@ -199,7 +225,7 @@ Se objeção dominante for preço: calcular o custo financeiro de não resolver 
    > "Menos que um jantar fora. Menos que 3 meses de academia."
 
 4. **Revelar o preço:**
-   > "O investimento para ter acesso a tudo isso é de apenas R$ [preço]."
+   > "O investimento para ter acesso a tudo isso é de R$ [preço]."
 
 Se ticket alto: acrescentar justificativa de missão e acesso limitado. Menos pressão, mais lógica.
 
@@ -207,7 +233,7 @@ Se ticket alto: acrescentar justificativa de missão e acesso limitado. Menos pr
 
 ---
 
-## Bloco 11 — Bônus Pós-Preço
+## Bloco 11. Bônus Pós-Preço
 
 **Função:** Empilhar valor depois que o preço já foi aceito mentalmente.
 
@@ -216,6 +242,7 @@ Se ticket alto: acrescentar justificativa de missão e acesso limitado. Menos pr
 
 **Regras:**
 - Cada bônus deve resolver uma objeção específica ou acelerar o resultado
+- Cada bônus com preço de mercado ancorado
 - Nunca inventar bônus que não existem no blueprint
 - Se não há bônus: pular este bloco ou usar acesso antecipado/suporte como bônus implícito
 
@@ -223,7 +250,7 @@ Se ticket alto: acrescentar justificativa de missão e acesso limitado. Menos pr
 
 ---
 
-## Bloco 12 — Fechamento / Bifurcação
+## Bloco 12. Fechamento / Bifurcação
 
 **Função:** Criar urgência, garantia, CTA claro e fechamento emocional.
 
@@ -233,7 +260,7 @@ Se ticket alto: acrescentar justificativa de missão e acesso limitado. Menos pr
 > "Agora você tem dois caminhos. Fechar essa janela e continuar tentando do jeito que não está funcionando. Ou clicar no botão aqui embaixo e começar hoje."
 
 **2. Garantia (obrigatória):**
-> "E se você entrar e não gostar, tem [X] dias para pedir o reembolso completo. Sem burocracia, sem perguntas."
+> "E se você entrar e não gostar, tem [X] dias para pedir o reembolso completo, com um e-mail."
 
 **3. CTA (repetir 2-3 vezes ao longo do bloco):**
 > "Clica no botão aqui embaixo agora."
@@ -243,9 +270,9 @@ Se ticket alto: acrescentar justificativa de missão e acesso limitado. Menos pr
 > "Daqui [X] dias, você vai olhar pra trás e agradecer por ter tomado essa decisão hoje."
 
 **Calibração por ticket:**
-- Baixo: mais urgência, CTA direto, menos justificativa
-- Médio: stack + garantia + ROI claro
-- Alto: mais justificativa, mais prova, transferência de risco, menos pressão
+- VSL curta (R$ 97 a R$ 297): mais urgência, CTA direto, menos justificativa
+- VSL média (R$ 397 a R$ 900): stack + garantia + ROI claro
+- VSL longa (R$ 1.000 a R$ 2.500): mais justificativa, mais prova, transferência de risco, menos pressão
 
 **Budget:** 100 a 200 palavras.
 

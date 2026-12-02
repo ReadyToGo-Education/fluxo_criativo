@@ -207,6 +207,19 @@ Mostre apenas as linhas dos arquivos realmente gerados. Exiba o caminho como tex
 
 Se o mentorado pedir outro entregavel do mesmo material depois, reaproveite os arquivos ja em maos (`_fonte.txt` e, se existir, `_digest.md`) e gere so o novo, sem refazer coleta nem digestao.
 
+### Passo 7. Transformar a apostila em material visual (só se a apostila foi gerada)
+
+Logo depois da entrega final, quando a `apostila.md` estiver entre os arquivos gerados, ofereça:
+
+```
+Quer transformar a apostila em material visual? Eu organizo o conteúdo no e-book de implementação (7 páginas) e monto o prompt para o ChatGPT gerar a imagem de cada página. Depois dá para criar o app de acompanhamento com o mesmo visual.
+
+1. Sim, transformar em material visual
+2. Agora não
+```
+
+Se o mentorado escolher 1, siga o Formato 1 de `.claude/skills/criacao-produto-low-ticket/SKILL.md` com o conteúdo pronto: use a `apostila.md` como texto-base, **pule a pesquisa e a escrita do zero** (Passos 2 e 3 do Formato 1), reorganize o conteúdo nas 7 páginas sem perder nada do que a apostila traz, passe pela auditoria e siga para a aprovação, o prompt das imagens e a oferta do app. A curadoria só leva nomes que estão na apostila ou que o mentorado informar.
+
 ---
 
 ## Prompts dos sub-agentes

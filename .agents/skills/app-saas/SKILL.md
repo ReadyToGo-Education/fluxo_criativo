@@ -5,6 +5,9 @@ description: >
   os alunos do infoprodutor (tracker, diagnóstico, planner, gerador, checklist
   interativo etc.) e, após a escolha, gera o PRD completo + prompt técnico
   pronto para colar no Lovable.dev. O aluno não escreve código.
+  Tem também o modo "App do material": a partir do e-book de implementação
+  aprovado, monta o app de acompanhamento do comprador (PWA) com o mesmo
+  visual das imagens do material, sem passar pelas 10 ideias.
 ---
 
 # App SaaS. Gerador de Épicos para Alunos
@@ -20,7 +23,25 @@ A skill não gera código. Entrega especificação + prompt.
 - Antes de o aluno entrar no Lovable sem saber o que pedir.
 - Para transformar o conhecimento do nicho em software simples e útil.
 
-## O Que Fazer
+## Dois modos
+
+- **Modo Ideias (padrão):** as Etapas 1 a 6 abaixo. O aluno escolhe uma entre 10 ideias de mini-SaaS.
+- **Modo App do material:** o app de acompanhamento do e-book de implementação (Formato 1 da skill `criacao-produto-low-ticket`). Pula as 10 ideias e preenche o app com o conteúdo do e-book aprovado. Fluxo completo na seção "Modo App do material", depois da Etapa 6.
+
+**Qual modo usar:**
+- Veio do `/lt-criar-produto` (oferta do app depois do prompt das imagens) ou o aluno pediu "o app do meu material / do meu e-book": modo App do material, direto.
+- O aluno chamou `/app-saas` e existe `meus-produtos/{slug}/entregas/produto/ebook-*.md`: pergunte uma vez só:
+  ```
+  Que app você quer montar?
+
+  1. O app do seu material (a partir do e-book aprovado)
+  2. Uma ferramenta nova (vejo 10 ideias para o seu público)
+
+  Digite o número:
+  ```
+- Nos outros casos: modo Ideias.
+
+## O Que Fazer (modo Ideias)
 
 ### Etapa 1. Leitura mínima de contexto
 
@@ -461,9 +482,16 @@ Listar as regras de negócio definidas no PRD.
 > 1. Estilo consistente com o tom visual definido no design system (minimalista, flat, clean — sem realismo fotográfico a não ser que o tom peça).
 > 2. Paleta alinhada com as cores do app (não gerar imagem com cores que colidam com a identidade visual).
 > 3. Sem texto dentro das imagens (texto vai no código, não na imagem).
-> 4. Sem rostos humanos realistas em imagens geradas por IA (evita problema de uncanny valley).
+> 4. Sem rostos humanos realistas em imagens geradas por IA (evita problema de uncanny valley), a não ser no estilo com fotos do material (ver exceção abaixo).
 > 5. Tamanho e proporção adequados ao espaço onde a imagem vai aparecer (ex: banner 16:9, avatar 1:1, ilustração de empty state com proporção livre mas sem ser muito alta).
 > 6. Não gerar imagem onde um ícone Lucide já resolve (ex: não gerar imagem de lupa para campo de busca)."
+
+**Exceção das regras 1 e 4 (só no modo App do material com estilo "realista com fotos"):** quando o bloco IDENTIDADE VISUAL do material diz "Estilo: realista com fotos", troque as regras 1 e 4 do texto literal por estas:
+
+> "1. Estilo fotográfico realista, igual ao material do produto, com a paleta do app. A foto é apoio (capa de seção, miniatura no card, foto de referência no diário), nunca fundo de tela inteira.
+> 4. Rostos humanos realistas são permitidos, sempre críveis: a pessoa representa o público real, a evolução mostrada é compatível com o período do material e nunca há transformação exagerada, com cara de anúncio enganoso."
+
+Nos outros estilos, o Bloco 11 fica literal, sem exceção.
 
 **Bloco 12. Fechamento (incluir sempre este texto literal)**
 
@@ -501,9 +529,95 @@ Próximos passos:
 9. Quando publicar, volte aqui para conectar com /pagina-vercel se quiser domínio próprio
 ```
 
+---
+
+## Modo App do material
+
+O app é onde o comprador **executa** o que leu no e-book, no dia a dia. O app e o material são o mesmo produto, então têm o mesmo visual e os mesmos nomes de etapas e níveis.
+
+### M1. Leitura
+
+- `meus-produtos/.ativo` e `meus-produtos/{slug}/resumo-produto.md` (nicho, público, nome da Furadeira).
+- `meus-produtos/{slug}/entregas/produto/ebook-{slug}.md` (o e-book aprovado). Se não existir, oriente: "Primeiro precisamos do texto do material. Use /lt-criar-produto e escolha a opção 1." e pare.
+- `meus-produtos/{slug}/entregas/produto/prompt-imagens-{slug}.md`, só o bloco IDENTIDADE VISUAL. Se não existir, monte o bloco pela seção "Passo D" de `.claude/skills/criacao-produto-low-ticket/references/prompt-imagens-material.md`, perguntando só o estilo (com as 4 opções numeradas), e avise que o mesmo bloco deve ir depois para o prompt das imagens.
+
+**Exceção às Etapas 2 e 3:** neste modo não há 10 ideias nem escolha. O app já está definido pelo material.
+
+### M2. Uma pergunta: área do dono com receita
+
+```
+A área do dono do app pode mostrar receita e cancelamentos, mas só se o app for ligado de verdade à sua plataforma de pagamento.
+
+1. Quero ligar à plataforma de pagamento (Hotmart, Kiwify ou outra)
+2. Por enquanto, só dados de uso
+
+Digite o número:
+```
+
+Se escolher 1, pergunte em seguida qual plataforma (opções numeradas: 1. Hotmart, 2. Kiwify, 3. Outra). Nunca peça chave, token ou senha no chat: a chave é colada pelo próprio aluno na tela de segredos do Lovable Cloud (Secrets), depois que o app existir.
+
+Anuncie: `🔍 Próximo passo: montar o prompt do app do material. Tempo estimado: cerca de 90 segundos.`
+
+### M3. O que o app contém (tudo preenchido com o conteúdo real do e-book, nada genérico)
+
+1. **Painel principal:** barra de progresso geral, nível atual, próxima missão e sequência de dias seguidos.
+2. **Missões:** cada passo do "Como fazer" e cada "Exercício" das 3 ações, mais as tarefas do plano (hoje, 7 dias, 30 dias), viram missões com título, o que fazer, tempo estimado e caixa de conclusão. As missões de "hoje" abrem a lista.
+3. **Calendário de execução:** a rotina dos próximos 7 dias e os marcos dos 30 dias, em grade semanal e mensal. A pessoa abre e sabe o que fazer hoje.
+4. **Hábitos:** os itens de checklist das ações e o checklist final viram hábitos diários marcáveis, com a contagem de dias seguidos.
+5. **Níveis e medalhas:** os níveis usam os mesmos nomes dos estágios da linha do tempo do material (se o prompt das imagens existir) ou das etapas da Furadeira. Medalhas por marco real do conteúdo (concluir a Ação 1, completar 7 dias seguidos, chegar ao marco dos 30 dias). Pontos e sequência.
+6. **Consulta rápida:** uma tela com a conclusão de cada página do e-book e o erro comum de cada ação. A "cola" para consultar sem voltar ao material.
+7. **Diário:** registro com campos estruturados a partir do tema (ex: em cuidados com o cabelo, "como está o cabelo hoje", "o que usei", "quanto tempo de tratamento"), para a pessoa ver a evolução.
+8. **Pesquisa de satisfação dentro do app:** nota de 0 a 10, pedida de tempos em tempos, guardada no banco.
+9. **PWA:** o app abre no celular como aplicativo instalado (ícone na tela inicial, tela cheia, manifesto e service worker básico).
+
+**Área do dono (admin).** Mantém tudo que o Bloco 5 exige (dashboard admin, lista de usuários, detalhe do usuário, promoção de admin) e acrescenta:
+- **Sempre (dados de uso, que o próprio app registra):** clientes ativos e inativos, novos no mês, sequência e percentual de conclusão por cliente, último acesso, satisfação (nota geral, promotores, neutros e detratores, evolução no tempo), clientes em risco (sem acesso há 7 dias ou mais, sequência zerada ou conclusão baixa) com alerta visual, e exportação da lista de clientes e das métricas em CSV.
+- **Só com integração real de pagamento (opção 1 do M2):** receita recorrente mensal, cancelamentos no período, valor médio por cliente ao longo do tempo, renovações por data de vencimento. Os números vêm dos eventos reais da plataforma, recebidos por webhook numa Edge Function. As chaves e o código de verificação do webhook ficam nos segredos do backend (Secrets do Lovable Cloud ou do Supabase), nunca no prompt, nunca no código do navegador, nunca em variável `VITE_`. Enquanto não chegar nenhum evento real, o card mostra "Sem dados de pagamento ainda", nunca número de exemplo.
+- **Sem integração (opção 2 do M2):** a área mostra só os dados de uso. No lugar da receita, um aviso: "Ligue o app à sua plataforma de pagamento para ver receita e cancelamentos." Nunca número inventado, simulado ou de demonstração.
+
+### M4. Schema (máximo 5 tabelas de negócio, mais `profiles`)
+
+O conteúdo do material (missões, hábitos, níveis, medalhas, consulta rápida) entra fixo no app, preenchido no prompt. As tabelas guardam só o que o usuário faz:
+- `missoes_concluidas` (user_id, missao, concluida_em)
+- `habitos_registro` (user_id, habito, data)
+- `diario` (user_id, data e os campos do tema)
+- `avaliacoes` (user_id, nota, comentario, created_at)
+- `assinaturas` (só na opção 1 do M2: user_id ou email, plataforma, status, valor, data de início, vencimento e cancelamento, gravada apenas pela Edge Function do webhook; usuário comum não lê nem escreve)
+
+### M5. Design: o mesmo bloco IDENTIDADE VISUAL
+
+- No PRD e no prompt do Lovable, cole o bloco IDENTIDADE VISUAL **palavra por palavra**, sem mudar nada.
+- Logo abaixo, acrescente a tradução técnica que esta skill exige: a paleta completa em HEX (os tokens da seção "Paleta de cores" do template, derivados das cores de nome comum do bloco, com contraste AA conferido), a fonte da lista aprovada que corresponde à sensação de tipografia do bloco (sempre sem serifa, com a verificação anti-serifa), o raio dos cantos conforme "Formas" e os ícones Lucide que representam a metáfora do nicho (ex: viagem com `Plane`, `MapPin`, `Luggage`).
+- Os nomes de etapas, níveis e seções são os mesmos do material.
+- Pode mudar só a estrutura de uso: barra inferior no celular, menu lateral no computador, espaçamento generoso.
+- Como cada estilo vira interface: Clean fica igual ao material; Soft mantém a paleta pastel e os cantos, ajustando o contraste do texto; Realista com fotos usa a foto como apoio, nunca de fundo (Bloco 11 com a exceção); Ilustrações e desenhos repete as ilustrações nos estados vazios, nas medalhas e nas telas de conclusão.
+
+### M6. PRD e prompt
+
+Monte o PRD no template da Etapa 4 e o prompt na ordem da Etapa 5, com estas regras:
+- Blocos 2 (autenticação), 3 (rotas), 4 (segurança, literal do checklist) e 5 (perfis admin e usuário) entram sem mudança.
+- Mapa de rotas com as telas do M3, por exemplo: `/dashboard`, `/missoes`, `/calendario`, `/habitos`, `/progresso`, `/consulta`, `/diario`, e o bloco `/admin/*` com `/admin`, `/admin/usuarios`, `/admin/usuarios/:id`, `/admin/satisfacao`, `/admin/risco` e, só com integração, `/admin/receita`.
+- Acrescente um bloco de PWA: "O app funciona como PWA: crie o manifest com nome, ícone e cores do app, um service worker básico para abrir rápido, e mostre ao usuário no celular a opção de adicionar à tela inicial."
+- Com integração (opção 1 do M2), acrescente um bloco de pagamento: Edge Function que recebe o webhook da plataforma escolhida, confere o código de verificação guardado nos Secrets, grava em `assinaturas` e nada mais; o frontend nunca chama a plataforma de pagamento diretamente; a chave é cadastrada pelo próprio dono nos Secrets depois da criação.
+- Antes de mostrar, confira contra os 10 itens de `.claude/rules/seguranca/checklist-seguranca.md`.
+
+### M7. Aprovação e entrega
+
+Mostre o PRD com o prompt e peça:
+
+```
+1. Aprovar e salvar
+2. Quero ajustar algo
+```
+
+Após a aprovação, salve em `meus-produtos/{slug}/entregas/apps/app-material-{slug}.md` e informe o caminho absoluto. Use os próximos passos da Etapa 6, com dois acréscimos:
+- No passo 3: "Junto com o prompt, suba no Lovable 1 ou 2 imagens que o ChatGPT gerou do seu material e escreva 'siga essa identidade visual'. Gere as imagens antes."
+- Com integração de pagamento: "Depois que o app existir, cadastre a chave da sua plataforma nos Secrets do Lovable Cloud (nunca no chat) e configure, na plataforma de pagamento, o endereço do webhook que o Lovable mostrar."
+
 ## Regras
 
-- Nunca pular a Etapa 2 (ideias). O usuário sempre escolhe, nunca recebe um PRD sem ter escolhido.
+- Nunca pular a Etapa 2 (ideias). O usuário sempre escolhe, nunca recebe um PRD sem ter escolhido. **Exceção única:** o modo App do material, em que o app já foi definido pelo e-book aprovado e as Etapas 2 e 3 não existem.
+- No modo App do material, o bloco IDENTIDADE VISUAL vai palavra por palavra para o PRD e o prompt, com a paleta em HEX, a fonte aprovada e os ícones Lucide acrescentados logo abaixo. Receita, cancelamentos, valor por cliente e renovação só aparecem com integração real de pagamento, chaves só nos segredos do backend e nunca número inventado; sem integração, a área do dono mostra só dados de uso.
 - Schema simples. Máximo 5 tabelas DE NEGÓCIO, sem contar a tabela `profiles` (que é obrigatória e adicional). Se a ideia exigir mais, simplificar o escopo.
 - Todo PRD obrigatoriamente entrega 2 perfis: `admin` (criador do produto) e `user` (aluno ou consumidor). Nunca gerar app com perfil único, mesmo que a ideia pareça simples. O perfil admin sempre tem dashboard administrativo, lista de usuários e gestão básica.
 - A tabela `profiles` é sempre incluída no schema, com campos `id`, `email`, `nome`, `role`, `ativo`, `created_at`. Nunca substituir essa estrutura por algo diferente.
@@ -517,8 +631,8 @@ Próximos passos:
 - PROIBIDO sugerir fontes serifadas. Fontes bloqueadas: Playfair Display, Merriweather, Lora, EB Garamond, Georgia, Times, Cormorant, PT Serif, Source Serif, Libre Baskerville, Crimson, Tinos, Roboto Slab, e qualquer nome com "Serif" ou "Slab". Usar apenas fontes da lista aprovada na seção de tipografia do template.
 - Ao gerar o PRD, sempre entregar: paleta completa em hex (nunca "a definir"), fonte escolhida da lista aprovada, referência visual real (app ou site existente). Nunca deixar campo de design em aberto.
 - Executar a verificação anti-serifa (checklist inline no template) antes de passar para a Etapa 5. Se encontrar qualquer nome proibido, substituir antes de continuar.
-- Identidade visual sempre inferida do `resumo-produto.md` (nicho, público, tom). Se o resumo não tiver paleta definida, propor paleta adequada ao nicho.
-- Se o problema puder ser resolvido com uma planilha ou com `/criar-agente`, dizer ao aluno antes de gerar o PRD completo.
+- Identidade visual sempre inferida do `resumo-produto.md` (nicho, público, tom). Se o resumo não tiver paleta definida, propor paleta adequada ao nicho. No modo App do material, a identidade vem do bloco IDENTIDADE VISUAL do material.
+- Se o problema puder ser resolvido com uma planilha ou com `/criar-agente`, dizer ao aluno antes de gerar o PRD completo (não se aplica ao modo App do material).
 - Não usar travessão em nenhum texto exibido.
 - Não usar ponto de exclamação.
 - Acentuação em português do Brasil correta em todo o texto.

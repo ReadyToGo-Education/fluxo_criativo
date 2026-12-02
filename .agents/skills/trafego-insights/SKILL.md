@@ -724,9 +724,71 @@ Cacheada normalmente (memória + arquivo). Quando a janela tem menos de 3 dias, 
 - `ranking_top_n`: output [2] (best/worst) e `/trafego-otimizar` (atalho `aumentar_top_n`)
 - `funil_por_campanha`: output [2]
 - `historico_mensal`: output [7]
-- `serie_diaria`: `/trafego-diagnostico` (score de confiança, falso vencedor), output [5] da análise (timing), `/trafego-otimizar` (refinamento de tendência)
+- `serie_diaria`: `/trafego-diagnostico` (score de confiança, falso vencedor), output [5] da análise (timing), `/trafego-otimizar` (refinamento de tendência), atalho "Ontem contra a média dos últimos 7 dias" (12.7.1)
+- `comparar_periodos` também: atalho "Semana atual contra a anterior" (12.7.2) e módulo "Parou de vender" da `/trafego-diagnostico`
 
 Estas funções consultam o cache antes de chamar a Graph API, igual ao restante da skill.
+
+---
+
+## 12.7 Atalhos de leitura (opções 4, 5 e 6 do command)
+
+Três leituras prontas para a rotina do aluno, todas **só leitura**: nenhuma escrita, nenhum bloco 🛡️. Usam as funções da seção 12, uma leitura consolidada por atalho (sem uma chamada por dia ou por métrica, ritmo da seção 5.1 da `trafego-conexao`), e a janela de atribuição declarada como em todo output. Os períodos fecham sempre **ontem** (hoje está incompleto). As "ações" e "alertas" destes atalhos são sugestões com encaminhamento para a skill que decide e executa: a insights não muda nada na conta (princípio 4).
+
+### 12.7.1 Ontem contra a média dos últimos 7 dias
+
+```
+🔍 Próximo passo: comparar o dia de ontem com a média dos 7 dias anteriores (3 passos). Tempo estimado: cerca de 30 segundos.
+
+⏳ Passo 1/3: números de ontem e dos 7 dias anteriores.
+⏳ Passo 2/3: campanhas que mais ajudaram e mais pesaram.
+⏳ Passo 3/3: alertas para hoje.
+```
+
+- **Leitura:** uma `serie_diaria` (12.5) da conta e uma no nível campanha, cobrindo os 8 dias que fecham ontem (ontem + os 7 dias antes dele). A média é a média diária dos 7 dias anteriores a ontem; ontem não entra na própria média.
+- **Métricas:** gasto, compras (ou leads, em captação), CPA (ou CPL) e ROAS. Cada uma com ontem, média dos 7 dias e variação percentual, com a régua de ±10% (`melhorando`, `piorando`, `estavel`).
+- **Ranking de ontem:** as 3 campanhas vencedoras (menor CPA com volume relevante: pelo menos 1 compra ontem e gasto acima de 10% do gasto do dia) e as 3 perdedoras (maior CPA, ou zero compras, com gasto relevante).
+- **3 alertas para hoje,** um em cada grupo: **pede atenção** (piorou e queima caixa), **observar** (oscilou, ainda sem tendência; um dia só não é tendência) e **saudável, candidata a escalar** (melhor que a média com volume). Cada alerta cita o número e a skill: atenção → `/trafego-otimizar` ou `/trafego-diagnostico` (opção Parou de vender, quando as compras sumiram); candidata a escalar → `/trafego-escalar`, que aplica os freios dela.
+
+### 12.7.2 Semana atual contra a anterior
+
+```
+🔍 Próximo passo: comparar os últimos 7 dias com os 7 dias anteriores (3 passos). Tempo estimado: cerca de 30 segundos.
+
+⏳ Passo 1/3: 10 métricas das duas semanas.
+⏳ Passo 2/3: o que aconteceu e por quê.
+⏳ Passo 3/3: 3 ações para a semana.
+```
+
+- **Leitura:** `comparar_periodos` (12.1) entre os últimos 7 dias (fechando ontem) e os 7 dias antes deles (dias 8 a 14 atrás), no nível da conta.
+- **10 métricas:** gasto, impressões, cliques no link (com as visualizações da página ao lado), CTR, CPM, adições ao carrinho, inícios de checkout, compras, ROAS e CPA. Em captação, trocar carrinho, checkout e compras por leads e CPL, e avisar. Campos do conector pela tradução da seção 10.1; o que não vier fica `indisponível neste nível`, nunca inventado.
+- **Tabela:** para cada métrica, semana atual, semana anterior, variação absoluta e variação percentual, com a direção escrita (`melhorou` ou `piorou`, lembrando que CPM e CPA melhoram quando caem).
+- **Análise em 2 parágrafos:** o primeiro diz o que aconteceu (os números que mais mexeram); o segundo diz por quê, seguindo a ordem do funil (CPM → CTR → visualizações da página → carrinho → checkout → compra) para achar a primeira etapa que mudou.
+- **3 ações sugeridas para a semana,** cada uma com o número que a justifica e a skill que executa (`/trafego-otimizar`, `/trafego-escalar`, `/trafego-criativos`, `/trafego-oferta-funil` ou `/trafego-testes`).
+
+### 12.7.3 Saúde administrativa da conta
+
+```
+🔍 Próximo passo: conferir a saúde administrativa da conta de anúncios (3 passos). Tempo estimado: {faixa da linha "Saúde administrativa da conta" em .claude/rules/tempo-estimado.md}.
+
+⏳ Passo 1/3: status da conta, limite de gasto e pagamento.
+⏳ Passo 2/3: anúncios reprovados e pendências.
+⏳ Passo 3/3: checklist com o que fazer em cada item.
+```
+
+Serve antes de subir campanha nova ou quando a conta parou de entregar sem motivo nas métricas.
+
+| Item | `MCP_CONECTOR` (só leitura) | `APP` (`curl` GET) |
+|---|---|---|
+| Status da conta (ativa, desativada, pagamento pendente, em análise, encerrada) | `ads_get_ad_accounts`, campo `account_status` (e `disable_reason`, se vier). Sem esse campo no retorno, conferir com `ads_get_field_context`; se não existir, marcar "não verificado pelo conector" e guiar o aluno a ver em Configurações do negócio > Contas de anúncios | `/act_<id>?fields=name,account_status,disable_reason,currency` |
+| Limite de gasto da conta (definido e quanto já foi usado) | `ads_get_ad_accounts`, campos `spend_cap` e `amount_spent`, conferidos com `ads_get_field_context` | `/act_<id>?fields=spend_cap,amount_spent` (`spend_cap` 0 ou ausente = sem limite; os valores vêm em centavos) |
+| Forma de pagamento (ativa, pendente, recusada) | campo de pagamento ou saldo (`funding_source_details`, `balance`) se `ads_get_field_context` listar; senão, marcar "pagamento não verificado pelo conector" e guiar a conferência no Gerenciador (Cobrança) | `/act_<id>?fields=funding_source_details,balance` |
+| Anúncios reprovados ou com problema | `ads_get_ad_entities` no nível `ad`, com `filtering: [{field: "ad.effective_status", operator: "IN", value: ["DISAPPROVED", "WITH_ISSUES"]}]` | `/act_<id>/ads?fields=id,name,effective_status,issues_info` com `effective_status` codificado (seção 10.2.1) para `DISAPPROVED` e `WITH_ISSUES` |
+| Qualidade dos anúncios ativos (opcional) | `ads_insights_auction_ranking_benchmarks`, se existir | `/act_<id>/insights?level=ad&fields=ad_name,quality_ranking,engagement_rate_ranking,conversion_rate_ranking` |
+
+O significado de cada `account_status` segue o mapa da seção 4.3 da `trafego-conexao`. Só o valor 1 (ativa) é ✅; qualquer outro é ⚠️ ou ❌, com a orientação de abrir a Qualidade da conta e a Cobrança no Gerenciador para ver o motivo.
+
+Saída em checklist, um item por linha, com ✅ (ok), ⚠️ (atenção) ou ❌ (problema) e a correção concreta de cada ⚠️ e ❌ (onde clicar no Gerenciador ou no Business Manager). Exemplos de correção: limite de gasto perto do fim → Configurações de pagamento > Limite de gasto da conta; anúncio reprovado → abrir o anúncio no Gerenciador, ler o motivo e pedir nova análise ou ajustar o anúncio; conta desativada → Qualidade da conta (business.facebook.com/business-support-home). A skill **nunca** muda limite, pagamento ou status, nem pede revisão pelo aluno: só lê e orienta. Se aparecer anúncio reprovado ou conta restrita, recomendar resolver antes de criar campanha nova (`/trafego-criar-campanha`).
 
 ---
 
@@ -735,7 +797,7 @@ Estas funções consultam o cache antes de chamar a Graph API, igual ao restante
 1. **Janela de atribuição declarada em todo output.** Sem isso, número não tem significado.
 2. **Métricas derivadas sempre calculadas.** Fazem parte do payload obrigatório, não são opcionais.
 3. **Sempre puxar 3 janelas da trilha** quando o tipo de funil e ticket são conhecidos. Sem isso, diagnóstico de tendência das outras skills cai pela metade.
-4. **Não tomar decisão.** Apenas entregar dado bem formatado. Diagnóstico operacional é responsabilidade de `/trafego-otimizar`. Diagnóstico estratégico é de `/trafego-diagnostico`. Crescimento é de `/trafego-escalar`.
+4. **Não tomar decisão.** Apenas entregar dado bem formatado. Diagnóstico operacional é responsabilidade de `/trafego-otimizar`. Diagnóstico estratégico é de `/trafego-diagnostico`. Crescimento é de `/trafego-escalar`. Os alertas e ações dos atalhos da seção 12.7 são sugestões com encaminhamento: quem decide e executa é a skill indicada, com o aluno.
 5. **Cache invalida em qualquer edição.** Dados pós-ação devem ser frescos, sempre.
 6. **Falha parcial não quebra relatório** em modo conta completa. Uma campanha problemática não pode esconder as outras 13.
 7. **Denominador zero retorna `null`, não erro.** Outras skills sabem interpretar.

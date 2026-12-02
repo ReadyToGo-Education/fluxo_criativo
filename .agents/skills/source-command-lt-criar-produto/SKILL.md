@@ -1,6 +1,6 @@
 ---
 name: "source-command-lt-criar-produto"
-description: "Cria o conteúdo real do produto digital de entrada. e-book, checklist, mini-curso, desafio, agente de IA (Hotmart ou plugin do ChatGPT) ou planilha. Gera o arquivo pronto para entregar ao comprador."
+description: "Cria o conteúdo real do produto digital de entrada. e-book de implementação (texto, prompt das imagens e app), checklist, mini-curso, desafio, agente de IA (Hotmart ou plugin do ChatGPT) ou planilha. Gera o arquivo pronto para entregar ao comprador."
 ---
 
 # source-command-lt-criar-produto
@@ -50,7 +50,7 @@ Vou criar o conteúdo do produto agora.
 ```
 Qual é o formato do produto que vou criar?
 
-1. E-book / Guia (PDF passo a passo)
+1. E-book de implementação (texto, imagens e app)
 2. Checklist / Roteiro de autoaplicação
 3. Mini-curso (3 a 5 aulas curtas em vídeo)
 4. Desafio (5 a 7 dias com tarefas diárias)
@@ -63,6 +63,11 @@ Digite o número:
 ### 3. Criar o produto
 
 Leia `.claude/skills/criacao-produto-low-ticket/SKILL.md` e siga o fluxo do formato escolhido.
+
+**Opção 1 (E-book de implementação)** segue três etapas em sequência, todas no Formato 1 da skill:
+1. **Texto:** e-book de 7 páginas (capa, o que importa, 3 ações pela regra 80/20, curadoria, plano de hoje, 7 e 30 dias, checklist final), reaproveitando a `pesquisa-mercado.md`. Uma aprovação do texto inteiro. Salvo em `meus-produtos/{ativo}/entregas/produto/ebook-{slug}.md`.
+2. **Prompt das imagens:** pela referência `.claude/skills/criacao-produto-low-ticket/references/prompt-imagens-material.md` (estilo e formato perguntados um de cada vez). Salvo em `meus-produtos/{ativo}/entregas/produto/prompt-imagens-{slug}.md`.
+3. **Oferta do app:** perguntar se o aluno quer o app de acompanhamento. Se sim, seguir a skill `app-saas` no modo "App do material" (sem as 10 ideias, lendo o e-book aprovado e o bloco IDENTIDADE VISUAL).
 
 ### 4. Order bump
 

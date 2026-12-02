@@ -50,7 +50,10 @@ Não é para: [3 a 5 exclusões que ajudam a posicionar — quem NÃO é o públ
 - **Estado civil:** [baseado no perfil demográfico]
 - **Localização:** [região predominante ou Brasil todo]
 - **Nível de consciência:** [classificação: inconsciente do problema / consciente do problema / consciente da solução / consciente do produto / totalmente consciente]
-- **Onde busca informação:** [canais concretos: YouTube, TikTok, Instagram, podcasts, Google — com especificidade de tipo de conteúdo]
+- **Onde busca informação:** [onde se informa: canais concretos: YouTube, TikTok, Instagram, podcasts, Google — com especificidade de tipo de conteúdo]
+- **Rotina:** [um dia comum dessa pessoa em 1 ou 2 frases concretas, com hora e lugar. Ex: "Sai às 7h para o consultório, atende até as 18h e só olha o Instagram no ônibus de volta."]
+- **Desejo que não fala:** [o que ela quer ouvir e não diz em voz alta, em 1 frase. Ex: "Quer que a família pare de achar que o curso dela é passatempo."]
+- **O que já tentou:** [2 ou 3 tentativas reais (amiga, vídeo grátis, app, outro profissional, curso anterior) e onde cada uma falhou. É a base para definir o nível do público e para a resposta "por que pagar você e não fazer sozinho". Não confundir com Paliativos: paliativo é o concorrente do mercado; aqui é o que a própria pessoa fez.]
 
 ## Paliativos
 [REGRA: incluir SOMENTE se o tipo do produto for Middle Ticket. Se for Low Ticket, omitir esta seção inteiramente — não deixar placeholder, não deixar título vazio.]
@@ -64,6 +67,8 @@ Não é para: [3 a 5 exclusões que ajudam a posicionar — quem NÃO é o públ
 [Gerar 5 objeções reais com base no perfil, preço, nicho e dados do Reclame Aqui da pesquisa-mercado.md. Para CADA objeção, gerar 7 argumentos de quebra com 2 parágrafos cada. Total: 5 × 7 × 2 = 70 parágrafos.]
 
 ### Objeção 1: [texto da objeção — específico para o nicho e preço do produto]
+
+**De onde veio:** [onde a objeção apareceu na pesquisa-mercado.md: Reclame Aqui, comentários de concorrente, dúvidas antes da compra, preço do nicho. Se não veio da pesquisa, escrever "(comum no nicho)".]
 
 **1. Argumento Incontestável**
 [Parágrafo 1: dado concreto, estatística ou fato irrefutável com fonte. Sem travessão, sem exclamação.]
@@ -101,15 +106,19 @@ Não é para: [3 a 5 exclusões que ajudam a posicionar — quem NÃO é o públ
 [Parágrafo 2: conclusão que reposiciona a prioridade sem atacar o consumidor.]
 
 ### Objeção 2: [texto]
+**De onde veio:** [origem]
 [mesma estrutura dos 7 argumentos com 2 parágrafos cada]
 
 ### Objeção 3: [texto]
+**De onde veio:** [origem]
 [mesma estrutura dos 7 argumentos com 2 parágrafos cada]
 
 ### Objeção 4: [texto]
+**De onde veio:** [origem]
 [mesma estrutura dos 7 argumentos com 2 parágrafos cada]
 
 ### Objeção 5: [texto]
+**De onde veio:** [origem]
 [mesma estrutura dos 7 argumentos com 2 parágrafos cada]
 
 ## Sonho
@@ -191,10 +200,11 @@ Não é para: [3 a 5 exclusões que ajudam a posicionar — quem NÃO é o públ
 2. **Seja específico para o nicho.** Use o Quadro, a Furadeira, as Urgências Ocultas e os dados da pesquisa para tornar cada argumento concreto. Nada copiado de outro nicho.
 3. **Paliativos apenas para Middle Ticket.** Se o tipo for Low Ticket, omita a seção completamente — sem título, sem placeholder.
 4. **Light Copy em tudo.** Nenhum travessão, nenhuma exclamação, nenhuma pergunta retórica abrindo parágrafo.
-5. **Formato de argumentos — CRÍTICO:** Cada argumento dentro de uma objeção DEVE seguir o formato `**N. Nome do Argumento**` exatamente como no template acima. PROIBIDO usar `**Argumento N**` ou qualquer variação sem o número no início seguido de ponto. O parser do painel usa regex `^\*\*(\d+)\.\s+([^\n]+?)\*\*` e rejeita qualquer outro formato. Argumentos com formato errado ficam invisíveis no painel, tornando toda a seção de objeções vazia.
-6. **Salve com Read-antes-de-Write:** antes de usar Write, tente ler o arquivo no caminho indicado com a ferramenta Read. O runtime do Claude Code rejeita Write em arquivo existente que não foi lido na sessão atual. Se o Read falhar (arquivo não existe), prossiga direto para Write. Se o Read funcionar (arquivo existe), descarte o conteúdo lido e use Write para sobrescrever com o novo conteúdo gerado.
+5. **Campos novos sem quebrar o painel.** `Rotina`, `Desejo que não fala` e `O que já tentou` entram como bullets `- **Campo:** valor` dentro de `## Identidade do Consumidor`, logo depois de `Onde busca informação` (que já cumpre o papel de "Onde se informa": mantenha esse nome de campo, é o que o parser lê). A linha `**De onde veio:** ...` fica entre o título `### Objeção N:` e o `**1. Argumento Incontestável**`, numa linha própria, sem número no começo. Não crie H2 novo, não renomeie cabeçalhos existentes e não acrescente esses campos ao `idconsumidor.json` (o formato do JSON continua o mesmo).
+6. **Formato de argumentos — CRÍTICO:** Cada argumento dentro de uma objeção DEVE seguir o formato `**N. Nome do Argumento**` exatamente como no template acima. PROIBIDO usar `**Argumento N**` ou qualquer variação sem o número no início seguido de ponto. O parser do painel usa regex `^\*\*(\d+)\.\s+([^\n]+?)\*\*` e rejeita qualquer outro formato. Argumentos com formato errado ficam invisíveis no painel, tornando toda a seção de objeções vazia.
+7. **Salve com Read-antes-de-Write:** antes de usar Write, tente ler o arquivo no caminho indicado com a ferramenta Read. O runtime do Claude Code rejeita Write em arquivo existente que não foi lido na sessão atual. Se o Read falhar (arquivo não existe), prossiga direto para Write. Se o Read funcionar (arquivo existe), descarte o conteúdo lido e use Write para sobrescrever com o novo conteúdo gerado.
 
-7. **Salve o `idconsumidor.json` imediatamente após o `.md`.** Este arquivo é obrigatório. O painel lê o JSON diretamente — se ele não existir, objeções e baldes ficam em branco no painel, independentemente do que estiver no `.md`. Caminho: `meus-produtos/{slug}/idconsumidor.json`.
+8. **Salve o `idconsumidor.json` imediatamente após o `.md`.** Este arquivo é obrigatório. O painel lê o JSON diretamente — se ele não existir, objeções e baldes ficam em branco no painel, independentemente do que estiver no `.md`. Caminho: `meus-produtos/{slug}/idconsumidor.json`.
 
    Formato obrigatório:
 
@@ -226,7 +236,7 @@ Não é para: [3 a 5 exclusões que ajudam a posicionar — quem NÃO é o públ
 
    Repita o objeto de objeção para cada uma das 5 objeções. O JSON deve ter exatamente 5 baldes e 5 objeções com 7 argumentos cada.
 
-8. **Retorne APENAS esta linha** após salvar os dois arquivos (substitua os valores):
+9. **Retorne APENAS esta linha** após salvar os dois arquivos (substitua os valores):
 
 ```
 ✅ idconsumidor.md e idconsumidor.json salvos. [Nome fictício gerado], 5 objeções, 35 argumentos, 5 baldes.

@@ -153,7 +153,7 @@ Quer que eu acompanhe a concepção, ou prefere rodar a skill sozinho?
 2. Rodar sozinho
 ```
 
-Se escolher 1, ao final da concepção sugira o próximo passo lógico. Como a Identidade do Consumidor já é gerada automaticamente no final de `/produto-concepcao`, o próximo passo costuma ser direto `/copy-pagina` (ou `/lt-funil` em low ticket, `/ht-big-idea` em high ticket).
+Se escolher 1, ao final da concepção sugira o próximo passo lógico. Como a Identidade do Consumidor já é gerada automaticamente no final de `/produto-concepcao`, o próximo passo costuma ser direto `/copy-pagina` (ou `/lt-funil` em low ticket, `/estrategia-lancamento` em high ticket).
 
 ## Anúncio de próximo passo (regra obrigatória)
 

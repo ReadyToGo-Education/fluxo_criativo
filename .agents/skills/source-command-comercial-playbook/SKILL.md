@@ -15,7 +15,7 @@ Use esta skill quando o usuário pedir o comando `/comercial-playbook` do worksh
 
 Gera o **playbook comercial completo** de venda 1:1 por WhatsApp do produto ativo, usando toda a identidade do produto, do consumidor e do comunicador já cadastrada. **Escopo:** abordagem ativa (outbound), abordagem receptiva (inbound) e recuperação de carrinho. Produtos middle ou low ticket.
 
-**Fora de escopo:** call de venda presencial ou por vídeo, venda high ticket (C10X), pitch de palco, proposta formal de consultoria. Para esses, ver `/ht-*`.
+**Fora de escopo:** call de venda presencial ou por vídeo, venda high ticket (C10X), pitch de palco, proposta formal de consultoria. As skills dedicadas de high ticket ainda não existem: pitch de palco e evento ficam no `/estrategia-lancamento`; para call high ticket, aproveite o fechamento e a quebra de objeções deste playbook, adaptando a linguagem para a call.
 
 **Produto final:** arquivo **HTML** único, bem formatado, com CSS para tela e impressão, convertível em PDF pelo navegador (Imprimir, Salvar como PDF). Siga a skill `playbook-comercial` para estrutura e requisitos do HTML.
 
@@ -228,6 +228,8 @@ Schema literal:
 
 **Agente 3. Seção 6 SPIN (16 chaves).** `{secao_titulo}` = `Seção 6. SPIN adaptado ao WhatsApp`.
 
+Antes de disparar este agente, leia `.claude/skills/vtsd-completo/references/spin-por-nicho.md` e, se o nicho do produto ativo estiver no banco (ou for parecido com um deles), cole no prompt do Agente 3, logo depois do briefing, um bloco curto `=== CALIBRAGEM SPIN (exemplos de outro produto, não copiar) ===` com as 12 perguntas do nicho mais próximo. O agente usa o bloco só como régua de especificidade e escreve perguntas novas para o produto ativo. Se o nicho tocar corpo ou mente, inclua a regra de saúde do banco no mesmo bloco.
+
 4 fases (S, P, I, N) × 4 chaves (q1, q2, q3 = 3 perguntas + nota de condução). **Todas as 12 perguntas personalizadas ao nicho, ao Quadro e à dor central. Cita vocabulário, situações e paliativos concretos do consumidor. Proibido genérico.**
 
 - S. Situação: cenário atual (rotina, ferramentas, tentativas, momento de vida).
@@ -274,7 +276,7 @@ Schema literal:
 **Agente 5. Seção 10 Recuperação de Carrinho (10 chaves).** `{secao_titulo}` = `Seção 10. Recuperação de Carrinho`.
 
 5 toques (t1 a t5) × 2 variações (a = leve, b = direta).
-- t1 = 15 min após abandono (tom de ajuda).
+- t1 = 15 min após abandono (tom de ajuda). Lead que veio do pré-checkout (`/pagina-precheckout`) recebe este toque aos 5 minutos, então a mensagem não pode citar "15 minutos" nem "há pouco" com tempo marcado.
 - t2 = 1h depois (quebra da primeira objeção provável: preço ou segurança + prova social curta).
 - t3 = D+1 (nova angulação com Urgência Oculta diferente + escassez real se houver).
 - t4 = D+3 (última chamada educada, foco na consequência de adiar).
@@ -295,7 +297,7 @@ Schema literal:
 
 **Agente 6. Seção 11 Follow-up + Upsell + Downsell + Order Bump (12 chaves).** `{secao_titulo}` = `Seção 11. Follow-up de quem não comprou + Upsell + Downsell + Order Bump`.
 
-- Follow-up: 3 tempos (d1, d3, d7) × 2 variações (a, b). `11.fu.d1.a` = leve, `11.fu.d1.b` = direta, etc.
+- Follow-up: 3 tempos (d1, d3, d7) × 2 variações (a, b). `11.fu.d1.a` = leve, `11.fu.d1.b` = direta, etc. A cadência vale para quem não combinou dia e hora de retorno depois do "vou pensar" (ou não respondeu no horário combinado). As mensagens não fingem que o lead sumiu sem motivo: retomam a conversa a partir da dúvida que ele deixou.
 - Upsell: `11.upsell.oferta` (nome + valor aproximado da oferta complementar pós-compra em até 48h) + `11.upsell.frase` (mensagem de WhatsApp).
 - Downsell: `11.downsell.oferta` + `11.downsell.frase`.
 - Order bump: `11.bump.oferta` + `11.bump.frase` (chamada curta para o checkout).
@@ -412,6 +414,13 @@ Renderizar como 3 cards numerados (D, E, F), um embaixo do outro, cada um com t�
 
 Regra de ouro: nunca pule da D direto para a F. Se o lead perguntar preço antes de ter passado pelo E, volte com uma pergunta que amarre o preço ao valor já reconhecido.
 
+Nota em destaque logo abaixo dos 3 cards, **Os 3 erros do vendedor que queimam a moldura DEF:**
+1. **Apresentar o produto cedo.** O nome do produto, o preço ou o link aparecem antes de a Descoberta terminar. O lead ainda não reconheceu a dor e recebe uma oferta para um problema que não admitiu ter.
+2. **Falar demais.** Mensagens longas, áudios de 3 minutos, explicação que ninguém pediu. Na Descoberta, quem fala mais é o lead. O vendedor pergunta e escuta.
+3. **Despejar benefícios sem perguntar.** Lista de módulos, bônus e vantagens enviada antes de saber o que importa para aquele lead. Benefício só convence quando responde a uma dor que o lead disse com as próprias palavras.
+
+Venda boa escuta, pergunta e conduz. O lead decide quando percebe o tamanho do problema, o impacto da dor e a vontade de mudar.
+
 **4. Abordagem Ativa. Outbound WhatsApp:**
 Fluxo para o vendedor dar o primeiro passo. Lead frio (nunca interagiu) ou morno (seguidor, consumidor de conteúdo, participou de lista).
 
@@ -451,6 +460,8 @@ Sequência em **6 blocos**, cada bloco com **2 variações de mensagem** (leve/d
 
 Cada fase inclui nota curta de condução (o que observar, quando avançar, quando repetir em outra angulação).
 
+**Calibragem por nicho:** antes de escrever as 12 perguntas, consulte `.claude/skills/vtsd-completo/references/spin-por-nicho.md`. O banco traz 3 perguntas por fase para 8 nichos (finanças, maquiagem, cabelo, pele, emagrecimento, espiritualidade, idiomas e música) e mostra o grau de especificidade que cada fase pede. Ele serve só de régua: as perguntas do playbook são geradas para o produto ativo, com o vocabulário, os paliativos e as Urgências Ocultas do `resumo-produto.md`. Nunca copie as perguntas do banco para o playbook. Nos nichos que tocam corpo ou mente, siga a regra de saúde do banco (sem promessa de cura).
+
 **7. Apresentação mais ancoragem de preço por texto:**
 Sequência de mensagens pronta para copiar e colar:
 - Ponte dor-solução em 2 mensagens curtas (com as palavras do lead)
@@ -466,7 +477,14 @@ Sequência de mensagens pronta para copiar e colar:
 3. Preço mais confirmação: "Tudo isso por [VALOR]. Faz sentido pra você?"
 4. Envio do link: "Vou te mandar o checkout agora. Me confirma a compra que já libero seus acessos."
 
+**Depois do link, a venda só termina com o comprovante:**
+
+5. Pedido do comprovante: assim que o link sai, o vendedor pede o print ou o comprovante do pagamento ("Assim que finalizar, me manda o print do pagamento aqui que eu já cuido do seu acesso."). Pix e boleto precisam do comprovante para a liberação não depender só da compensação. Se o comprovante não chega em 15 minutos, o vendedor pergunta se travou em alguma etapa do checkout, sem cobrar.
+6. Boas-vindas com o próximo passo: ao receber o comprovante, o vendedor confirma o pagamento, dá boas-vindas pelo nome e diz o próximo passo concreto (onde chega o acesso e em quanto tempo, link do grupo ou da comunidade, por qual aula ou módulo começar). A primeira mensagem depois da compra já reduz o arrependimento: o aluno sai da conversa sabendo o que fazer hoje.
+
 Proibido perguntar "quer comprar?". Assuma o interesse.
+
+Quando o lead trava na decisão ("vou pensar", "agora não"), use os vieses de decisão e a decisão assimétrica de `.claude/skills/vtsd-completo/references/vieses-decisao.md` no fechamento e na quebra de objeções.
 
 **9. Quebra de objeções pelo Framework dos 7 Argumentos:**
 
@@ -492,7 +510,9 @@ Ao final da seção, nota em destaque: **Treine em roleplay antes de usar no lea
 **10. Recuperação de Carrinho:**
 Sequência temporizada em **5 toques**, cada toque com **2 variações** (mais leve / mais direta):
 
-1. **15 minutos após abandono** (tom de ajuda, "tudo certo com a finalização?")
+**Lead que veio do pré-checkout:** quando a página tem pré-checkout (`/pagina-precheckout`), o lead deixou nome e WhatsApp antes de chegar ao checkout. Se não comprou, o primeiro contato acontece **5 minutos** depois do cadastro no pré-checkout, no lugar dos 15 minutos do toque 1. Nesse intervalo a intenção ainda está quente e a dúvida que travou a compra ainda está fresca. Os toques 2 a 5 seguem a mesma cadência. Renderizar essa regra como nota de condução no topo da timeline.
+
+1. **15 minutos após abandono** (tom de ajuda, "tudo certo com a finalização?"). Se o lead veio do pré-checkout, este toque sai aos 5 minutos.
 2. **1 hora** (quebra da primeira objeção provável: preço ou segurança)
 3. **D+1** (nova angulação usando Urgência Oculta diferente mais prova social curta)
 4. **D+3** (última chamada educada, foco na consequência de adiar)
@@ -502,7 +522,11 @@ Todos os toques em formato de mensagem de WhatsApp, respeitando os 7 princípios
 
 **11. Follow-up de quem não comprou mais Upsell, Downsell, Order Bump:**
 
-**Follow-up:** para leads que conversaram e não fecharam (sem chegar ao checkout). 3 tempos com 2 mensagens por tempo:
+**Follow-up:** para leads que conversaram e não fecharam (sem chegar ao checkout).
+
+**Quando o lead diz "vou pensar":** antes de qualquer cadência, o vendedor respeita a decisão, não insiste no preço e pede ao lead o dia e a hora em que pode voltar a falar ("Tranquilo, decisão boa é decisão pensada. Qual dia e horário fica bom para eu te chamar e você me contar o que decidiu?"). O retorno combinado vira o primeiro toque e entra na agenda do vendedor. A cadência D+1, D+3, D+7 só começa se o lead não combinar um horário ou não responder no horário combinado. Renderizar como nota de condução no topo da seção, antes dos 3 tempos.
+
+3 tempos com 2 mensagens por tempo:
 - D+1 (lembrete leve mais prova social curta)
 - D+3 (nova angulação com Urgência Oculta diferente mais quebra de 1 objeção)
 - D+7 (última chamada com escassez real mais oferta de downsell se houver)

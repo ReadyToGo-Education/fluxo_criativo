@@ -35,6 +35,10 @@
 | Gerar 10 ideias de agente de IA | cerca de 45 segundos | segundos |
 | Escrever as instruções do agente de IA | cerca de 90 segundos | segundos |
 | Montar o plugin do ChatGPT em .zip | cerca de 15 segundos | segundos |
+| Escrever o e-book de implementação (7 páginas) | 2 a 3 minutos | minutos |
+| Montar o prompt das imagens do material | cerca de 60 segundos | segundos |
+| Montar o prompt do app do material | cerca de 90 segundos | segundos |
+| Gerar as duas simulações de conversa de venda (consultor-comercial) | cerca de 90 segundos | segundos |
 
 ---
 
@@ -94,6 +98,16 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 | Refazer a análise com ajustes (reaproveita a transcrição) | cerca de 5 segundos | segundos |
 | Gerar o vídeo editado com cortes e legenda (vídeo final de até 1 minuto) | cerca de 45 segundos | segundos |
 | Gerar o vídeo editado com cortes e legenda (vídeo final de 3 a 5 minutos) | 2 a 3 minutos | minutos |
+
+## Vídeo (editor rápido, HeyGen e VSL)
+
+| Operação | Tempo estimado | Unidade |
+|----------|----------------|---------|
+| Instalar o editor rápido na primeira vez | 5 a 10 minutos | minutos |
+| Transcrever vídeo de até 3 minutos | cerca de 90 segundos | segundos |
+| Edição rápida completa de vídeo de até 3 minutos | 3 a 6 minutos | minutos |
+| Gerar o prompt do personagem (Personagem com IA, /video-heygen) | cerca de 30 segundos | segundos |
+| Montar roteiro de VSL curta (12 a 15 min) | 2 a 3 minutos | minutos |
 
 ---
 
@@ -167,6 +181,8 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 | Teste A/B na campanha inteira | 2 a 3 minutos | minutos |
 | Campanha de remarketing completa | 2 a 3 minutos | minutos |
 | Ler o resultado do teste | cerca de 60 segundos | segundos |
+| Módulo "Parou de vender" do /trafego-diagnostico (duas metades de 14 dias) | cerca de 90 segundos | segundos |
+| Saúde administrativa da conta (status, limite, pagamento, pendências) | cerca de 30 segundos | segundos |
 
 ---
 

@@ -132,6 +132,27 @@ Digite o número:
 | "o que testar na página?" | Plano de correção |
 | "CTR bom mas CPA ruim" | Leitura pós-clique + congruência |
 
+### Triagem rápida. Os erros invisíveis
+
+Checklist de leitura para o relatório (seção de diagnóstico e handoffs). Esta skill só aponta o erro e a skill que corrige; nunca corrige a página, o anúncio ou o checkout por conta própria.
+
+| # | Erro | Onde aparece no diagnóstico | Skill que corrige |
+|---|---|---|---|
+| 1 | Oferta confusa | Diagnóstico de oferta com nota baixa em clareza | `/copy-pagina` ou `/feedback-pagina` |
+| 2 | Sem prova | Leitura da página sem depoimento com resultado | `/feedback-pagina` |
+| 3 | CTA escondido | Leitura da página: botão tardio ou sem destaque, início de checkout baixo | `/pagina-ajuste` |
+| 4 | Título fraco | Leitura da página: headline genérica, retenção curta | `/feedback-pagina` ou `/pagina-ajuste` |
+| 5 | Público errado | CTR bom e conversão ruim, perfil do clique diferente do comprador | `/trafego-publicos` |
+| 6 | Página lenta | Connect rate abaixo de 70% (seção 3.5) | `/pagina-performance` |
+| 7 | Promessa genérica | Congruência: promessa que serve para qualquer concorrente | `/copy-pagina` ou `/feedback-pagina` |
+| 8 | Criativo errado | Congruência baixa entre anúncio e página | `/trafego-criativos` |
+| 9 | Funil quebrado | Pós-clique: etapa sem evento, salto entre etapas | `/trafego-pixel` e `/estrategia-funil` |
+| 10 | Copy sem urgência | Início de checkout baixo com página bem avaliada | `/copy-pagina` (com `.claude/skills/vtsd-completo/references/vieses-decisao.md`) |
+| 11 | Checkout com atrito | Início de checkout saudável e conclusão baixa (seção 3.6) | `/pagina-checkout` |
+| 12 | Preço mal ancorado | Diagnóstico de oferta: preço sem stack de valor | `/copy-pagina` ou `/feedback-pagina` |
+
+Página low ticket: troque `/feedback-pagina` por `/feedback-low-ticket`.
+
 ---
 
 ## 2. Fluxo do Diagnóstico Completo (opção 1)

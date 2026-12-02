@@ -60,6 +60,37 @@ user-invocable: false
 | Taxa de Conversão (LP) | Cadastros/visitantes | 25-45% (captura) |
 | Taxa de Conversão (Vendas) | Vendas/visitantes | 1-3% |
 
+## Projeção antes do primeiro anúncio
+
+Antes de subir a primeira campanha, dá para estimar se a conta fecha. A projeção usa premissas (CPC e taxa de conversão que ainda não foram medidos), então serve para decidir orçamento e preço, nunca para prometer resultado.
+
+**Conta em 4 passos:**
+
+1. **Cliques** = investimento ÷ CPC
+2. **Vendas** = cliques × taxa de conversão da página
+3. **CPA projetado** = investimento ÷ vendas
+4. **CPA de ponto de equilíbrio** = ticket × margem de contribuição
+
+A **margem de contribuição** é a mesma da §3.6 de `.claude/skills/trafego-otimizar/SKILL.md`: `1 - (taxa da plataforma + reembolso médio + imposto sobre faturamento)`. Custos fixos (aluguel, salário, sala) não entram. Se o aluno não souber os três pedaços, usar a faixa de 60% a 80% e mostrar o resultado como intervalo, com a premissa escrita ao lado.
+
+**Leitura:** CPA projetado abaixo do CPA de ponto de equilíbrio quer dizer que cada venda paga o próprio anúncio e ainda sobra dinheiro. Acima dele, cada venda dá prejuízo e o plano precisa mudar antes de rodar (preço, oferta, página ou orçamento).
+
+**Lucro de contribuição projetado** = vendas × ticket × margem - investimento. Sempre chamar de "lucro de contribuição", nunca de "faturamento menos investido": essa conta ignora taxa, reembolso e imposto e faz a campanha parecer mais lucrativa do que é.
+
+**De onde vêm as premissas:** do histórico do próprio aluno, quando existe. Sem histórico, das faixas da tabela "Métricas e KPIs" acima (CPC e conversão de vendas), sempre marcadas como "premissa, a confirmar". Para uma conta mais conservadora, lembrar que nem todo clique vira visita à página (Connect Rate, régua abaixo).
+
+**Exemplo ilustrativo** (números inventados, só para mostrar a conta): investimento de R$ 600, CPC de R$ 2 e conversão de 2% dão 300 cliques e 6 vendas, CPA projetado de R$ 100. Com ticket de R$ 197 e margem de 77%, o CPA de ponto de equilíbrio é R$ 151,69 e o lucro de contribuição projetado é 6 × 197 × 0,77 - 600 = R$ 310,14.
+
+**Depois que a campanha roda, o número real substitui a projeção.** CPC, conversão e CPA medidos na conta passam a valer, e a leitura de lucro segue a §3.6 do `/trafego-otimizar` (com o AOV real no lugar do ticket). Ninguém decide escalar ou pausar com base na projeção.
+
+### As 3 alavancas do CPA
+
+Quando o CPA está acima do esperado, uma destas três está travando. Melhorar qualquer uma faz mais vendas com o mesmo investimento:
+
+1. **Criativo.** O anúncio que chama atenção da pessoa certa e gera o clique certo. Diagnóstico: `/trafego-criativos`.
+2. **Público.** Quem vê o anúncio: alinhado à oferta, com a dor e o interesse que o produto resolve. Diagnóstico e criação: `/trafego-publicos`.
+3. **Página.** O que acontece depois do clique: clareza, prova, oferta e checkout. Diagnóstico: `/trafego-oferta-funil`.
+
 ## Métricas Derivadas de Inteligência Criativa
 
 Métricas calculadas pelas skills do projeto (não são campos nativos da API):

@@ -74,12 +74,19 @@ O que você quer ver?
 2. Conta inteira (todas as campanhas ativas, com ranking de urgência)
 3. Comparar duas campanhas
 
+Atalhos de leitura da conta:
+4. Ontem contra a média dos últimos 7 dias (resumo do dia)
+5. Semana atual contra a anterior (10 métricas e 3 ações)
+6. Saúde administrativa da conta (status, limite de gasto,
+   pagamento e anúncios reprovados)
+
 Digite o número:
 ```
 
 - **Opção 1:** ir para Passo 2A.
 - **Opção 2:** ir para Passo 2B.
 - **Opção 3:** repetir Passo 2A duas vezes e gerar comparativo no Passo 5.
+- **Opções 4, 5 e 6:** aplicar a seção 12.7 da SKILL (12.7.1, 12.7.2 e 12.7.3), que tem o próprio anúncio 🔍, os passos ⏳ e o formato de saída. São só leitura, sem bloco 🛡️, e pulam os Passos 2 e 3 (o período é fixo e fecha ontem). Depois, Passo 6 e Passo 7 normalmente. Também acionam por linguagem natural: "como foi ontem", "resumo do dia" (4); "como foi a semana", "semana contra semana" (5); "minha conta está saudável", "tem anúncio reprovado", "conferir pagamento e limite" (6).
 
 ---
 

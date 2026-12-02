@@ -88,6 +88,10 @@ Usar como base para conteúdos, ganchos, anúncios e copy.
 2. **Consumidor**. Demografia, psicografia, dores, desejos, comportamento, objeções, nível de consciência
 3. **Produto**. Quadro, diferenciação, analogias, argumentos incontestáveis
 
+## Formato, Preço, Nível, Nome e Oferta (referência de consulta)
+
+Para decidir o formato do produto (8 formatos com faixa de mercado, como produzir, ferramentas e entrega), B2C ou B2B, o nível do público pelo que ele já tentou, as 4 perguntas do "por que pagar você", o nome que pega (com checagem na Hotmart, no Instagram e no INPI), casos de virada e a oferta (bônus de alívio rápido, garantia e parcelamento), consulte `.claude/skills/concepcao-produto/references/tipos-e-decisoes.md`. É só consulta: as faixas de ticket do projeto, os Decorados e as Urgências Ocultas continuam como estão nesta skill.
+
 ## Pesquisa de Mercado (OBRIGATÓRIA em toda concepção)
 
 A pesquisa de mercado NÃO mora mais nesta skill. Toda pesquisa de mercado, concorrência, objeções (Reclame Aqui), SEBRAE, precificação, ângulos virais e biblioteca de anúncios é responsabilidade da skill dedicada **`pesquisa-mercado`**.
