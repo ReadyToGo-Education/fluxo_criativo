@@ -147,13 +147,16 @@ Comece por /estrategia-lancamento.
 ```
 Para ajustar vídeo que já está pronto, escolha o nível de edição:
 
-→ /video-editar   Edição estrutural: cortes, juntar vídeos, redimensionar
+→ /video-editar   Edição automática da fala do vídeo gravado: legenda a
+                  partir da fala, corte das frases com erro e corte das
+                  pausas longas.
+                  Edição estrutural: cortes, juntar vídeos, redimensionar
                   (9:16, 1:1, 16:9), legendas queimadas, música de fundo,
                   compressão para WhatsApp/Meta, extração de áudio.
                   Também faz efeitos visuais simples via FFmpeg: texto de
                   gancho animado, lower third, color grade, progress bar,
                   CTA final, vinheta.
-                  Tem também a Edição rápida automática (skill
+                  Tem também a Edição rápida com animações (skill
                   editor-de-video-rapido): para vídeo falado bruto, corta
                   erros, repetições e silêncios, revisa a legenda e coloca
                   animações no estilo de uma imagem de referência, já no
@@ -166,9 +169,10 @@ Para ajustar vídeo que já está pronto, escolha o nível de edição:
                   confetti. Usa GSAP + Puppeteer + FFmpeg.
 
 Não sabe qual escolher?
-• Vídeo falado bruto, quer cortes, legenda e animações → editor-de-video-rapido (opção "Edição rápida automática" do /video-editar)
+• Vídeo gravado falando para a câmera: legenda, tirar erros e pausas → /video-editar (Edição automática da fala)
+• Vídeo falado bruto em que o aluno quer também animações (ícones, números, textos curtos) no estilo de uma imagem de referência → editor-de-video-rapido (opção 3 do /video-editar)
 • Cortar, juntar, legendar, comprimir → /video-editar
-• Adicionar efeito visual simples (texto, vinheta, color grade) → /video-editar (opção 15)
+• Adicionar efeito visual simples (texto, vinheta, color grade) → /video-editar (Outras edições, opção 15)
 • Adicionar animação rica (contador, card, stagger, confetti) → /video-efeitos
 ```
 
@@ -183,7 +187,7 @@ Não sabe qual escolher?
 - VSL longa recomenda HeyGen (conexão humana). Anúncio curto com storytelling visual recomenda Remotion. Conteúdo de autoridade em Reels recomenda HeyGen.
 - Roteiro de avatar HeyGen é diferente de roteiro para humano (frases mais curtas, pausas marcadas). Avise o usuário antes dele escrever, se for HeyGen.
 - Edição posterior (legendas, corte, música, efeitos simples) sempre usa `/video-editar`, não importa como o vídeo foi produzido. Se o usuário quer Reel com legenda queimada, produz com HeyGen/Remotion e depois legenda com `/video-editar`.
-- Vídeo falado bruto (a pessoa gravou no celular falando para a câmera, com erros e pausas) e quer cortes, legenda e animações de uma vez: aciona a skill `editor-de-video-rapido`, pela opção "Edição rápida automática" do `/video-editar`.
+- Vídeo falado bruto (a pessoa gravou no celular falando para a câmera, com erros e pausas) e quer cortes, legenda e animações de uma vez: aciona a skill `editor-de-video-rapido`, pela opção 3 do `/video-editar` (Edição rápida com animações). Se ele quer só legenda e cortes, sem animações, a opção 1 do `/video-editar` (Edição automática da fala) é mais leve.
 - Motion graphics avançados (contador animado, stagger de letras, card de estatística, confetti) usam `/video-efeitos`. É a escolha certa quando o usuário quer animações ricas sobre o próprio vídeo gravado, sem precisar de HeyGen ou Remotion.
 
 ### 6. Ao final do direcionamento

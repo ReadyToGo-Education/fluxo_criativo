@@ -189,4 +189,4 @@ Após aprovação, salvar em:
 - Avatar: "Use `/video-heygen` para gerar o vídeo automaticamente com o avatar."
 - Reels: "Grave seguindo o roteiro. Use `/criativo` para criar os criativos estáticos da campanha."
 - VVV: "Use `/criativo` para criar os anúncios que vão direcionar para este vídeo."
-- Anúncio com você falando para a câmera: "Grave seguindo o bloco Como gravar. Depois use `/video-editar` e escolha a opção Edição rápida automática: ela corta os erros e os silêncios, coloca a legenda e as animações e entrega no formato Reels."
+- Anúncio com você falando para a câmera: "Grave seguindo o bloco Como gravar. Depois use `/video-editar` e escolha a opção 1 (Edição automática da fala) para legenda e cortes, ou a opção 3 (Edição rápida com animações) para também colocar ícones, números e textos curtos no estilo de uma imagem de referência."

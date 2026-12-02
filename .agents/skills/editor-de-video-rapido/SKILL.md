@@ -1,6 +1,6 @@
 ---
 name: editor-de-video-rapido
-description: Edição rápida automática de vídeo falado, entregue no formato Reels (1080x1920). Corta erros, gaguejadas, repetições e silêncios, coloca legenda revisada com a palavra falada em destaque e animações com ícones, números e textos curtos no estilo de uma imagem de referência, tudo dentro da área segura do Instagram. Use quando o aluno pedir para editar, cortar ou animar um vídeo que gravou falando para a câmera, por exemplo "edita o meu vídeo", "corta os erros do vídeo" ou "coloca animações no vídeo". Também é acionada pela opção "Edição rápida automática" do /video-editar.
+description: Edição rápida automática de vídeo falado, entregue no formato Reels (1080x1920). Corta erros, gaguejadas, repetições e silêncios, coloca legenda revisada com a palavra falada em destaque e animações com ícones, números e textos curtos no estilo de uma imagem de referência, tudo dentro da área segura do Instagram. Use quando o aluno pedir para editar, cortar ou animar um vídeo que gravou falando para a câmera, por exemplo "edita o meu vídeo", "corta os erros do vídeo" ou "coloca animações no vídeo". Também é acionada pela opção 3 do /video-editar (Edição rápida com animações). Para só legenda e cortes, sem animações, a opção 1 do /video-editar é mais leve.
 ---
 
 # Editor de vídeo rápido
