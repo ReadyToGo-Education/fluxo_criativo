@@ -2,7 +2,8 @@
 name: criacao-produto-low-ticket
 description: >
   Base de conhecimento para criação do conteúdo real de produtos digitais de entrada (low ticket).
-  Cobre 6 formatos: e-book, checklist, mini-curso, desafio, agente de IA e planilha, mais o order bump
+  Cobre 6 formatos: e-book de implementação (texto de 7 páginas, prompt das imagens do material e
+  oferta do app pelo /app-saas), checklist, mini-curso, desafio, agente de IA e planilha, mais o order bump
   (o que oferecer, preço e texto), que entra desde o começo do funil low ticket.
   Acionada automaticamente pelo agente estrategista-low-ticket na Etapa 2.
 ---
@@ -12,7 +13,7 @@ description: >
 ## Regras Gerais (válidas para todos os formatos)
 
 1. **Propor estrutura antes de gerar conteúdo.** Sempre apresente o esqueleto do produto (sumário, abas, dias, módulos) e peça aprovação antes de escrever qualquer conteúdo.
-2. **Gerar em blocos, confirmar entre eles.** Para produtos extensos (e-book, mini-curso, desafio), gere e mostre um bloco de cada vez (capítulo, aula, dia) e pergunte antes de continuar.
+2. **Gerar em blocos, confirmar entre eles.** Para produtos extensos (mini-curso, desafio), gere e mostre um bloco de cada vez (aula, dia) e pergunte antes de continuar. Exceção: o e-book de implementação (Formato 1) é curto e tem uma aprovação só, do texto inteiro.
 3. **Nunca mostrar código HTML ao aluno.** Salve silenciosamente e informe apenas o caminho do arquivo.
 4. **Só salvar após aprovação final.** Sempre mostrar o conteúdo e perguntar:
    ```
@@ -24,50 +25,115 @@ description: >
 
 ---
 
-## Formato 1. E-book / Guia (PDF passo a passo)
+## Formato 1. E-book de implementação (texto, imagens e app)
 
-**Objetivo:** documento completo que o aluno lê e aplica imediatamente.
+**Objetivo:** um material curto, de implementação imediata, com cara de atalho organizado. O comprador pagou por velocidade: ele termina a leitura sabendo exatamente o que fazer, o que usar e o que evitar. O texto aprovado vira as imagens do material (prompt para o ChatGPT) e, se o aluno quiser, o app de acompanhamento (`/app-saas`, modo "App do material"). As três partes são um produto só.
 
-### Fluxo
+**Exceção às Regras Gerais 1 e 2:** o e-book é curto, então não há aprovação de sumário nem de página por página. O texto inteiro é gerado e mostrado de uma vez, para **uma única aprovação**.
 
-**Passo 1. Sumário**
+### Passo 1. Contexto (sem entrevista longa)
 
-Com base no Quadro e na Furadeira, proponha:
-- Título principal e subtítulo do e-book
-- Lista de capítulos (4 a 8), cada um com 1 frase descrevendo o que o leitor aprende/faz nele
-- Estimativa de páginas
+- O produto já está no `resumo-produto.md`: nome, Quadro, Furadeira (nome do método e etapas), público, Urgências Ocultas, Decorados e preço. Não pergunte o que já está lá.
+- **Nome do método:** é sempre o nome da Furadeira do produto. Nunca crie outro nome.
+- **Faixa de preço:** a do projeto para Low Ticket, de R$ 37 a R$ 97. Use o preço do resumo; se não houver, assuma a faixa e avise em uma linha.
+- **Nível do público:** tire do resumo. Se não der para deduzir, pergunte uma vez só, com opções numeradas (1. Iniciante, 2. Intermediário, 3. Avançado). Se o aluno não responder, assuma Iniciante e avise em uma linha.
+- **Vindo do `/gestor-pedagogico` com apostila pronta:** o conteúdo já existe. Pule os Passos 2 e 3, use a apostila como texto-base, reorganize nas 7 páginas abaixo sem perder nada do que ela traz e vá direto para a aprovação (Passo 4). Sem pesquisa neste caminho, a curadoria só leva nome que estiver na apostila ou que o aluno informar.
 
-Mostre e pergunte:
+### Passo 2. Pesquisa (reaproveitar, nunca refazer)
+
+- Leia de `meus-produtos/{ativo}/pesquisa-mercado.md` só as seções úteis (público, objeções, assuntos quentes, concorrentes e o que eles ensinam). As dores, os desejos e as objeções já estão no resumo e na pesquisa: não pesquise de novo.
+- Complete na web **só o que falta**: as dúvidas reais do público sobre o tema (até 20), os erros mais comuns de quem está nesse nível (pelo menos 5) e os atalhos (métodos e técnicas que economizam tempo).
+- Se a pesquisa complementar trouxer marca, ferramenta ou produto que não está na `pesquisa-mercado.md`, ele só entra no e-book se o aluno confirmar (ver Passo 3, página 6).
+- Aplique o filtro de Pareto: "quais são os 20% de ações que geram 80% do resultado neste tema?". As **3 ações** do e-book saem daí, alinhadas às etapas da Furadeira. Tudo que não leva a uma ação é cortado.
+
+Anuncie antes: `🔍 Próximo passo: escrever o e-book de implementação (7 páginas). Tempo estimado: 2 a 3 minutos.` (pesquisa complementar incluída).
+
+### Passo 3. Escrita do texto (7 páginas)
+
+**Cortar sempre:** história longa, definição acadêmica, teoria em excesso e tudo que não leva a uma ação.
+**Priorizar sempre:** decisão imediata, passo a passo numerado, checklists, curadoria, exemplos prontos e modelos para copiar.
+
+**Página 1. Capa**
+- Título: o nome do produto
+- Subtítulo: o resultado ou o método (nome da Furadeira)
+- Promessa clara do que o comprador consegue (o Quadro, sem promessa de prazo que o produto não sustenta)
+
+**Página 2. O que realmente importa** (até 300 palavras)
+- O erro mais comum que todo mundo comete no tema
+- O que realmente gera resultado (a lógica do método)
+- O que vem nas próximas páginas
+
+**Páginas 3, 4 e 5. Ação 1, Ação 2 e Ação 3** (da mais para a menos importante, pela regra 80/20)
+
+Cada ação tem os 7 itens, nesta ordem:
+1. **O que fazer:** 1 ou 2 frases
+2. **Como fazer:** passo a passo numerado
+3. **Exemplo:** caso concreto e específico, marcado como exemplo (nunca resultado de aluno inventado)
+4. **Ferramentas ou referências:** apps, sites, materiais (regra da curadoria abaixo)
+5. **Erro comum:** o que não fazer e por quê
+6. **Checklist:** 3 a 5 itens `- [ ]`
+7. **Exercício:** aplicação imediata, com o resultado esperado
+
+**Página 6. Curadoria (marcas, ferramentas e preços)**
+- Só entram nomes que vieram da `pesquisa-mercado.md` ou que o aluno informou. Nunca invente marca, ferramenta, perfil ou produto.
+- **Preço:** só quando estiver na fonte (pesquisa ou aluno). Nunca invente preço nem faixa de preço. Sem preço na fonte, escreva o nome sem preço.
+- Se a curadoria ficar com menos de 3 nomes, antes de escrever faça **uma** pergunta com opções numeradas: mostre os nomes que a pesquisa complementar encontrou e peça para o aluno marcar os que quer incluir ou citar os que ele usa. Se ele não tiver nenhum, a página vira "como escolher" (critérios de escolha e checklist de compra), sem nome.
+
+**Página 7. Plano de implementação e checklist final**
+- **Hoje (primeiras 2 horas):** 2 ou 3 ações imediatas
+- **Próximos 7 dias:** rotina diária ou tarefas da semana
+- **Próximos 30 dias:** marco de resultado esperado e como medir o progresso
+- **Checklist final:** todas as ações do material numa lista só, para imprimir e marcar
+
+**Formato:** cada página separada por `---`, `#` no título da página, `##` nas seções, `- [ ]` nos checklists, lista numerada nos passos, negrito só nos destaques. **Tamanho:** de 1.500 a 2.500 palavras (sem contar checklists e listas). Cada página funciona lida sozinha.
+
+**Tom:** mentor experiente falando com um amigo. Frases de até 2 linhas, cada conceito em 1 parágrafo, termo técnico só com explicação curta entre parênteses. É material de entrega, não texto de venda: a auditoria abaixo faz o papel da revisora.
+
+### Auditoria do texto (11 itens, antes de mostrar)
+
+Se qualquer resposta for "não", reescreva até todas serem "sim". Não mostre a auditoria ao aluno.
+
+1. O comprador sabe exatamente o que fazer depois de ler?
+2. Sabe exatamente o que usar ou comprar?
+3. Cada ação tem os 7 itens (o que fazer, como, exemplo, ferramentas, erro comum, checklist, exercício)?
+4. As 3 ações são as do filtro 80/20 e seguem o método (nome da Furadeira)?
+5. A curadoria só tem nomes da `pesquisa-mercado.md` ou do aluno, sem nenhum preço inventado?
+6. O plano tem hoje, 7 dias e 30 dias, e o checklist final reúne todas as ações?
+7. O conteúdo gera resultado rápido, sem depender de meses?
+8. O tom é de mentor, sem cara de aula de faculdade e sem a construção "não é X, é Y"?
+9. O texto tem de 1.500 a 2.500 palavras?
+10. Zero ponto de exclamação e zero travessão, com acentuação correta?
+11. Nada inventado (depoimento, estatística, resultado de aluno) e, em saúde, nenhuma promessa de cura: o texto fala do que a pessoa passa a fazer, nunca de sintoma que some com prazo, e traz a linha "Este material não substitui avaliação com profissional de saúde."?
+
+### Passo 4. Aprovação (uma só)
+
+Mostre o texto completo e, logo abaixo, a visão geral em 3 a 5 linhas (o caminho das 7 páginas e o resultado concreto ao final). Pergunte:
+
 ```
-1. Aprovar sumário e gerar o conteúdo
-2. Quero ajustar o sumário
+1. Aprovar e salvar
+2. Quero ajustar algo
 ```
 
-**Passo 2. Conteúdo por capítulo**
+Se o aluno pedir ajuste, corrija, mostre só as páginas que mudaram e peça a aprovação de novo.
 
-Para cada capítulo, gere:
-- Título do capítulo
-- Introdução (2-3 parágrafos contextualizando o problema que o capítulo resolve)
-- Corpo (passo a passo, conceito explicado ou exercício prático)
-- Recapitulação em bullets (3-5 pontos)
-- Micro CTA de transição para o próximo capítulo
+**Onde salvar:** `meus-produtos/{ativo}/entregas/produto/ebook-{slug-produto}.md`
 
-Mostre cada capítulo individualmente e pergunte:
+### Passo 5. Prompt das imagens do material
+
+Com o texto salvo, siga `.claude/skills/criacao-produto-low-ticket/references/prompt-imagens-material.md`: duas escolhas (estilo e formato), uma por vez, e o prompt pronto para o ChatGPT gerar a imagem de cada página ou slide, com o bloco IDENTIDADE VISUAL. Salvo após aprovação em `meus-produtos/{ativo}/entregas/produto/prompt-imagens-{slug-produto}.md`.
+
+### Passo 6. Oferta do app
+
+Depois do prompt das imagens salvo, ofereça:
+
 ```
-1. Aprovar e continuar para o próximo capítulo
-2. Quero ajustar algo neste capítulo
+Quer o app de acompanhamento do material? É o lugar onde o comprador executa o que leu: missões, calendário, hábitos e progresso, com o mesmo visual das imagens.
+
+1. Sim, montar o prompt do app
+2. Agora não
 ```
 
-**Passo 3. Geração do arquivo**
-
-Após todos os capítulos aprovados, gere um HTML com:
-- Capa com título, subtítulo e campo "[Seu nome/logo aqui]"
-- Sumário com âncoras clicáveis para cada capítulo
-- Tipografia otimizada para leitura (fonte sans-serif 16-18px, linha 1.7, margens generosas)
-- Rodapé com instruções: "Para salvar como PDF: Ctrl+P → Salvar como PDF → Layout: Retrato"
-- Design limpo e profissional (sem excesso de cor, foco em legibilidade)
-
-**Onde salvar:** `meus-produtos/{ativo}/entregas/produto/ebook-[slug-produto].html`
+Se sim, siga a skill `app-saas` no modo "App do material", que lê o e-book aprovado e o bloco IDENTIDADE VISUAL do prompt das imagens.
 
 ---
 

@@ -35,6 +35,10 @@
 | Gerar 10 ideias de agente de IA | cerca de 45 segundos | segundos |
 | Escrever as instruções do agente de IA | cerca de 90 segundos | segundos |
 | Montar o plugin do ChatGPT em .zip | cerca de 15 segundos | segundos |
+| Escrever o e-book de implementação (7 páginas) | 2 a 3 minutos | minutos |
+| Montar o prompt das imagens do material | cerca de 60 segundos | segundos |
+| Montar o prompt do app do material | cerca de 90 segundos | segundos |
+| Gerar as duas simulações de conversa de venda (consultor-comercial) | cerca de 90 segundos | segundos |
 
 ---
 
