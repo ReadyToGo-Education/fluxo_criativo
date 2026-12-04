@@ -397,7 +397,7 @@ Nível 2 (progresso interno, sub-passos):
 ### Responsabilidades por ator
 
 - **Skills `/copy-*`, `/lt-*`, `/ht-*`, `/comercial-playbook`, `/video-*` (quando geram roteiro), `/estrategia-*`, `/elementos-literarios`**. Rodam o fluxo inteiro (passos 1 a 6) antes de qualquer preview. Se a skill delega para agente, o agente herda a obrigação.
-- **Agentes `copywriter`, `construtor-de-paginas`, `criador-de-campanhas`, `produtor-de-conteudo`, `consultor-comercial`, `estrategista-low-ticket`, `estrategista-middle-ticket`, `executor-de-plano-de-acao`, `video-maker`**. No Passo 0, carregam o Manual da Copy na memória. Em toda peça produzida, aplicam Manual + revisora antes de devolver ao orquestrador ou usuário. Ao delegar para skill, instruem explicitamente: "Aplicar o Manual da Copy em `.claude/skills/revisora/references/manual-copy.md` e rodar a revisora antes de devolver."
+- **Agentes `copywriter`, `construtor-de-paginas`, `criador-de-campanhas`, `consultor-comercial`, `estrategista-low-ticket`, `estrategista-middle-ticket`, `executor-de-plano-de-acao`, `video-maker`**. No Passo 0, carregam o Manual da Copy na memória. Em toda peça produzida, aplicam Manual + revisora antes de devolver ao orquestrador ou usuário. Ao delegar para skill, instruem explicitamente: "Aplicar o Manual da Copy em `.claude/skills/revisora/references/manual-copy.md` e rodar a revisora antes de devolver."
 
 **Invisibilidade obrigatória:** nunca diga que rodou a revisora ou o Manual. Entregue APENAS a versão final. Se algum alerta depender de dado que só o usuário tem (ex: número de alunos, depoimento real com resultado), peça o dado específico sem mencionar a revisora.
 
