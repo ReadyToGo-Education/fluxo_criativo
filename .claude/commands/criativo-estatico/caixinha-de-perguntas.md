@@ -39,7 +39,7 @@ Está tudo certo?
 2. Quero ajustar algum campo
 ```
 
-**Se escolher 1**, pular pra etapa 2 (Geração das 15 perguntas).
+**Se escolher 1**, pular pra etapa 1b (Origem das perguntas).
 
 **Se escolher 2**, perguntar qual campo ajustar e refazer só a parte indicada.
 
@@ -64,6 +64,60 @@ Se o aluno não especificou público, assumir um plausível com base no produto/
 ```
 Você não especificou o público, então vou assumir: [público assumido]. Se quiser trocar, é só me dizer.
 ```
+
+### 1b. Origem das perguntas
+
+Pergunta que o público já fez rende mais que pergunta inventada: ela vem com as palavras de quem compra e prova que a dúvida existe. Por isso, antes de gerar, pergunte:
+
+```
+De onde vêm as perguntas da caixinha?
+
+1. Gerar 15 ideias do zero
+2. Usar perguntas reais que eu já recebi
+   (comentários, direct, caixinha dos stories, lives, área de membros)
+
+Digite o número:
+```
+
+**Se escolher 1**, seguir para a etapa 2 (Geração das 15 perguntas).
+
+**Se escolher 2**, peça:
+
+```
+Cole as perguntas que você recebeu, uma por linha.
+Se você já respondeu alguma, cole a sua resposta logo abaixo dela.
+(ex: "Dá pra começar a confeitaria com forno elétrico pequeno?"
+     Resposta: "Dá, desde que você asse uma forma por vez.")
+```
+
+Com as perguntas coladas, siga a etapa 2R. Se vierem menos de 5 perguntas, avise que dá para completar a lista com ideias geradas e pergunte se o aluno quer completar ou seguir só com as reais.
+
+### 2R. Perguntas reais + respostas
+
+Anuncie:
+
+```
+🔍 Próximo passo: organizar as suas perguntas reais e preparar as respostas hack. Tempo estimado: cerca de 60 segundos.
+```
+
+Regras desta etapa:
+
+- **Mantenha as palavras de quem perguntou.** Corrija só ortografia e acentuação e corte o que for saudação ou repetição. Não reescreva a dúvida com palavras do aluno ou suas.
+- **Tire nome, @ e qualquer dado de quem perguntou.** A arte mostra só a pergunta.
+- **Nicho:** se a pergunta só faz sentido dentro da conversa original, acrescente o mínimo de contexto do nicho para ela se sustentar sozinha na arte. Se já se sustenta, deixe como está.
+- **Resposta:** se o aluno já respondeu, use a resposta dele, encurtada para 1 a 2 linhas, sem mudar o conteúdo. Se não respondeu, escreva a resposta hack seguindo as regras da etapa 2 (contra-intuitiva, curta, nunca diquinha boba) e marque com `(resposta sugerida)` para o aluno conferir antes de usar.
+- **Nunca invente pergunta como se fosse real.** Se o aluno pediu para completar a lista, as perguntas geradas vêm marcadas com `(ideia gerada)`.
+- **Classifique** cada pergunta numa das 3 categorias da etapa 2 (Oportunidade, Aprofundamento, Quebra de Objeção). Não precisa ter 5 em cada: a quantidade segue o que o público perguntou.
+- **Mais de 15 perguntas:** mostre as 15 que rendem melhor criativo (dúvida mais comum, mais específica do nicho, resposta mais surpreendente) e guarde as outras para o banco do arquivo salvo.
+- **Pergunta repetida** por várias pessoas é sinal forte: junte numa só e marque `(perguntada várias vezes)`.
+
+Apresente no mesmo formato da etapa 2, numerado, separado pelas categorias, com as marcas acima ao lado de cada item, e termine com:
+
+```
+Qual número você quer transformar em criativo?
+```
+
+Depois siga direto para a etapa 3.
 
 ### 2. Geração das 15 perguntas + respostas
 
@@ -293,12 +347,12 @@ R: [resposta hack]
 ---
 1. Aprovar e salvar
 2. Quero ajustar algo
-3. Voltar e escolher outra pergunta (das 15)
+3. Voltar e escolher outra pergunta da lista
 ```
 
 Se escolher 2, perguntar o que ajustar (título, legenda, descrição visual do nicho ou tag de público) e refazer apenas a parte indicada.
 
-Se escolher 3, apresentar a lista das 15 perguntas novamente e perguntar o novo número.
+Se escolher 3, apresentar a lista de perguntas novamente e perguntar o novo número.
 
 ### 6. Gerar e salvar
 
@@ -331,8 +385,9 @@ Conteúdo do arquivo:
 **Produto:** [nome do produto]
 **Nicho:** [nicho]
 **Público:** [público]
+**Origem das perguntas:** [ideias geradas | perguntas reais do público | perguntas reais + ideias geradas]
 
-## Pergunta + Resposta escolhida (nº {numero_pergunta} das 15)
+## Pergunta + Resposta escolhida (nº {numero_pergunta} da lista)
 
 **P:** [pergunta escolhida]
 **R:** [resposta hack]
@@ -371,9 +426,9 @@ Conteúdo do arquivo:
 4. Cole o **Prompt Stories** pra gerar a versão vertical da mesma arte.
 5. Pra animar, abra o Freepik (Magnific) (ferramenta de imagem-pra-vídeo), suba a imagem gerada e cole o **Prompt de Animação**. O mesmo prompt serve pro Feed e pro Stories. No modo vídeo do Magnific, defina a MESMA imagem como quadro inicial e quadro final, isso fecha o loop sem salto. Modelo recomendado: Google Veo Lite (melhor custo-benefício).
 
-## Banco completo (as 15 ideias geradas nesta sessão)
+## Banco completo (todas as perguntas desta sessão)
 
-Liste aqui todas as 15 perguntas + respostas hack geradas nesta sessão, numeradas de 1 a 15, separadas pelas 3 categorias (Oportunidade, Aprofundamento, Quebra de Objeção).
+Liste aqui todas as perguntas + respostas hack desta sessão, numeradas, separadas pelas 3 categorias (Oportunidade, Aprofundamento, Quebra de Objeção), com as marcas da etapa 2R quando houver (`(resposta sugerida)`, `(ideia gerada)`, `(perguntada várias vezes)`). No caminho das perguntas reais, inclua também as que passaram de 15 e não foram mostradas.
 ```
 
 ### 6b. Modo API (só se o aluno escolheu a opção 2)
@@ -437,7 +492,7 @@ Depois ofereça o menu padrão (3 opções):
 
 ```
 Quer fazer mais alguma coisa?
-1. Gerar outra Caixinha de Perguntas com outra das 15 ideias
+1. Gerar outra Caixinha de Perguntas com outra pergunta da lista
 2. Trocar o nicho ou público e gerar 15 ideias novas
 3. Voltar e escolher outro formato
 ```
@@ -456,7 +511,7 @@ Depois ofereça o menu com "Gerar para o formato de Stories" como nova primeira 
 ```
 Quer fazer mais alguma coisa?
 1. Gerar para o formato de Stories (a partir da imagem do Feed)
-2. Gerar outra Caixinha de Perguntas com outra das 15 ideias
+2. Gerar outra Caixinha de Perguntas com outra pergunta da lista
 3. Trocar o nicho ou público e gerar 15 ideias novas
 4. Voltar e escolher outro formato
 ```
@@ -590,6 +645,7 @@ Nem todo criativo vale animar: quanto mais texto na arte, maior a chance de o mo
 - Descrição da imagem do nicho dá referências visuais concretas (4 a 6 elementos), sem desfoque pesado, fundo nítido.
 - Botão "Clica aqui pra aprender" é pequeno e discreto. Nunca grande ou chamativo.
 - Aprovação obrigatória antes de salvar (regra 5 do CLAUDE.md). Pular só se o aluno pediu explicitamente "ir direto à versão final" na mesma sessão.
+- Perguntas reais (etapa 2R) mantêm as palavras de quem perguntou, saem sem nome nem @, e nenhuma pergunta gerada é apresentada como real. Resposta que o aluno não deu vem marcada como sugerida.
 - Se o aluno não especificou público, assumir um plausível com base no produto e avisar antes de gerar as 15 perguntas. Não travar o fluxo.
 - Acentuação correta em todo o texto gerado: não, são, você, está, três, público, próximo, último, vídeo, página, específico, lógico, estratégia, técnica.
 - Número do criativo é sequencial dentro da pasta do produto. Verificar arquivos existentes antes de numerar.
