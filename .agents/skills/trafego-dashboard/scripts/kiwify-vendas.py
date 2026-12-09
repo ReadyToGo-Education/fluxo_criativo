@@ -103,7 +103,7 @@ def centavos(v):
 
 def rastreio(v):
     t = v.get("tracking") or {}
-    principal = comum.rastreio(t.get("src"), t.get("sck"))
+    principal = comum.rastreio(t.get("sck"), t.get("src"))
     if principal:
         return principal
     utm = "_".join(x for x in (t.get("utm_source"), t.get("utm_campaign"), t.get("utm_content")) if x)

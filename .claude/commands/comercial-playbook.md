@@ -549,4 +549,6 @@ Se o usuário pedir ajuste, refaça só o trecho pedido e volte à aprovação. 
 
 ### 6. Próximo Passo
 
+O link do checkout que o comercial manda no WhatsApp leva o rastreio do comercial (`sck=comercial|{campanha}|whatsapp|{vendedor}`), gerado pelo Passo 8 do `/trafego-dashboard`. Ao entregar, lembrar o aluno de colar esse link onde o playbook diz "[COLE O LINK]", para as vendas do comercial aparecerem separadas no dashboard.
+
 "Playbook salvo em HTML. Abra no navegador para revisar ou exportar PDF. Se precisar de tráfego pro WhatsApp, use `/copy-anuncio`. Se ainda não tem página de vendas conectada ao checkout, rode `/copy-pagina` seguido de `/pagina-checkout`."

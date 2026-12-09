@@ -1683,6 +1683,8 @@ todos os ícones existem e renderizam (nenhum nome de ícone aparecendo como tex
 
 todos os botões respondem ao clique; os botões das seções e o flutuante rolam suavemente até a seção da oferta (id="oferta"); só os botões da oferta e do CTA final abrem CHECKOUT_URL;
 
+ao abrir CHECKOUT_URL, acrescente ao link os parâmetros sck, utm_source, utm_medium, utm_campaign, utm_content e utm_term que vieram no endereço da página (guarde-os no navegador na primeira visita, para quem volta depois sem eles); se a visita trouxe só src ou só as UTMs, monte o sck com eles no formato fonte|campanha|meio|anuncio; nunca apague um parâmetro que o link já tem;
+
 o botão flutuante aparece só depois da segunda dobra, some enquanto a oferta está visível e volta depois;
 
 o FAQ abre e fecha cada pergunta;

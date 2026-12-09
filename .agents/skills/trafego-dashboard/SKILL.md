@@ -382,11 +382,11 @@ Nas duas plataformas: pedir os valores um por vez e **nunca ecoar nenhum valor n
 
 ### 6.5 Rastreio do link
 
-A origem de cada venda vem do rastreio que chega ao checkout (`src`, `sck` e, na Kiwify, também as UTMs). Orientar o aluno uma vez, ao ligar as vendas:
+A origem de cada venda vem do `sck` que chega ao checkout, no formato `fonte|campanha|meio|anuncio` (regra completa em `.claude/rules/rastreio/rastreio-de-vendas.md`). O painel ainda lê o `src` antigo e, na Kiwify, as UTMs. Orientar o aluno uma vez, ao ligar as vendas:
 
-- **Anúncios:** no Gerenciador, em cada anúncio, campo "Parâmetros de URL": `src=meta_{{ad.id}}`. A Meta troca `{{ad.id}}` pelo id do anúncio e o painel liga a venda ao anúncio e à campanha.
-- **Bio, Direct, Stories, YouTube, WhatsApp:** links com `?src=bio`, `?src=direct`, `?src=stories`, `?src=youtube`, `?src=whatsapp`.
-- **Página de vendas no meio do caminho:** abrir a página com `?src=teste`, clicar no botão de compra e conferir se o endereço do checkout termina com `src=teste`. Se não terminar, o rastreio se perde e a venda aparece como "Sem rastreio".
+- **Anúncios:** anúncio criado pelo `/trafego-criar-campanha` já sai rastreado. Anúncio feito à mão no Gerenciador: campo "Parâmetros de URL", acrescentar `sck=meta|{{campaign.id}}|{{placement}}|{{ad.id}}`. A Meta troca o que está entre chaves pelos ids e o painel liga a venda ao anúncio e à campanha.
+- **Bio, Stories, Direct, YouTube, WhatsApp, e-mail, comercial:** links do gerador de link (Passo 8 do command).
+- **Página de vendas no meio do caminho:** a página precisa levar o `sck` até o checkout (seção 3 da regra). Teste: abrir a página com `?sck=teste`, clicar no botão de compra e conferir se o endereço do checkout traz `sck=teste`. Se não trouxer, a venda aparece como "Sem rastreio".
 
 ### 6.6 Atualização automática das vendas (só com Hotmart ou Kiwify)
 
