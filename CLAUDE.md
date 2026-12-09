@@ -688,7 +688,7 @@ O resumo nunca fica desatualizado: quando o `perfil.md`, o `idconsumidor.md` ou 
 **Exceção:** quem escreve, revisa ou gera a concepção (`/produto-concepcao`, `/gerar-furadeira`, `/furadeira-visual`, `/produto-zerar`, revisores, geradores e pesquisa de mercado) e os scripts do painel continuam lendo os arquivos originais.
 
 O perfil (`perfil.md`) contém: Quadro, Furadeira, Decorados, 3 Identidades, Urgências Ocultas (7 categorias com 10 itens cada), Argumentos Incontestáveis, nicho, público-alvo, preço e diferenciais.
-Os depoimentos reais aprovados pelo aluno ficam em `depoimentos.md`, na raiz do produto, e as páginas usam esse arquivo antes de criar provisórios (regra em `.claude/rules/copy/depoimentos-do-produto.md`).
+Os depoimentos reais aprovados pelo aluno ficam em `depoimentos.md`, na raiz do produto, e as páginas usam esse arquivo antes de criar provisórios. A regra é lida sob demanda: leia `.claude/rules/copy/depoimentos-do-produto.md` sempre que o aluno colar um depoimento real (em qualquer skill ou fora delas) e antes de escrever a seção de depoimentos de uma página.
 
 O arquivo de identidade do consumidor (`idconsumidor.md`) contém: perfil do comprador detalhado, paliativos, objeções de compra, frases que o público diria e tom de comunicação. (Não chamar esse artefato de "persona"; "persona" nos prompts refere-se ao papel do assistente.)
 

@@ -107,7 +107,7 @@ Pule a pergunta quando os marcos reais já estiverem nos dados próprios dos `##
 
 **3.2 Depoimentos reais.**
 
-Antes de perguntar, ler `meus-produtos/{ativo}/depoimentos.md` (regra em `.claude/rules/copy/depoimentos-do-produto.md`). Com depoimentos que podem ir para a página, oferecer: "1. Usar estes", "2. Usar estes e colar mais", "3. Escolher quais entram". Sem o arquivo, ou sem nenhum liberado, perguntar:
+Antes de perguntar, ler `meus-produtos/{ativo}/depoimentos.md` (leia antes a regra `.claude/rules/copy/depoimentos-do-produto.md`). Com depoimentos que podem ir para a página, oferecer: "1. Usar estes", "2. Usar estes e colar mais", "3. Escolher quais entram". Sem o arquivo, ou sem nenhum liberado, perguntar:
 
 ```
 Você já tem depoimentos reais de quem usou o produto?

@@ -1,3 +1,10 @@
+---
+paths:
+  - "meus-produtos/**/depoimentos.md"
+  - "meus-produtos/**/entregas/paginas/**"
+  - "meus-produtos/**/entregas/copy-pagina/**"
+---
+
 # Depoimentos do produto: um arquivo só, usado antes dos provisórios
 
 > Vale para toda skill que recebe ou usa depoimento: `/lt-pagina`, `/copy-pagina`, `/pagina-de-vendas`, `/feedback-pagina`, `/feedback-low-ticket`, `/copy-anuncio`, `/criativo-estatico`, `/comercial-playbook` e qualquer outra que monte prova social.
