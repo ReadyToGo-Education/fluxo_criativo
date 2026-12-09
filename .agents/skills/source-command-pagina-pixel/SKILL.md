@@ -26,11 +26,11 @@ Instala Meta Pixel num arquivo HTML existente, sem mexer na copy. Configura Page
 Acione a skill `pagina-pixel` do plugin `workshop-marketing` e siga o roteiro:
 
 1. Ler `meus-produtos/.ativo` e checar se existe `meus-produtos/{ativo}/entregas/.pixel-id` salvo.
-2. Coletar (uma pergunta por vez): qual página, Pixel ID, tipo de página, se quer Conversions API.
+2. Coletar (uma pergunta por vez): qual página, Pixel ID, tipo de página, se quer Conversions API. Para quem roda anúncio, tem domínio próprio e vende na Hotmart, oferecer o `/rastreamento-servidor` (a venda aprovada vai do servidor para a Meta, sem Purchase no navegador).
 3. Tipos de página suportados:
    - Vendas: PageView + ViewContent + InitiateCheckout no clique do CTA.
    - Captura: PageView + Lead no submit.
-   - Obrigado de venda: PageView + Purchase.
+   - Obrigado de venda: PageView + Purchase, só se nenhuma outra fonte manda a compra (pixel do produto na Hotmart ou Kiwify, `/rastreamento-servidor`); senão, só PageView, para não contar a venda em dobro.
    - Obrigado de captura: PageView + CompleteRegistration.
    - Inscrição C10X: PageView + Lead no submit.
 4. Verificar se já existe pixel instalado. Se existir, perguntar antes de substituir.
