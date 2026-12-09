@@ -22,7 +22,8 @@ Acione a skill `pagina-vercel` do plugin `workshop-marketing` e siga o roteiro:
 2. Verificar `VERCEL_API_TOKEN` no `.env`. Se não existir, mostrar setup guiado (cadastro em vercel.com > Settings > Tokens, colar o token no chat). O assistente salva no `.env` automaticamente, nunca pede pro usuário abrir o arquivo.
 3. Coletar (uma pergunta por vez): qual página, nome do projeto na Vercel, conta pessoal ou time, modo (novo projeto ou nova versão de projeto existente).
 4. Se já existe `meus-produtos/{ativo}/entregas/.vercel` com `project_id`, oferecer publicar nova versão do projeto anterior.
-5. Mostrar resumo e pedir confirmação:
+5. **Rastreio até o checkout.** Se a página tem botão de compra (link da Hotmart, Kiwify, Eduzz, Cakto ou Pepper), conferir se ela traz o trecho da seção 3 de `.claude/rules/rastreio/rastreio-de-vendas.md`. Se não trouxer, avisar que as vendas vão chegar "Sem rastreio" e oferecer instalar antes de publicar (o mesmo passo 3.2b do `/pagina-checkout`).
+   Mostrar resumo e pedir confirmação:
    ```
    1. Publicar
    2. Cancelar

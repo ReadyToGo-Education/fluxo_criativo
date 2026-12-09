@@ -215,6 +215,8 @@ O script:
 6. Concatena tudo num HTML final
 7. Salva em `paginas/vendas-{slug}.html`
 
+Depois de montar, se a página tem botão de compra (link da Hotmart, Kiwify, Eduzz, Cakto ou Pepper), leia `.claude/rules/rastreio/rastreio-de-vendas.md` e insira o trecho da seção 3 antes do `</body>`, uma vez só, para a página levar o `sck` e as UTMs da visita até o checkout.
+
 Confirme:
 
 ```

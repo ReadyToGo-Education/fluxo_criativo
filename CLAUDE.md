@@ -723,6 +723,7 @@ Esta regra vale para execução direta E para delegação a agentes — ao deleg
 - **Estrutura 8D**: Seguir as 11 seções padrão definidas na Metodologia Base quando for página de vendas
 - **Pronto para usar**: Abre no navegador e está profissional imediatamente
 - **Placeholder de imagens**: Divs com instrução "[Sua foto aqui]" onde o aluno coloca suas imagens
+- **Rastreio até o checkout**: página com botão de compra leva o `sck` e as UTMs da visita até o checkout, pelo trecho de `.claude/rules/rastreio/rastreio-de-vendas.md` (seção 3). Essa regra é lida sob demanda: leia o arquivo antes de criar ou publicar página com botão de compra, antes de montar o link de um anúncio e antes de gerar link rastreado. Vale para página publicada na Vercel, na Cloudflare ou no Lovable
 
 ### Fluxo oficial de página de vendas. Cópias isoladas + montagem (padrão obrigatório)
 
