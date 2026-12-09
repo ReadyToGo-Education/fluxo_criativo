@@ -94,6 +94,8 @@ Aguarde a resposta antes de seguir para o Passo 5.
 
 ### Montagem do menu conforme capacidades
 
+**Antes do menu, leia o `IMAGEM_MODO`** e siga `.claude/rules/imagem/modo-de-imagem.md`. Com `codex`, as 6 imagens saem pela skill `gerar-imagens-gpt` num pedido só, cada slide com o nome de arquivo do caminho API; com `openrouter`, vá direto para o caminho API; com `manual`, para o caminho manual. O menu abaixo só aparece com o modo vazio.
+
 Monte o menu conforme a combinação de capacidades detectadas. **REGRA DE NUMERAÇÃO DINÂMICA SEM BURACOS:** os números visíveis ao aluno SEMPRE começam em 1 e seguem em sequência (1, 2, 3...) sem pular nenhum. Mantenha um mapa interno `{numero_visivel → caminho_logico}` para interpretar a resposta do aluno e disparar a ação correta.
 
 **Regra geral: o caminho API paralela SEMPRE aparece no menu, mesmo quando `tem_api_imagem == false`.** Quando indisponível, exiba o item com aviso explicando que precisa configurar `OPENROUTER_API_KEY` antes. O caminho Chrome só aparece quando `tem_chrome_mcp == true`.

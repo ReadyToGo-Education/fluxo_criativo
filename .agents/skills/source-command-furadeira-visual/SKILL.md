@@ -170,6 +170,12 @@ Salve em `meus-produtos/{ativo}/entregas/furadeira/prompt-furadeira.md` com este
 - **Tom visual:** {tom escolhido pelo nicho}
 ~~~
 
+### 7b. Gerar direto pelo plano do ChatGPT (só com `IMAGEM_MODO=codex`)
+
+Leia o modo: `grep "^IMAGEM_MODO=" .env | cut -d= -f2-`. Se for `codex`, mostre o resumo da decisão (layout, paleta e tom) e gere a imagem pela skill `gerar-imagens-gpt`, com o prompt salvo no passo 7 inteiro como descrição, fundo transparente e destino `meus-produtos/{ativo}/entregas/furadeira/furadeira.png` (a `PASTA` é `meus-produtos/{ativo}/entregas/furadeira/`). Anuncie antes: `⏳ Gerando a imagem da Furadeira pelo seu plano do ChatGPT.` Com a imagem salva, pule o passo 8 e siga o passo 9, cenário B (imagem já salva na pasta). Se o Codex falhar, diga o motivo em uma linha e siga o passo 8.
+
+Com qualquer outro modo, ou sem modo, siga o passo 8.
+
 ### 8. Exibir o prompt no chat
 
 > **OBRIGATÓRIO.** Exibir o prompt completo no chat imediatamente após salvar o arquivo. Não pule este passo. Não substitua o conteúdo por um link para o arquivo. O aluno precisa ver o texto aqui para copiar sem abrir nada.
@@ -275,5 +281,5 @@ Próximo:
 - Prompts sempre em inglês para o ChatGPT, mas conteúdo do método (nomes de fases, categorias, etc.) sempre em português brasileiro.
 - Caminho fixo do PNG: `meus-produtos/{ativo}/entregas/furadeira/furadeira.png`. Sobrescrever se já existir.
 - Anunciar "próximo passo" antes de operações longas (regra global do CLAUDE.md).
-- Não gerar HTML. Não usar templates HTML antigos. Não chamar API de imagem (Gemini, OpenRouter etc.). A imagem é gerada pelo ChatGPT do aluno e devolvida pra cá.
+- Não gerar HTML. Não usar templates HTML antigos. Não chamar API de imagem (Gemini, OpenRouter etc.). A imagem é gerada pelo ChatGPT do aluno: colada de volta aqui ou, com `IMAGEM_MODO=codex`, pedida direto ao Codex pela skill `gerar-imagens-gpt` (passo 7b).
 - Se o aluno regenerar a Furadeira via `/gerar-furadeira` depois, ele precisa rodar `/furadeira-visual` de novo. A imagem antiga continua válida até ser sobrescrita.

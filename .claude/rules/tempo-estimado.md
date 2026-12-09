@@ -78,6 +78,8 @@
 | Gerar o criativo (título, legenda e prompts) | cerca de 30 segundos | segundos |
 | Gerar a imagem do criativo via API (Feed ou Stories image-to-image) | 2 a 3 minutos | minutos |
 | Animar criativo em loop via API (image-to-video) | 3 a 5 minutos | minutos |
+| Gerar 1 imagem pelo Codex (plano do ChatGPT) | cerca de 60 segundos | segundos |
+| Gerar de 2 a 6 imagens pelo Codex (plano do ChatGPT) | 2 a 5 minutos | minutos |
 
 ---
 

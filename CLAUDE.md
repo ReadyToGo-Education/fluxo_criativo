@@ -422,6 +422,7 @@ Para todo outro HTML (páginas de vendas, captura, obrigado, low ticket), execut
 2. `.claude/skills/paginas/references/design-referencia-vtsd.md`
 
 **Passo 2 — Verificar antes de gerar:**
+- [ ] Conferi o design system do produto (`.claude/rules/design/design-system-do-produto.md`): se o produto tem um, as cores, fontes e marca dele entram como valores das CSS variables
 - [ ] Estou usando as CSS variables do design system (não inventei cores nem espaçamentos)
 - [ ] Estou usando componentes que existem nos arquivos de referência
 - [ ] Não há CSS inventado do zero
