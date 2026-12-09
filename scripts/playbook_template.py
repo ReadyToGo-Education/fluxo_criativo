@@ -1577,7 +1577,7 @@ def render_fechamento(d: dict) -> str:
 
 
 def render_dicionario() -> str:
-    """Secao 12. Dicionario do Comercial (fixo, 16 termos)."""
+    """Secao 12. Dicionario do Comercial (fixo, 17 termos)."""
     termos = [
         ("Lead", "Pessoa que entrou em contato ou foi abordada pelo comercial. Ainda não é aluno."),
         ("Inbound", "Lead que chega por iniciativa dele (anúncio, orgânico, link da bio). Já tem dor consciente."),
@@ -1595,6 +1595,7 @@ def render_dicionario() -> str:
         ("Upsell", "Oferta complementar enviada a quem já comprou."),
         ("Downsell", "Oferta de menor valor para quem não aceitou a principal."),
         ("Order bump", "Item adicional oferecido dentro do checkout, com 1 clique, preço baixo."),
+        ("Cartão recusado", "Compra em que o banco não aprovou o cartão. A pessoa já quis comprar: recupere com o link do checkout ou outra forma de pagamento."),
     ]
     cards = []
     for termo, definicao in termos:
@@ -1808,10 +1809,44 @@ def render_secao_13_recuperacao(d: dict) -> str:  # noqa: ARG001
     <div class="bolha" style="background:var(--color-neutral-subtle);">{{{{10.{tid}.b}}}}</div>
   </div>""")
     return f"""<section id="secao-10">
-  <h2>10. Recuperação de Carrinho</h2>
+  <h2>10. Recuperação de Carrinho, Cartão Recusado e Pix</h2>
   <!-- CREATIVE_10_START -->
   <p>Timeline de 5 toques. Cada toque traz 2 variações: mensagem <strong>leve</strong> (azul-claro) e mensagem <strong>direta</strong> (cinza). Escolha pelo tom do lead.</p>
 {"".join(toques_html)}
+
+  <h3>Cartão recusado</h3>
+  <p>Quem teve o cartão recusado já decidiu comprar: é a venda mais barata de recuperar. Limite, bloqueio do banco para compra online e dado digitado errado são as causas mais comuns. Nunca peça número, validade ou código do cartão pelo WhatsApp: mande sempre o link do checkout.</p>
+  <div class="bolha-grupo">
+    <span class="badge-tempo">Logo após</span>
+    <h4>Minutos depois da recusa</h4>
+    <p style="font-size:12px;color:var(--color-detail);margin:0 0 8px 0;">Tom de ajuda. Explica que acontece e manda o link para tentar de novo.</p>
+    <div class="bolha">{{{{10.recusado.t1.a}}}}</div>
+    <div class="bolha" style="background:var(--color-neutral-subtle);">{{{{10.recusado.t1.b}}}}</div>
+  </div>
+  <div class="bolha-grupo">
+    <span class="badge-tempo">Sem resposta</span>
+    <h4>Outra forma de pagar</h4>
+    <p style="font-size:12px;color:var(--color-detail);margin:0 0 8px 0;">Oferece Pix, boleto ou outro cartão, com o link do checkout.</p>
+    <div class="bolha">{{{{10.recusado.t2.a}}}}</div>
+    <div class="bolha" style="background:var(--color-neutral-subtle);">{{{{10.recusado.t2.b}}}}</div>
+  </div>
+
+  <h3>Pagamento por Pix ou boleto</h3>
+  <p>Para quem prefere não usar cartão ou já gerou o Pix ou o boleto e não pagou.</p>
+  <div class="bolha-grupo">
+    <h4>Oferecer Pix ou boleto</h4>
+    <div class="bolha">{{{{10.pix.a}}}}</div>
+    <div class="bolha" style="background:var(--color-neutral-subtle);">{{{{10.pix.b}}}}</div>
+  </div>
+  <div class="bolha-grupo">
+    <h4>Pix ou boleto gerado e não pago (antes de vencer)</h4>
+    <div class="bolha">{{{{10.boleto.lembrete}}}}</div>
+  </div>
+  <div class="bolha-grupo">
+    <h4>Pagamento confirmado</h4>
+    <div class="bolha">{{{{10.pago}}}}</div>
+  </div>
+  <p style="font-size:12px;color:var(--color-detail);">No low ticket, estas mensagens e as de carrinho entram como mensagem automática de recuperação (na plataforma ou na ferramenta de WhatsApp), sem vendedor.</p>
   <!-- CREATIVE_10_END -->
 </section>
 """
