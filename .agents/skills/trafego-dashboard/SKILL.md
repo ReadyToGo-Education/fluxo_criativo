@@ -384,7 +384,7 @@ Nas duas plataformas: pedir os valores um por vez e **nunca ecoar nenhum valor n
 
 A origem de cada venda vem do `sck` que chega ao checkout, no formato `fonte|campanha|meio|anuncio` (regra completa em `.claude/rules/rastreio/rastreio-de-vendas.md`). O painel ainda lê o `src` antigo e, na Kiwify, as UTMs. Orientar o aluno uma vez, ao ligar as vendas:
 
-- **Anúncios:** anúncio criado pelo `/trafego-criar-campanha` já sai rastreado. Anúncio feito à mão no Gerenciador: campo "Parâmetros de URL", acrescentar `sck=meta|{{campaign.id}}|{{placement}}|{{ad.id}}`. A Meta troca o que está entre chaves pelos ids e o painel liga a venda ao anúncio e à campanha.
+- **Anúncios:** anúncio criado pelo `/trafego-criar-campanha` já sai rastreado. Anúncio feito à mão no Gerenciador: campo "Parâmetros de URL", acrescentar `sck=meta|{{campaign.id}}|{{adset.id}}|{{ad.id}}`. A Meta troca o que está entre chaves pelos ids e o painel liga a venda ao anúncio e à campanha.
 - **Bio, Stories, Direct, YouTube, WhatsApp, e-mail, comercial:** links do gerador de link (Passo 8 do command).
 - **Página de vendas no meio do caminho:** a página precisa levar o `sck` até o checkout (seção 3 da regra). Teste: abrir a página com `?sck=teste`, clicar no botão de compra e conferir se o endereço do checkout traz `sck=teste`. Se não trouxer, a venda aparece como "Sem rastreio".
 

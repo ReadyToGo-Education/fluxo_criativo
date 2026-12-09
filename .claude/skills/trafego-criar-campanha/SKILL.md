@@ -570,10 +570,10 @@ utm_source=meta-ads
 &utm_medium={{adset.name}}|{{adset.id}}
 &utm_content={{ad.name}}|{{ad.id}}
 &utm_term={{placement}}
-&sck=meta|{{campaign.id}}|{{placement}}|{{ad.id}}
+&sck=meta|{{campaign.id}}|{{adset.id}}|{{ad.id}}
 ```
 
-Exemplo de URL final: `https://meusite.com/pagina?utm_source=meta-ads&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}&utm_term={{placement}}&sck=meta|{{campaign.id}}|{{placement}}|{{ad.id}}`
+Exemplo de URL final: `https://meusite.com/pagina?utm_source=meta-ads&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}&utm_term={{placement}}&sck=meta|{{campaign.id}}|{{adset.id}}|{{ad.id}}`
 
 O `sck` é o que a Hotmart e a Kiwify guardam na venda e o que o dashboard usa para ligar a venda ao anúncio (padrão em `.claude/rules/rastreio/rastreio-de-vendas.md`). Vale igual no conector (MCP) e no App: o rastreio vai no próprio link do criativo, que as duas formas de criar enviam. Depois de criar, conferir no preview do anúncio (ou no `link` do criativo) se os parâmetros ficaram no link. Se o link de destino é uma página, ela precisa levar o `sck` até o checkout (seção 3 da regra); se não levar, avisar e oferecer o `/pagina-checkout`.
 
@@ -737,7 +737,7 @@ preview_campanha:
           campaign: "{{campaign.name}}|{{campaign.id}}"
           medium: "{{adset.name}}|{{adset.id}}"
           content: "{{ad.name}}|{{ad.id}}"
-          sck: "meta|{{campaign.id}}|{{placement}}|{{ad.id}}"
+          sck: "meta|{{campaign.id}}|{{adset.id}}|{{ad.id}}"
           term: "{{placement}}"
 
     - nome: "AD - Problema-Solução - Imagem"

@@ -16,7 +16,7 @@ sck=fonte|campanha|meio|anuncio
 |---|---|---|
 | fonte | De onde veio a pessoa | `meta`, `instagram`, `whatsapp`, `email`, `youtube`, `comercial`, `google` |
 | campanha | A ação ou campanha | id da campanha na Meta, `perpetuo`, `black-friday`, `lancamento-marco` |
-| meio | Onde, dentro da fonte | posicionamento do anúncio, `bio`, `stories`, `direct`, `grupo`, `lista`, `1a1` |
+| meio | Onde, dentro da fonte | id do conjunto (anúncio da Meta), `bio`, `stories`, `direct`, `grupo`, `lista`, `1a1` |
 | anuncio | A peça | id do anúncio na Meta, `email-2`, `msg-1`, nome do vendedor |
 
 Regras:
@@ -29,7 +29,7 @@ Regras:
 Todo anúncio criado pelo Severino leva, junto das UTMs:
 
 ```
-sck=meta|{{campaign.id}}|{{placement}}|{{ad.id}}
+sck=meta|{{campaign.id}}|{{adset.id}}|{{ad.id}}
 ```
 
 A Meta troca o que está entre chaves pelos ids reais. O dashboard liga a venda ao anúncio e à campanha pelo id. Vale no conector (MCP) e no App, porque o rastreio vai no próprio link do anúncio. Anúncio que já está rodando sem rastreio: incluir quando o criativo for trocado, porque mexer no criativo de um anúncio ativo reinicia o aprendizado dele.
