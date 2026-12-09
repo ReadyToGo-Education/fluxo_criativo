@@ -468,6 +468,8 @@ Todo sub-skill entrega obrigatoriamente:
    - Criativo ou copy novo → `/copy-anuncio`, `/criativo-estatico`, `/mandala-de-anuncios` (vídeo: `/video-heygen`, `/video-remotion`, `/video-editar`)
    - Low ticket com planilha do Gerenciador → `/lt-otimizar`
 
+**Checkout antes de recomendar pausar, reduzir ou escalar:** em campanha de venda, quando a ação recomendada for pausar, reduzir ou escalar por custo, ROAS ou lucro, siga antes `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md` e mostre o bloco de conferência. Com cobertura abaixo de 80%, a análise usa o custo real do checkout; acima de 120%, avisa as causas (Pix ou boleto pendentes, compra contada duas vezes) antes de recomendar.
+
 Quando a análise sugerir texto de anúncio (gancho, headline, CTA, ângulo de Urgência Oculta), aplicar a regra "AUTO-REVISÃO OBRIGATÓRIA DE COPY" do CLAUDE.md (Manual da Copy + skill `revisora`, de forma invisível) antes de mostrar.
 
 ---

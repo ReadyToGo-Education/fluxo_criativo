@@ -505,6 +505,8 @@ A skill roda 4 checagens e imprime um bloco curto de confiabilidade antes do Che
 
 **4. Descoberta de campos.** Antes da Leitura 2 do Passo 0.75.1, confirmar quais campos a conta expõe (no MCP, campo fora da lista conferida passa antes por `ads_get_field_context`). Não pedir campo às cegas. Se a tool recusar, remontar a chamada sem o campo recusado (ver §0.75.1, mapa de campos reais).
 
+**5. Vendas no checkout (só campanha de venda).** Siga `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md` antes de propor qualquer aumento de verba. Cobertura abaixo de 80%: os gatilhos de escala usam o custo real do checkout; sem base de origem anúncio, só velocidade conservadora. Cobertura acima de 120% que não se explica por Pix ou boleto pendentes: confiabilidade `baixa` (bloqueia a escala até conferir o rastreio). Sem conferência possível: confiabilidade no máximo `media`, com o aviso no plano.
+
 **Saída deste passo:** bloco `confiabilidade_do_dado` no payload da campanha (ver §12 YAML), com `nivel: alta | media | baixa`, motivos, e os carimbos.
 
 **Regra dura:**

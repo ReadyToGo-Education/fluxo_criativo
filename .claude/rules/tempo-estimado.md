@@ -136,6 +136,7 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 | Validar pixel e evento de conversão | cerca de 15 segundos | segundos |
 | Criar campanha, conjuntos e anúncios | 60 a 120 segundos | segundos |
 | Conferir se o dado é confiável (otimizar e escalar) | cerca de 30 segundos | segundos |
+| Conferir as vendas no checkout (Hotmart ou Kiwify) | cerca de 45 segundos | segundos |
 | Diagnóstico do /trafego-otimizar, campanha única | 2 a 3 minutos | minutos |
 | Diagnóstico do /trafego-otimizar, conta completa | 3 a 5 minutos | minutos |
 | Montar o painel de decisão em HTML (otimizar) | cerca de 90 segundos | segundos |
