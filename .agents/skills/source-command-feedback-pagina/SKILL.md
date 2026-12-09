@@ -111,6 +111,7 @@ Para produto até R$97, o método não pode ter 8 passos elaborados. Precisa ser
 **Depoimentos:**
 - Cada depoimento precisa de headline curiosa antes (não o nome da pessoa)
 - Depoimento que só elogia sem resultado específico: remover
+- Depoimentos reais que o aluno mandar para avaliar (e os bons que já estão na página) vão para `meus-produtos/{ativo}/depoimentos.md`, com a confirmação dele (leia antes a regra `.claude/rules/copy/depoimentos-do-produto.md`). A sugestão de troca usa primeiro os que já estão nesse arquivo
 - Depoimento que faz comparação negativa com o mercado: remover
 - O primeiro depoimento é o mais importante. Precisa ser o mais forte
 - Em prints e áudios, marcar em negrito as palavras de resultado mais fortes
