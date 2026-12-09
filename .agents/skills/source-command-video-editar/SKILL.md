@@ -100,7 +100,7 @@ Depois de receber, confira se o arquivo existe. Se não existir, peça para o al
 O script faz três coisas, e o aluno escolhe quais quer:
 
 1. **Legenda:** transcreve a fala com tempo de cada palavra e queima no vídeo no estilo de Reels (blocos curtos de até 3 palavras, letra grande com contorno, a palavra falada em destaque). Também gera o `.srt`.
-2. **Corte de erros:** acha os trechos em que a pessoa errou e recomeçou a frase (repetiu o começo, parou no meio, falou "não, peraí", "vou começar de novo") e tira a tomada ruim, ficando com a última.
+2. **Corte de erros:** acha os trechos em que a pessoa errou e recomeçou a frase (repetiu o começo, parou no meio, falou "não, peraí", "vou começar de novo") e tira a tomada ruim, ficando com a última. Quando o aluno gravou seguindo um roteiro (frase a frase, com várias tomadas), o roteiro decide qual tomada fica.
 3. **Corte de silêncios:** tira as pausas longas entre as falas, deixando uma folga pequena antes e depois da fala para o corte não ficar seco.
 
 Os cortes e a legenda saem numa única codificação, então o vídeo perde o mínimo de qualidade. A legenda já sai no tempo do vídeo cortado.
@@ -113,12 +113,28 @@ Os cortes e a legenda saem numa única codificação, então o vídeo perde o m�
 Quais etapas você quer? Pode escolher mais de uma.
 
 1. Legenda (transcreve a sua fala e coloca no vídeo)
-2. Cortar erros (tira as frases em que você errou e recomeçou; fica a última tomada)
+2. Cortar erros (tira as frases em que você errou e recomeçou; fica a última tomada, ou a mais fiel ao roteiro)
 3. Cortar silêncios (tira as pausas longas entre as falas)
 4. Todas
 
 Digite os números (ex: 1, 3):
 ```
+
+**Roteiro** (só se escolheu legenda ou cortar erros):
+
+Antes de perguntar, procure roteiros do produto ativo em `meus-produtos/{ativo}/entregas/criativos/roteiro-*.md` (onde o `/copy-roteiro` salva). Se achar, liste os mais recentes como opção.
+
+```
+Você gravou seguindo um roteiro?
+
+1. Sim, este: {roteiro-reels-....md} (só aparece se achou algum)
+2. Sim, vou colar o roteiro aqui
+3. Não, gravei de improviso
+
+Digite o número:
+```
+
+Com roteiro, a edição fica mais certeira: ele mostra quais frases foram gravadas mais de uma vez, qual tomada ficou mais fiel e a grafia certa dos termos na legenda.
 
 **Ritmo** (só se escolheu cortar silêncios):
 
@@ -164,7 +180,7 @@ O estilo da legenda não vira pergunta. Use o padrão e mostre na confirmação 
 
 Anuncie a operação no padrão Nível 1 do `CLAUDE.md`, com o tempo de `.claude/rules/tempo-estimado.md` (seção Vídeo). Monte o caminho da pasta de trabalho: `meus-produtos/{ativo}/entregas/videos/temp_auto_{nome-do-video}/`.
 
-Se houver produto ativo com `meus-produtos/{ativo}/resumo-produto.md`, leia o resumo e monte o `--prompt` com o nome do produto, o nome do comunicador e até 10 termos do nicho que o aluno costuma falar (nomes próprios, siglas, termos técnicos). Isso ajuda o whisper a escrever essas palavras certo. Sem produto ativo, rode sem `--prompt`.
+Se houver produto ativo com `meus-produtos/{ativo}/resumo-produto.md`, leia o resumo e monte o `--prompt` com o nome do produto, o nome do comunicador e até 10 termos do nicho que o aluno costuma falar (nomes próprios, siglas, termos técnicos). Isso ajuda o whisper a escrever essas palavras certo. Sem produto ativo, rode sem `--prompt`. Com roteiro, acrescente ao `--prompt` os nomes próprios e termos técnicos que aparecem nele.
 
 ```bash
 python3 scripts/video-edicao-automatica.py preparar --video "CAMINHO_DO_VIDEO" --pasta "meus-produtos/{ativo}/entregas/videos/temp_auto_{nome}" --legenda --erros --silencios --ritmo dinamico --prompt "Nome do Produto, Nome do Comunicador, termo 1, termo 2"
@@ -186,6 +202,11 @@ O script sugere os cortes de erro por regra. Você confere cada sugestão lendo 
 2. **Descarte o que não é erro.** Repetição de propósito não sai: anáfora ("Você não precisa de mais seguidores. Você não precisa de mais conteúdo."), ênfase ("Todo dia. Todo dia."), frase que retoma a anterior para acrescentar algo. Descarte com `--manter-erros E2`.
 3. **Procure erros que a regra não pegou.** Frase abandonada no meio e seguida de outra completa, "deixa eu falar de novo", trecho em que a pessoa se perdeu. Corte com `--cortar-trechos T5` (pelo número do trecho) ou, se for só parte de um trecho, com `--cortar 12.3-14.1` (segundos do vídeo original).
 4. **Corrija palavras da transcrição.** Nome do produto, nome do comunicador e termos do nicho escritos errado: `--trocar "errado=>certo"` (aceita mais de uma palavra, ex: `--trocar "vê tê esse dê=>VTSD"`).
+5. **Com roteiro, compare frase a frase.** Quem grava frase a frase costuma repetir cada frase até sair boa, e a melhor tomada nem sempre é a última.
+   - **Frase do roteiro gravada mais de uma vez:** fica a tomada completa e mais fiel ao roteiro; empate, a última. Se a melhor for uma tomada anterior, mantenha-a com `--manter-erros` (quando o script marcou essa tomada como erro) e corte a de depois com `--cortar-trechos` ou `--cortar`.
+   - **Fala fora do roteiro entre as tomadas** ("gravando", "de novo", conversa com quem está filmando): corte.
+   - **Frase do roteiro que não aparece em nenhuma tomada:** não corte nada por causa dela; avise o aluno no A4, porque o vídeo vai sair sem ela.
+   - **Grafia:** use o roteiro para acertar nomes e termos com `--trocar`, só quando a pessoa falou a mesma palavra. A legenda segue o que foi falado: se a pessoa disse diferente do roteiro, a legenda mostra o que ela disse.
 
 Se mudou alguma coisa, rode o `preparar` de novo com **todas** as opções da vez anterior mais os ajustes (cada opção pode se repetir, ex: `--manter-erros E2 --manter-erros E4`). O script não guarda os ajustes de uma rodada para a outra.
 
@@ -201,6 +222,7 @@ Resumo da edição automática:
   2. em 0:20, "O segundo erro é falar com todo mundo." (você repetiu a frase logo depois)
 - Pausas: 10 pausas longas, somando 16 s (ritmo dinâmico)
 - Duração: 1:02 vira 0:41
+- Roteiro (só se houver): 9 de 10 frases no vídeo. Faltou: "Comenta QUERO que eu te mando o link." Na frase 4, ficou a segunda tomada de três (a mais fiel ao roteiro).
 - Legenda: palavra falada em destaque amarelo, um pouco abaixo do meio da tela, queimada no vídeo e em .srt
 
 Texto que vai na legenda (confira nomes e termos do seu nicho):
