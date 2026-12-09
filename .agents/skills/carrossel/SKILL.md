@@ -57,6 +57,8 @@ Leia em paralelo:
 
 Se não houver produto ativo, oriente o aluno a rodar `/produto-novo` primeiro e encerre.
 
+Antes de montar os prompts visuais, leia `.claude/rules/design/design-system-do-produto.md` (cores e estilo do produto, se ele tiver um). Antes do menu de geração das imagens, leia `.claude/rules/imagem/modo-de-imagem.md` (detalhe em `references/passo-output-triplo.md`).
+
 ### 0.2. Detecção de retomada (modo "Gerar todos")
 
 Verifique se existe `meus-produtos/{ativo}/entregas/conteudo-social/.carrossel-queue.json`. Esse arquivo é gerado pelo modo "Gerar todos" e marca uma execução que pode ter sido interrompida.

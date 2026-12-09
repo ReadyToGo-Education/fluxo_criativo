@@ -136,7 +136,7 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 - `/configurar-apify`. Guia para criar conta no Apify, gerar o Personal API Token e salvar no .env como APIFY_API_TOKEN.
 - `/configurar-heygen`. Guia para conectar uma conta do HeyGen ao projeto (vídeos com avatar IA).
 - `/configurar-higgsfield`. Guia para conectar o Higgsfield ao Claude via conector personalizado (MCP), permitindo animar criativos direto pelo chat.
-- `/configurar-imagens`. Guia para conectar uma API de geração de imagens (OpenRouter) ao projeto.
+- `/configurar-imagens`. Escolhe como o Severino gera as imagens (pelo plano do ChatGPT via Codex, pela API do OpenRouter ou com o prompt para colar) e grava a escolha em IMAGEM_MODO no .env.
 - `/configurar-replicate`. Guia para criar conta no Replicate (via GitHub), gerar o API Token e salvar no .env como REPLICATE_API_TOKEN.
 - `/configurar-telegram`. Guia para criar um bot no Telegram via BotFather, obter o Chat ID e conectar ao Workshop para envio de relatórios e automações.
 - `/configurar-zapi`. Guia para criar conta na Z-API, configurar uma instância e conectar o WhatsApp para envio de mensagens automatizadas.
