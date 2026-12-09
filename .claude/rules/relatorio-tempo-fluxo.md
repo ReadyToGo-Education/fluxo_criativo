@@ -1,3 +1,9 @@
+---
+paths:
+  - ".claude/rules/tempo-estimado.md"
+  - ".claude/rules/relatorio-tempo-fluxo.md"
+---
+
 # Relatório de Tempo — Fluxo de Criação de Produto
 
 > Arquivo de trabalho para calibrar os tempos em `tempo-estimado.md`.
