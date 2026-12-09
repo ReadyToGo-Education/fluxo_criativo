@@ -21,14 +21,14 @@ A Meta conta as compras que o pixel conseguiu ligar a um anúncio. O checkout (H
    Com credencial, use os scripts do dashboard de tráfego (`.claude/skills/trafego-dashboard/scripts/hotmart-vendas.py` ou `kiwify-vendas.py`):
    - Se já existe dashboard com vendas (`meus-produtos/_dashboard-trafego/{slug}/config.json`), rode com esse `config.json` e uma pasta de conferência: `--config meus-produtos/_dashboard-trafego/{slug}/config.json --pasta meus-produtos/{ativo}/entregas/trafego/conferencia-checkout --dias {janela + 2}`.
    - Se não existe, rode `--listar-produtos`, pergunte qual é o produto da campanha e grave `meus-produtos/{ativo}/entregas/trafego/conferencia-checkout/config.json` com `{"checkout": {"principais": ["{id}"]}}`. Depois rode como acima.
-   - Leia o `vendas.json` da pasta: conte os pedidos com `"p": true` (produto principal) dentro da mesma janela da Meta (campo `t`). Separe os que têm rastreio de anúncio (`rt` começando com `meta_`) dos demais. Anote também `pendentes` (Pix ou boleto gerado e não pago).
+   - Leia o `vendas.json` da pasta: conte os pedidos com `"p": true` (produto principal) dentro da mesma janela da Meta (campo `t`). Separe os que têm rastreio de anúncio (`rt` começando com `meta|`, ou com `meta_` nos links antigos) dos demais. Anote também `pendentes` (Pix ou boleto gerado e não pago).
 2. **Sem credencial, com Claude in Chrome:** abra o relatório de vendas da plataforma na conta já logada do aluno, filtre pelo produto e pela janela e leia o total de vendas aprovadas. Não clique em nada que altere a conta.
 3. **Sem as duas:** pergunte ao aluno, uma vez: "Quantas vendas do {produto} entraram na Hotmart ou na Kiwify entre {data} e {data}? Esse número está no relatório de vendas da plataforma."
 4. **Sem resposta:** não trave. Siga o diagnóstico, marque `checkout: nao_conferido` e coloque no topo da recomendação: "As vendas do checkout não foram conferidas. A Meta pode estar contando menos vendas do que entraram. Antes de pausar campanha no limite, conecte as vendas com o `/trafego-dashboard`."
 
 ## 2. O que comparar
 
-- **Base preferida:** vendas do checkout com rastreio de anúncio (`src=meta_...`). É comparação justa: os dois lados falam só de vendas vindas de anúncio.
+- **Base preferida:** vendas do checkout com rastreio de anúncio (`sck=meta|...`, ou `src=meta_...` nos links antigos). É comparação justa: os dois lados falam só de vendas vindas de anúncio.
 - **Sem rastreio de anúncio:** use o total do produto principal, mas avise que ele inclui vendas do orgânico, do comercial e de outros canais. Mostre o resultado como faixa (entre o número da Meta e o do checkout), nunca como número único.
 - **Mesma janela** da análise, no fuso do checkout. Reembolsos e chargebacks já ficam fora das vendas aprovadas.
 
