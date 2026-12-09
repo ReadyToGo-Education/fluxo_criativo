@@ -114,6 +114,8 @@ Pule a pergunta quando os marcos reais já estiverem nos dados próprios dos `##
 
 **3.2 Depoimentos reais.**
 
+Antes de perguntar, ler `meus-produtos/{ativo}/depoimentos.md` (regra em `.claude/rules/copy/depoimentos-do-produto.md`). Com depoimentos que podem ir para a página, oferecer: "1. Usar estes", "2. Usar estes e colar mais", "3. Escolher quais entram". Sem o arquivo, ou sem nenhum liberado, perguntar:
+
 ```
 Você já tem depoimentos reais de quem usou o produto?
 
@@ -124,7 +126,7 @@ Você já tem depoimentos reais de quem usou o produto?
 Digite o número:
 ```
 
-- **1:** peça para colar os depoimentos e use as palavras originais.
+- **1:** peça para colar os depoimentos, use as palavras originais e grave-os em `depoimentos.md` com a confirmação do aluno.
 - **2:** siga com os provisórios da régua.
 
 **3.3 Vídeo (só na abertura Demonstração).**

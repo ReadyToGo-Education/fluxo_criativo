@@ -100,6 +100,8 @@ Tem bônus específicos que quer incluir?
 (ex: "Planilha de precificação + script de objeções". ou "não, pode criar")
 ```
 
+Antes desta pergunta, ler `meus-produtos/{ativo}/depoimentos.md` (regra em `.claude/rules/copy/depoimentos-do-produto.md`): se já houver depoimentos liberados, oferecer usar estes e pular a pergunta. Os que o aluno passar aqui são gravados no arquivo, com a confirmação dele.
+
 ```
 Tem depoimentos reais? Se sim, passe nome e resultado de cada um.
 (ex: "Ana, estava cobrando R$30, agora cobra R$120 por leitura". ou "não tenho")
