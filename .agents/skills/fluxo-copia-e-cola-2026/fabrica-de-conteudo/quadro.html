@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quadro da Fábrica</title>
+<style>
+:root{--fundo:#efefef;--cartao:#fff;--texto:#1a1a1a;--suave:#666;--verde:#18e2ac;--amarelo:#ecf08d;--borda:#1a1a1a;--coluna:#e2e2e2}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.4 system-ui,-apple-system,sans-serif;padding:24px 16px}
+h1{font-size:28px;margin:0 0 4px}.sub{color:var(--suave);margin:0 0 16px}
+.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+button{font:inherit;font-weight:600;border:2px solid var(--borda);border-radius:99px;padding:8px 16px;background:var(--cartao);cursor:pointer}
+button.principal{background:var(--verde)}button:disabled{opacity:.5;cursor:default}
+.status{font-size:14px;color:var(--suave)}.status b{color:var(--texto)}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.topo .sub{margin:0}.topo .barra{margin:0;justify-content:flex-end}
+.direita{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right;max-width:100%}
+@media (max-width:640px){.direita{align-items:flex-start;text-align:left}.topo .barra{justify-content:flex-start}}
+.aviso{background:var(--amarelo);border:2px solid var(--borda);border-radius:12px;padding:10px 14px;margin-bottom:18px;font-size:14px}
+.numeros{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.num{background:var(--cartao);border:2px solid var(--borda);border-radius:14px;padding:10px 16px}.num b{font-size:24px;display:block}
+.colunas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.coluna{background:var(--coluna);border-radius:16px;padding:14px;min-height:140px;transition:outline .1s}
+.coluna.alvo{outline:3px dashed var(--borda);outline-offset:-3px}
+.coluna h2{font-size:18px;margin:0 0 12px}
+.familia{margin-bottom:14px}.familia h3{font-size:14px;margin:0 0 6px;color:var(--suave)}
+.post{background:var(--cartao);border:2px solid var(--borda);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.conectado .post{cursor:grab}.post.arrastando{opacity:.4}
+.selos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.selo{border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700}
+.org{background:var(--verde)}.ads{background:var(--amarelo)}.formato{background:#e9e9e9}
+.gancho{font-weight:600}.ref{color:var(--suave);font-size:13px;margin-top:4px}
+details{margin-top:8px;font-size:14px}summary{cursor:pointer;color:var(--suave)}
+details h4{margin:10px 0 2px;font-size:13px}details p{margin:0;white-space:pre-wrap}
+.ideias{margin-top:24px;background:var(--cartao);border:2px solid var(--borda);border-radius:16px;padding:14px 18px}
+.ideias li{margin:4px 0}.vazio{color:var(--suave);font-style:italic}
+</style></head><body>
+<div class="topo">
+  <div><h1>Quadro da Fábrica</h1><p class="sub" id="sub"></p></div>
+  <div class="direita">
+    <div class="barra">
+      <button class="principal" id="conectar">Conectar à minha Fábrica</button>
+      <button id="atualizar" hidden>Atualizar</button>
+    </div>
+    <span class="status" id="status"></span>
+  </div>
+</div>
+<div class="aviso" id="aviso" hidden></div>
+<div class="numeros" id="numeros"></div>
+<div class="colunas" id="colunas"></div>
+<div class="ideias"><h2>Matéria-prima esperando virar conteúdo</h2><ul id="ideias"></ul></div>
+
+<!-- A skill atualiza só este bloco: é a última foto da Fábrica, usada quando o quadro não está conectado. -->
+<script id="dados" type="application/json">
+{"atualizado":"","posts":[],"ideias":[]}
+</script>
+
+<script>
+const COLUNAS = ["A fazer", "Prontos", "Publicados"];
+const SECOES_ORG = ["Roteiro", "Legenda"];
+const SECOES_ADS = ["Roteiro", "Texto principal", "Título", "Descrição"];
+let raiz = null;      // pasta da Fábrica, quando conectada
+// Cada produto tem o seu quadro: a ligação com a pasta é guardada pelo endereço deste arquivo.
+const CHAVE = "raiz:" + location.pathname;
+let arrastado = null; // post sendo arrastado
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hoje = () => new Date().toLocaleDateString("pt-BR");
+
+/* ---------- guardar a ligação com a pasta (para não pedir toda vez) ---------- */
+function banco() {
+  return new Promise((ok, erro) => {
+    const r = indexedDB.open("fabrica-de-conteudo", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("ligacao");
+    r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
+  });
+}
+async function guardarLigacao(h) {
+  try { const db = await banco(); db.transaction("ligacao","readwrite").objectStore("ligacao").put(h, CHAVE); } catch (e) {}
+}
+async function lerLigacao() {
+  try {
+    const db = await banco();
+    return await new Promise(ok => { const r = db.transaction("ligacao").objectStore("ligacao").get(CHAVE); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); });
+  } catch (e) { return null; }
+}
+
+/* ---------- ler as pastas ---------- */
+async function pasta(h, nome, criar = false) {
+  try { return await h.getDirectoryHandle(nome, { create: criar }); } catch (e) { return null; }
+}
+async function textoDe(dir, nome) {
+  try { const f = await (await dir.getFileHandle(nome)).getFile(); return await f.text(); } catch (e) { return ""; }
+}
+function lerPost(md, nomePasta, coluna) {
+  md = String(md || "").replace(/\r\n?/g, "\n");
+  const linhas = md.split("\n");
+  const campo = n => (md.match(new RegExp("^- " + n + ":\\s*(.*)$", "m")) || [,""])[1].trim();
+  const secao = n => {
+    const i = linhas.findIndex(l => l.trim() === "## " + n);
+    if (i < 0) return "";
+    const fim = linhas.findIndex((l, j) => j > i && /^## /.test(l));
+    return linhas.slice(i + 1, fim < 0 ? undefined : fim).join("\n").trim();
+  };
+  const titulo = (md.match(/^# (.*)$/m) || [,""])[1];
+  const numero = campo("Número") || (nomePasta.match(/^(ORG|ADS) \d+/) || [""])[0];
+  const tipo = /^ADS/.test(numero) ? "ads" : "org";
+  const nomes = tipo === "ads" ? SECOES_ADS : SECOES_ORG;
+  const secoes = {}; nomes.forEach(n => secoes[n] = secao(n));
+  const mae = campo("Texto-mãe");
+  return {
+    pasta: nomePasta, coluna, numero, tipo,
+    formato: campo("Formato"),
+    gancho: titulo.replace(/^(ORG|ADS) \d+\s*·\s*/, ""),
+    familia: !mae || /post direto/i.test(mae) ? "Sem texto-mãe" : mae,
+    angulo: campo("Ângulo").replace(/\s*\(.*\)$/, ""),
+    objetivo: campo("Objetivo"),
+    momento: campo("Momento"),
+    referencia: campo("Referência"),
+    secoes
+  };
+}
+async function lerFabrica() {
+  const posts = [], ideias = [];
+  const p = await pasta(raiz, "3. Peças-filhas");
+  if (!p) throw new Error("Essa pasta não parece ser a Fábrica: não achei a pasta 3. Peças-filhas dentro dela.");
+  for (const coluna of COLUNAS) {
+    const c = await pasta(p, coluna, true);
+    for await (const [nome, h] of c.entries()) {
+      if (h.kind !== "directory" || nome.startsWith(".")) continue;
+      posts.push(lerPost(await textoDe(h, "post.md"), nome, coluna));
+    }
+  }
+  const i = await pasta(raiz, "1. Matéria-prima");
+  if (i) for await (const [nome, h] of i.entries()) {
+    if (h.kind === "file" && !nome.startsWith(".")) { const n = nome.replace(/\.[^.]+$/, ""); if (!ideias.includes(n)) ideias.push(n); }
+  }
+  posts.sort((a, b) => a.numero.localeCompare(b.numero, "pt-BR", { numeric: true }));
+  ideias.sort((a, b) => a.localeCompare(b, "pt-BR"));
+  return { atualizado: hoje(), posts, ideias };
+}
+
+/* ---------- mover a pasta de um post entre colunas ---------- */
+async function copiar(origem, destino) {
+  for await (const [nome, h] of origem.entries()) {
+    if (h.kind === "file") {
+      const f = await h.getFile();
+      const novo = await destino.getFileHandle(nome, { create: true });
+      const w = await novo.createWritable(); await w.write(f); await w.close();
+    } else {
+      await copiar(h, await destino.getDirectoryHandle(nome, { create: true }));
+    }
+  }
+}
+async function contar(dir) {
+  let n = 0;
+  for await (const [, h] of dir.entries()) n += h.kind === "file" ? 1 : await contar(h);
+  return n;
+}
+async function moverPost(post, colunaNova) {
+  const p = await pasta(raiz, "3. Peças-filhas");
+  const de = await pasta(p, post.coluna), para = await pasta(p, colunaNova, true);
+  const h = await de.getDirectoryHandle(post.pasta);
+  if (typeof h.move === "function") {
+    try { await h.move(para); return; } catch (e) { /* segue para o jeito garantido */ }
+  }
+  // Jeito garantido: copia tudo, confere se chegou igual e só então tira da coluna antiga.
+  const copia = await para.getDirectoryHandle(post.pasta, { create: true });
+  await copiar(h, copia);
+  if (await contar(copia) !== await contar(h)) throw new Error("A cópia não chegou completa. Nada foi tirado do lugar antigo.");
+  await de.removeEntry(post.pasta, { recursive: true });
+}
+async function anotarPublicacao(post) {
+  const p = await pasta(raiz, "3. Peças-filhas");
+  const dir = await (await pasta(p, "Publicados")).getDirectoryHandle(post.pasta);
+  let md = await textoDe(dir, "post.md");
+  if (/Publicado em:/.test(md)) return;
+  const linha = "- Publicado em: " + hoje();
+  md = /^## Resultado/m.test(md) ? md.replace(/^## Resultado\s*$/m, "## Resultado\n" + linha) : md.trimEnd() + "\n\n## Resultado\n" + linha + "\n";
+  const w = await (await dir.getFileHandle("post.md", { create: true })).createWritable();
+  await w.write(md); await w.close();
+}
+
+/* ---------- desenhar ---------- */
+function card(post) {
+  const ref = [post.angulo, post.objetivo, post.momento].filter(Boolean).join(" · ");
+  // Se a referência só repete o texto-mãe do grupo, não precisa aparecer de novo no card.
+  if (post.referencia && post.familia && post.referencia.includes(post.familia)) post = { ...post, referencia: "" };
+  const detalhes = Object.entries(post.secoes || {}).map(([n, t]) =>
+    `<h4>${esc(n)}</h4>` + (t ? `<p>${esc(t)}</p>` : `<p class="vazio">a preencher</p>`)).join("");
+  const rotulo = post.tipo === "ads" ? "Ver roteiro e textos do anúncio" : "Ver roteiro e legenda";
+  return `<div class="post" draggable="${!!raiz}" data-pasta="${esc(post.pasta)}" data-coluna="${esc(post.coluna)}">
+    <div class="selos"><span class="selo ${post.tipo}">${esc(post.numero)}</span><span class="selo formato">${esc(post.formato)}</span></div>
+    <div class="gancho">${esc(post.gancho)}</div>
+    <div class="ref">${esc(ref)}${ref && post.referencia ? " · " : ""}${post.referencia ? "Veio de: " + esc(post.referencia) : ""}</div>
+    <details><summary>${rotulo}</summary>${detalhes}</details></div>`;
+}
+function desenhar(d) {
+  $("sub").textContent = d.atualizado ? "Atualizado em " + d.atualizado : "";
+  const n = c => d.posts.filter(p => p.coluna === c).length;
+  $("numeros").innerHTML = COLUNAS.map(c => `<div class="num"><b>${n(c)}</b>${c.toLowerCase()}</div>`).join("")
+    + `<div class="num"><b>${d.ideias.length}</b>na matéria-prima</div>`;
+  $("colunas").innerHTML = COLUNAS.map(c => {
+    const daqui = d.posts.filter(p => p.coluna === c);
+    const grupos = [...new Set(daqui.map(p => p.familia))];
+    const corpo = grupos.length ? grupos.map(g => `<div class="familia"><h3>${esc(g)}</h3>${daqui.filter(p => p.familia === g).map(card).join("")}</div>`).join("")
+      : `<p class="vazio">Nada aqui ainda</p>`;
+    return `<div class="coluna" data-coluna="${c}"><h2>${c}</h2>${corpo}</div>`;
+  }).join("");
+  $("ideias").innerHTML = d.ideias.length ? d.ideias.map(i => `<li>${esc(i)}</li>`).join("") : `<li class="vazio">Nada esperando na matéria-prima</li>`;
+  ligarArraste(d);
+}
+function ligarArraste(d) {
+  if (!raiz) return;
+  document.querySelectorAll(".post").forEach(el => {
+    el.addEventListener("dragstart", () => { arrastado = d.posts.find(p => p.pasta === el.dataset.pasta && p.coluna === el.dataset.coluna); el.classList.add("arrastando"); });
+    el.addEventListener("dragend", () => el.classList.remove("arrastando"));
+  });
+  document.querySelectorAll(".coluna").forEach(col => {
+    col.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("alvo"); });
+    col.addEventListener("dragleave", () => col.classList.remove("alvo"));
+    col.addEventListener("drop", async e => {
+      e.preventDefault(); col.classList.remove("alvo");
+      const destino = col.dataset.coluna;
+      if (!arrastado || arrastado.coluna === destino) return;
+      const post = arrastado; arrastado = null;
+      status(`Movendo <b>${esc(post.numero)}</b> para ${destino}...`);
+      try {
+        await moverPost(post, destino);
+        if (destino === "Publicados") { post.coluna = destino; await anotarPublicacao(post); }
+        status(`<b>${esc(post.numero)}</b> foi para ${destino}. A pasta já mudou no computador.`);
+      } catch (err) { aviso("Não consegui mover: " + err.message); }
+      await recarregar();
+    });
+  });
+}
+
+/* ---------- conectar ---------- */
+const status = html => $("status").innerHTML = html;
+const aviso = txt => { $("aviso").hidden = !txt; $("aviso").textContent = txt || ""; };
+async function recarregar() {
+  if (!raiz) return;
+  try { desenhar(await lerFabrica()); } catch (e) { aviso(e.message); }
+}
+async function usar(h) {
+  raiz = h; document.body.classList.add("conectado");
+  $("conectar").textContent = "Trocar de pasta"; $("conectar").classList.remove("principal");
+  $("atualizar").hidden = false; aviso("");
+  status(`Conectado à pasta <b>${esc(h.name)}</b>. Arraste os cards para mudar de coluna.`);
+  await recarregar();
+}
+$("conectar").onclick = async () => {
+  if (!window.showDirectoryPicker) {
+    aviso("Este navegador não deixa a página mexer nas pastas. Abra este quadro no Google Chrome ou no Microsoft Edge para arrastar os cards. Aqui você continua vendo tudo, só não arrasta.");
+    return;
+  }
+  try {
+    // Já ligado antes e o Chrome só quer confirmar: pede a permissão sem abrir a escolha de pasta.
+    const antiga = !raiz && await lerLigacao();
+    if (antiga && (await antiga.requestPermission({ mode: "readwrite" })) === "granted") { await usar(antiga); return; }
+    const h = await window.showDirectoryPicker({ id: "fabrica-de-conteudo", mode: "readwrite" });
+    await guardarLigacao(h); await usar(h);
+  } catch (e) { if (e.name !== "AbortError") aviso("Não consegui conectar: " + e.message); }
+};
+$("atualizar").onclick = recarregar;
+window.addEventListener("focus", recarregar);
+
+(async () => {
+  // Começa pela última foto gravada pela skill.
+  try { desenhar(JSON.parse($("dados").textContent)); } catch (e) { desenhar({ atualizado: "", posts: [], ideias: [] }); }
+  if (!window.showDirectoryPicker) {
+    $("conectar").hidden = true;
+    status("Para arrastar os cards e ver tudo ao vivo, abra este quadro no Google Chrome ou no Microsoft Edge.");
+    return;
+  }
+  // Se já foi conectado antes, tenta voltar sem pedir de novo.
+  const h = await lerLigacao();
+  if (h && (await h.queryPermission({ mode: "readwrite" })) === "granted") { await usar(h); return; }
+  if (h) {
+    $("conectar").textContent = "Reconectar à minha Fábrica";
+    status("Clique em reconectar para ver tudo ao vivo e arrastar os cards.");
+  } else {
+    status("Clique em conectar e escolha a pasta da sua Fábrica. É só na primeira vez.");
+  }
+})();
+</script>
+</body></html>

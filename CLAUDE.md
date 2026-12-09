@@ -118,6 +118,8 @@ Antes de chamar `Edit` ou `Write` em qualquer arquivo do projeto:
 
 Linha de exemplo em documentação (CLAUDE.md, SKILL.md, README) com placeholder claramente marcado: `EAA...`, `<TOKEN>`, `<seu_token>`, `EAA<sua_chave>`. **Nunca** o valor real.
 
+**App que roda fora do computador do aluno** (ex.: o formulário de depoimentos publicado no Lovable): as credenciais ficam nos segredos da própria plataforma (Secrets do Lovable), colados pelo aluno na tela dela. Continuam fora de qualquer arquivo do projeto e nunca aparecem no chat.
+
 ### O que fazer se descobrir token vazado em arquivo
 
 1. Avisar o usuário **imediatamente**.
@@ -415,6 +417,8 @@ Nível 2 (progresso interno, sub-passos):
 
 **Exceção:** o arquivo `painel-entregas.html` (gerado incrementalmente pelos hooks de `/produto-novo` e `/produto-concepcao`) NÃO segue este checklist. O design do painel vive em `scripts/painel_template.py` (shell HTML + CSS + renderers por seção) e é montado pelo script `scripts/painel-incremental.py`. Não edite o HTML do painel diretamente, nem reescreva o design no command: ajuste o template Python quando precisar mudar a aparência. Para o painel, pule os passos abaixo.
 
+Também não seguem este checklist o quadro da Fábrica de conteúdo e a apresentação e o diagnóstico da Apresentação que fecha: são ferramentas de trabalho com modelo próprio, e só as cores vêm do design system do produto.
+
 Para todo outro HTML (páginas de vendas, captura, obrigado, low ticket), execute os dois passos abaixo:
 
 **Passo 1 — Ler obrigatoriamente:**
@@ -702,9 +706,13 @@ Cada produto tem sua pasta em `meus-produtos/{ativo}/`. Os arquivos de **context
 | Anúncios (Meta, Google) | `meus-produtos/{ativo}/entregas/anuncios/` | `.md` |
 | Conteúdo para redes sociais | `meus-produtos/{ativo}/entregas/conteudo-social/` | `.md` |
 | Criativos e prompts de imagem | `meus-produtos/{ativo}/entregas/criativos/` | `.md` |
-| Scripts comerciais | `meus-produtos/{ativo}/entregas/comercial/` | `.html` (playbook comercial; PDF via navegador) |
+| Scripts comerciais | `meus-produtos/{ativo}/entregas/comercial/` | `.html` (playbook comercial, apresentação de fechamento e diagnóstico da sessão; PDF via navegador) |
 | Vídeos (HeyGen, Remotion) | `meus-produtos/{ativo}/entregas/videos/` | `.mp4` + `.md` |
 | Tráfego pago (relatórios, diagnósticos, testes, painéis) | `meus-produtos/{ativo}/entregas/trafego/` | `.md`, `.html`, `.yaml` |
+| YouTube (pautas, títulos, capas, roteiros, live e pós-live) | `meus-produtos/{ativo}/entregas/youtube/` | `.md`, `.png`, `.csv` |
+| Fábrica de conteúdo (ideias, textos-mãe, peças e quadro) | `meus-produtos/{ativo}/entregas/fabrica/` | `.md`, `.html` |
+| Formulário de depoimentos (configuração, que vale para todos os produtos) | `meus-produtos/_depoimentos/` | `.md` |
+| Depoimentos (medição de reembolso) | `meus-produtos/{ativo}/entregas/depoimentos/` | `.md`, `.csv` |
 
 ## Padrão de Qualidade para Páginas HTML
 

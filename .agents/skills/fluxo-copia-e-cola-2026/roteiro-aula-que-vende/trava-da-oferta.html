@@ -1,0 +1,133 @@
+<!--
+  Trava da oferta da Aula que Vende.
+  Colar antes do </body>, depois do script de rastreio (seção 3 de .claude/rules/rastreio/rastreio-de-vendas.md).
+  Precisa na página: <div id="conteudo-liberado" hidden> com as seções de venda,
+  o player com id="player" (ou o código do VTurb/Hotmart) e o botão fixo com id="cta-fixo".
+  Preencher só o CONFIG.
+-->
+<script>
+{
+  // ===== CONFIGURAÇÃO =====
+  const CONFIG = {
+    plataforma: "youtube",    // "youtube" | "vimeo" | "panda" | "vturb" | "outro" (Hotmart e outras)
+    videoId: "VIDEO_ID",      // YouTube ou Vimeo: ID do vídeo | Panda: id do iframe (ex.: "panda-abc123")
+    duracaoSeg: 3000,         // duração total do vídeo, em segundos
+    pitchSeg: null,           // segundo em que começa o convite (tem prioridade); null = 80% da duração
+    chave: "aula-produto-v1", // nome único por página (guarda a abertura no navegador)
+    botaoFixo: true           // botão de compra fixo no rodapé do celular depois da abertura
+  };
+  // ========================
+
+  const liberarEm = CONFIG.pitchSeg != null ? CONFIG.pitchSeg : Math.round(CONFIG.duracaoSeg * 0.8);
+  const area = document.getElementById("conteudo-liberado");
+  const fixo = document.getElementById("cta-fixo");
+  const daUrl = new URLSearchParams(location.search);
+  let liberado = false;
+
+  if (fixo) fixo.hidden = true;
+  if (!CONFIG.botaoFixo && fixo) fixo.remove();
+
+  // Evento personalizado no Pixel (instalado pelo /pagina-pixel), base do público de remarketing
+  function avisarAbertura(){
+    try { if (window.fbq) fbq("trackCustom", "OfertaLiberada"); } catch(e){}
+  }
+
+  // Botão fixo do celular: aparece depois da abertura e some quando outro botão de compra está na tela
+  function ativarBotaoFixo(){
+    if (!CONFIG.botaoFixo || !fixo) return;
+    fixo.hidden = false;
+    if (!("IntersectionObserver" in window)) { fixo.classList.add("visible"); return; }
+    const visiveis = new Set();
+    const obs = new IntersectionObserver(function(itens){
+      itens.forEach(function(i){ i.isIntersecting ? visiveis.add(i.target) : visiveis.delete(i.target); });
+      fixo.classList.toggle("visible", visiveis.size === 0);
+    });
+    document.querySelectorAll("#conteudo-liberado a[data-checkout], #aula").forEach(function(el){ obs.observe(el); });
+  }
+
+  function lerMemoria(){ try { return localStorage.getItem(CONFIG.chave) === "1"; } catch(e){ return false; } }
+  function salvarMemoria(){ try { localStorage.setItem(CONFIG.chave, "1"); } catch(e){} }
+
+  function liberar(contar){
+    if (liberado) return;
+    liberado = true;
+    area.hidden = false;
+    salvarMemoria();
+    ativarBotaoFixo();
+    if (contar) avisarAbertura();
+  }
+
+  // Conferência: abra a página com ?liberar=1 para ver a oferta direto
+  if (lerMemoria() || daUrl.has("liberar")) liberar(false);
+
+  // Conta só o tempo realmente assistido: adiantar o vídeo não abre a oferta
+  let assistido = 0, ultimo = null;
+  function progresso(t){
+    if (liberado || typeof t !== "number") return;
+    if (ultimo !== null) {
+      const d = t - ultimo;
+      if (d > 0 && d < 3) assistido += d; // avanço normal, inclusive em velocidade 2x
+    }
+    ultimo = t;
+    if (assistido >= liberarEm) liberar(true);
+  }
+
+  function carregarScript(src, pronto){
+    const s = document.createElement("script"); s.src = src; s.async = true; if (pronto) s.onload = pronto; document.head.appendChild(s);
+  }
+
+  if (CONFIG.plataforma === "youtube") {
+    window.onYouTubeIframeAPIReady = function(){
+      const player = new YT.Player("player", {
+        videoId: CONFIG.videoId,
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 }
+      });
+      setInterval(function(){
+        if (player.getPlayerState && player.getPlayerState() === 1) progresso(player.getCurrentTime());
+        else ultimo = null;
+      }, 1000);
+    };
+    carregarScript("https://www.youtube.com/iframe_api");
+  } else if (CONFIG.plataforma === "vimeo") {
+    carregarScript("https://player.vimeo.com/api/player.js", function(){
+      const player = new Vimeo.Player(document.getElementById("player"));
+      player.on("timeupdate", function(d){ progresso(d.seconds); });
+      player.on("seeked", function(){ ultimo = null; });
+    });
+  } else if (CONFIG.plataforma === "panda") {
+    window.pandascripttag = window.pandascripttag || [];
+    window.pandascripttag.push(function(){
+      const player = new PandaPlayer(CONFIG.videoId, {
+        onReady: function(){
+          player.onEvent(function(e){
+            if (e.message === "panda_timeupdate") progresso(e.currentTime);
+            if (e.message === "panda_seeked") ultimo = null;
+          });
+        }
+      });
+    });
+    carregarScript("https://player.pandavideo.com.br/api.v2.js");
+  } else if (CONFIG.plataforma === "vturb") {
+    let tentativas = 0;
+    (function esperar(){
+      const sp = window.smartplayer;
+      if (!sp || !sp.instances || !sp.instances.length) {
+        if (++tentativas < 30) setTimeout(esperar, 1000);
+        return;
+      }
+      const inst = sp.instances[0];
+      inst.on("timeupdate", function(){
+        if (inst.smartAutoPlay) return; // ignora a prévia sem som
+        progresso(inst.video.currentTime);
+      });
+    })();
+  } else {
+    // Hotmart e outras: conta o tempo com a página aberta e visível (não sabe se o vídeo está pausado)
+    setInterval(function(){
+      if (liberado || document.hidden) return;
+      assistido += 1;
+      if (assistido >= liberarEm) liberar(true);
+    }, 1000);
+  }
+}
+</script>

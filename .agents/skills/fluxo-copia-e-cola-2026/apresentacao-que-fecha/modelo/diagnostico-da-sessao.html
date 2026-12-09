@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico da sessão</title>
+<style>
+/* ==========================================================================
+   DIAGNÓSTICO DA SESSÃO
+   Uma folha A4, pronta para imprimir em PDF pelo navegador.
+   Os dados entram no script, no fim do arquivo. As contas são feitas aqui:
+   porcentagens, margem de contribuição, resultado operacional e resultado financeiro.
+   ========================================================================== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--c1:#1f3a5f;--c2:#e0a13a;--tinta:#1b1d22;--suave:#5d6470;--linha:#d9dde4;--fundo:#f6f4ef;--neg:#b3261e}
+body{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--tinta);background:#e9eaee;font-size:11px;line-height:1.4}
+.acoes-tela{max-width:210mm;margin:18px auto 10px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.acoes-tela p{color:var(--suave);font-size:13px}
+.acoes-tela button{background:var(--c1);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+.folha{width:210mm;min-height:297mm;margin:0 auto 30px;background:#fff;padding:12mm 13mm;box-shadow:0 6px 30px rgba(0,0,0,.12);position:relative}
+.miolo{transform-origin:top left}
+.serif{font-family:Georgia,"Times New Roman",serif}
+header.topo{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--c1);padding-bottom:8px}
+header.topo .marca{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--c1)}
+header.topo .rotulo{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--suave)}
+.cliente{text-align:center;margin:14px 0 6px}
+.cliente .rotulo{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--suave)}
+.cliente h1{font-family:Georgia,serif;font-size:24px;color:var(--tinta);margin:4px 0 2px}
+.cliente p{color:var(--suave);font-size:11px}
+h2{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--c1);margin:14px 0 6px;font-weight:700}
+.operacao{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.cartoes{display:grid;gap:8px}
+.cartao{border:1px solid var(--linha);border-radius:8px;padding:8px 10px;background:var(--fundo)}
+.cartao span{display:block;font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--suave)}
+.cartao b{font-family:Georgia,serif;font-size:19px}
+.lista{border:1px solid var(--linha);border-radius:8px;padding:8px 10px;background:var(--fundo)}
+.lista h3{font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--suave);font-weight:600;margin-bottom:4px}
+.lista table{width:100%;border-collapse:collapse}
+.lista td{padding:2px 0;border-bottom:1px dotted var(--linha)}
+.lista td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lista tr.soma td{border-bottom:0;font-weight:700;padding-top:4px}
+table.dre{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.dre th{font-size:8.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--suave);font-weight:600;text-align:right;padding:4px 6px;border-bottom:1px solid var(--linha)}
+table.dre th.cen{color:var(--c1);font-family:Georgia,serif;font-size:10px;letter-spacing:.5px;text-transform:none;text-align:center;border-bottom:2px solid var(--c2)}
+table.dre th:first-child{text-align:left}
+table.dre td{padding:3px 6px;border-bottom:1px dotted var(--linha);text-align:right;white-space:nowrap}
+table.dre td:first-child{text-align:left;white-space:normal}
+table.dre td.p{color:var(--suave);font-size:10px}
+table.dre tr.total td{font-weight:700;background:var(--fundo);border-bottom:1px solid var(--linha)}
+table.dre tr.destaque td{background:color-mix(in srgb,var(--c2) 22%,#fff)}
+table.dre td.neg{color:var(--neg)}
+table.dre td.sep{border-left:1px solid var(--linha)}
+.nota{font-size:9px;color:var(--suave);margin-top:5px}
+ol.acoes{list-style:none;display:grid;gap:7px}
+ol.acoes li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;border-bottom:1px solid var(--linha);padding-bottom:6px}
+ol.acoes li .n{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--c2);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:10px;color:var(--c1)}
+ol.acoes li b{font-family:Georgia,serif;font-size:13px;display:block}
+ol.acoes li p{color:var(--suave)}
+ol.acoes li.ponte b{color:var(--c1)}
+footer.assina{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;padding-top:8px;border-top:1px solid var(--linha)}
+footer.assina b{font-family:Georgia,serif;font-size:13px;display:block}
+footer.assina span{color:var(--suave);font-size:9.5px}
+footer.assina .contato{text-align:right;color:var(--suave);font-size:9.5px;white-space:pre-line}
+.frase-final{text-align:center;font-family:Georgia,serif;font-style:italic;color:var(--c1);margin-top:8px;font-size:11px}
+.vazio{padding:80px 20px;text-align:center;color:var(--suave);font-size:14px}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .acoes-tela{display:none}
+  .folha{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:0;overflow:hidden;page-break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="acoes-tela">
+  <p>Confira a folha e clique em Imprimir. Em Destino, escolha "Salvar como PDF".</p>
+  <button type="button" onclick="window.print()">Imprimir em PDF</button>
+</div>
+<div class="folha"><div class="miolo" id="miolo"></div></div>
+
+<script>
+/* ==========================================================================
+   MODELO DE DADOS (chaves em ASCII sem acento; formato completo em
+   formato-dos-dados.md, seção "Diagnóstico da sessão")
+   O Severino troca a linha abaixo, inteira, por: var DIAGNOSTICO = { ... };
+   ========================================================================== */
+var DIAGNOSTICO = null;
+
+function e(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function t(s) { return String(s == null ? '' : s).trim(); }
+function num(n) { n = Number(n); return isFinite(n) ? n : 0; }
+function brl(n) {
+  return num(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function pct(v, base) {
+  if (!base) return '';
+  return (v / base * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + '%';
+}
+function valorLivre(v) { return typeof v === 'number' ? brl(v) : e(v); }
+
+/* Mini DRE: soma cada bloco por cenário e devolve as linhas prontas para a tabela */
+function montarDre(dre) {
+  var n = dre.cenarios.length, L = [];
+  var receita = dre.receita.valores.map(num);
+  function soma(itens) {
+    var s = []; for (var i = 0; i < n; i++) s.push(0);
+    (itens || []).forEach(function (it) { for (var i = 0; i < n; i++) s[i] += num(it.valores[i]); });
+    return s;
+  }
+  function menos(a, b) { return a.map(function (v, i) { return v - b[i]; }); }
+  L.push({ nome: dre.receita.nome || 'Faturamento bruto', v: receita, classe: 'total' });
+  (dre.deducoes || []).forEach(function (it) { L.push({ nome: it.nome, v: it.valores.map(num) }); });
+  var margem = menos(receita, soma(dre.deducoes));
+  L.push({ nome: 'Margem de contribuição', v: margem, classe: 'total' });
+  (dre.despesas || []).forEach(function (it) { L.push({ nome: it.nome, v: it.valores.map(num) }); });
+  var operacional = menos(margem, soma(dre.despesas));
+  L.push({ nome: 'Resultado operacional', v: operacional, classe: 'total destaque' });
+  if ((dre.financeiro || []).length) {
+    (dre.financeiro || []).forEach(function (it) { L.push({ nome: it.nome, v: it.valores.map(num) }); });
+    L.push({ nome: 'Resultado financeiro', v: menos(operacional, soma(dre.financeiro)), classe: 'total' });
+  }
+  return { linhas: L, receita: receita };
+}
+
+function htmlDre(dre) {
+  var r = montarDre(dre), n = dre.cenarios.length;
+  var h = '<table class="dre"><thead><tr><th></th>' +
+    dre.cenarios.map(function (c, i) { return '<th class="cen' + (i ? ' sep' : '') + '" colspan="2">' + e(c) + '</th>'; }).join('') +
+    '</tr><tr><th>Descrição</th>' + dre.cenarios.map(function (c, i) { return '<th' + (i ? ' class="sep"' : '') + '>Valor R$</th><th>%</th>'; }).join('') + '</tr></thead><tbody>';
+  r.linhas.forEach(function (l) {
+    h += '<tr class="' + (l.classe || '') + '"><td>' + e(l.nome) + '</td>';
+    for (var i = 0; i < n; i++) {
+      var neg = l.v[i] < 0 ? ' neg' : '';
+      h += '<td class="' + (i ? 'sep' : '') + neg + '">' + brl(l.v[i]) + '</td><td class="p' + neg + '">' + pct(l.v[i], r.receita[i]) + '</td>';
+    }
+    h += '</tr>';
+  });
+  return h + '</tbody></table>';
+}
+
+function htmlIndicadores(ind) {
+  return '<table class="dre"><thead><tr><th>Indicador</th>' +
+    ind.cenarios.map(function (c, i) { return '<th class="cen' + (i ? ' sep' : '') + '">' + e(c) + '</th>'; }).join('') +
+    '</tr></thead><tbody>' +
+    ind.linhas.map(function (l) {
+      return '<tr' + (l.destaque ? ' class="total destaque"' : '') + '><td>' + e(l.nome) + '</td>' +
+        l.valores.map(function (v, i) { return '<td' + (i ? ' class="sep"' : '') + ' style="text-align:center">' + valorLivre(v) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+}
+
+function montar(d) {
+  var m = d.marca || {}, c = d.cliente || {}, h = '';
+  h += '<header class="topo"><div><div class="marca">' + e(m.negocio) + '</div>' +
+    (t(m.subtitulo) ? '<div class="rotulo">' + e(m.subtitulo) + '</div>' : '') + '</div>' +
+    '<div class="rotulo">Diagnóstico da sessão' + (t(c.data) ? ' · ' + e(c.data) : '') + '</div></header>';
+
+  h += '<section class="cliente"><div class="rotulo">Sessão estratégica</div><h1>' + e(c.negocio || c.nome) + '</h1>' +
+    '<p>' + [c.negocio ? c.nome : '', c.cidade, c.detalhe].filter(t).map(e).join(' · ') + '</p></section>';
+
+  /* 1 e 2. Quem é e números da operação */
+  var destaques = (d.destaques || []).filter(function (x) { return t(x.rotulo); });
+  var lista = d.canais && (d.canais.itens || []).length ? d.canais : null;
+  var contexto = d.contexto && (d.contexto.itens || []).length ? d.contexto : null;
+  if (destaques.length || lista || contexto) {
+    h += '<h2>' + e(d.tipo === 'pessoa' ? 'Onde você está hoje' : 'A operação') + '</h2><div class="operacao"><div class="cartoes">' +
+      destaques.map(function (x) { return '<div class="cartao"><span>' + e(x.rotulo) + '</span><b>' + valorLivre(x.valor) + '</b></div>'; }).join('') + '</div>';
+    if (lista) {
+      var base = num(lista.base), somaP = 0;
+      h += '<div class="lista"><h3>' + e(lista.titulo || 'Canais de venda') + '</h3><table>' +
+        lista.itens.map(function (it) { somaP += num(it.percentual); return '<tr><td>' + e(it.nome) + '</td><td class="n">' + num(it.percentual).toLocaleString('pt-BR', { minimumFractionDigits: 1 }) + '%</td><td class="n">' + (base ? brl(base * num(it.percentual) / 100) : '') + '</td></tr>'; }).join('') +
+        '<tr class="soma"><td>Soma</td><td class="n">' + somaP.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) + '%</td><td class="n">' + (base ? brl(base * somaP / 100) : '') + '</td></tr></table></div>';
+    } else if (contexto) {
+      h += '<div class="lista"><h3>' + e(contexto.titulo || 'O que você contou') + '</h3><table>' +
+        contexto.itens.map(function (it) { return '<tr><td>' + e(it.rotulo) + '</td><td class="n">' + valorLivre(it.valor) + '</td></tr>'; }).join('') + '</table></div>';
+    } else h += '<div></div>';
+    h += '</div>';
+  }
+
+  /* 3. Três cenários */
+  if (d.dre && d.dre.receita) {
+    h += '<h2>' + e(d.dre.titulo || 'Mini DRE em três cenários') + '</h2>' + htmlDre(d.dre);
+    if (t(d.dre.nota)) h += '<p class="nota">' + e(d.dre.nota) + '</p>';
+  } else if (d.indicadores && (d.indicadores.linhas || []).length) {
+    h += '<h2>' + e(d.indicadores.titulo || 'Três cenários') + '</h2>' + htmlIndicadores(d.indicadores);
+    if (t(d.indicadores.nota)) h += '<p class="nota">' + e(d.indicadores.nota) + '</p>';
+  }
+
+  /* 4. As 3 ações práticas (a terceira é a ponte para a proposta) */
+  var acoes = (d.acoes || []).filter(function (a) { return t(a.titulo); }).slice(0, 3);
+  if (acoes.length) {
+    h += '<h2>As 3 ações práticas</h2><ol class="acoes">' + acoes.map(function (a, i) {
+      return '<li class="' + (i === 2 ? 'ponte' : '') + '"><span class="n">0' + (i + 1) + '</span><div><b>' + e(a.titulo) + '</b>' + (t(a.linha) ? '<p>' + e(a.linha) + '</p>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+  }
+
+  /* Assinatura */
+  if (t(m.apresentador)) {
+    h += '<footer class="assina"><div><b>' + e(m.apresentador) + '</b><span>' + e(m.cargo) + '</span></div>' +
+      '<div class="contato">' + e(m.contato) + '</div></footer>';
+  }
+  if (t(m.frase)) h += '<p class="frase-final">' + e(m.frase) + '</p>';
+  return h;
+}
+
+/* Se o conteúdo passar de uma folha, encolhe tudo até caber */
+function caber() {
+  var miolo = document.getElementById('miolo'), folha = miolo.parentNode, mm = 96 / 25.4;
+  miolo.style.zoom = '';
+  var util = 297 * mm - parseFloat(getComputedStyle(folha).paddingTop) - parseFloat(getComputedStyle(folha).paddingBottom) - 2;
+  var k = Math.min(1, util / miolo.scrollHeight);
+  if (k < 1) miolo.style.zoom = Math.max(0.6, k - 0.01).toFixed(3);
+}
+
+(function () {
+  var d = DIAGNOSTICO, miolo = document.getElementById('miolo');
+  if (!d) { miolo.innerHTML = '<div class="vazio">Este arquivo ainda não tem dados. Ele é preenchido pelo Severino.</div>'; return; }
+  var raiz = document.documentElement.style, m = d.marca || {};
+  if (/^#[0-9a-f]{6}$/i.test(m.cor1 || '')) raiz.setProperty('--c1', m.cor1);
+  if (/^#[0-9a-f]{6}$/i.test(m.cor2 || '')) raiz.setProperty('--c2', m.cor2);
+  document.title = 'Diagnóstico da sessão · ' + (t((d.cliente || {}).negocio) || t((d.cliente || {}).nome) || '');
+  miolo.innerHTML = montar(d);
+  caber();
+  window.addEventListener('beforeprint', caber);
+})();
+</script>
+</body>
+</html>
