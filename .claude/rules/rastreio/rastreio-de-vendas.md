@@ -1,3 +1,10 @@
+---
+paths:
+  - "meus-produtos/**/entregas/paginas/**"
+  - "meus-produtos/**/entregas/trafego/**"
+  - "meus-produtos/**/entregas/comercial/**"
+---
+
 # Rastreio das vendas: o padrão sck
 
 > Vale para toda skill que gera link, anúncio ou página com botão de compra: `/trafego-criar-campanha`, `/trafego-dashboard` (gerador de link), `/pagina-checkout`, `/lt-pagina`, `/pagina-vercel`, `/pagina-lovable`, `/copy-pagina`, `/comercial-playbook` e qualquer página publicada na Vercel, na Cloudflare ou no Lovable.
