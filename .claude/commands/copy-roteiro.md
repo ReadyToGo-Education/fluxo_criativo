@@ -25,7 +25,7 @@ Qual formato de vídeo?
 
 1. Avatar IA (roteiro para HeyGen, até 90s)
 2. Reels 60 segundos (Instagram/TikTok)
-3. VVV completo (vídeo de vendas, 12-20 min)
+3. VVV completo (vídeo de vendas, duração pelo preço do produto)
 
 Digite o número:
 ```
@@ -91,6 +91,8 @@ Resumo do que vou criar:
 ```
 
 #### VVV Completo (8 blocos)
+
+A duração sai do preço do produto ativo, pela tabela "Duração pelo preço" de `.claude/commands/Skill VSL/skills/vsl-video-vendas/SKILL.md` (até R$ 97, cerca de 6 minutos ou sem VSL; R$ 98 a R$ 297, 15 a 30 minutos; até R$ 2.500, até 1 hora; acima de R$ 3.800, o vídeo leva para uma call). Mostre a faixa no resumo antes de gerar.
 
 1. Abertura: gancho sem pergunta, premissa forte
 2. Conexão: história que gera identificação
