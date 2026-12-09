@@ -98,6 +98,8 @@ Nomes da tabela: os campos de vídeo, `spend`, `impressions`, `inline_link_click
 - Mais precisa que Pixel sozinho
 - Configurar via plataforma (Hotmart, Kiwify fazem automaticamente)
 
+**Vendas do checkout contra compras da Meta:** antes de pausar, reduzir ou escalar por custo, as skills de tráfego conferem as vendas que entraram na Hotmart ou na Kiwify. Regra completa (fontes, corte de 80%, Pix e boleto pendentes): `references/conferir-vendas-checkout.md`.
+
 ## Segurança em Tráfego Pago
 
 - Começar com orçamento baixo e escalar gradualmente

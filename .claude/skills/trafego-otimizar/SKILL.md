@@ -358,6 +358,8 @@ Se não bater além da tolerância, **não diagnosticar**: avisar a divergência
 
 **4. Descoberta de campos.** Antes de montar a consulta de insights, confirmar quais campos a conta expõe (ver §3.5). Nunca pedir um campo sem saber se existe; nunca cair em campo substituto sem avisar.
 
+**5. Vendas no checkout (só campanha de venda, antes de recomendar pausar, desligar ou reduzir por custo).** Siga `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`: compare as compras da Meta com as vendas que entraram na Hotmart ou na Kiwify (pelo `.env`, pelo Claude in Chrome ou perguntando ao aluno). Cobertura abaixo de 80%: a Meta conta menos, e a decisão por custo usa o custo real do checkout. Acima de 120%: conferir Pix ou boleto pendentes e deduplicação antes de confiar no custo da Meta. Sem conferência possível, seguir com o aviso no topo.
+
 **Saída deste passo:** um bloco `confiabilidade_do_dado` (ver YAML §13) com `nivel: alta | media | baixa` e os motivos. Se `media` ou `baixa`, a skill diagnostica mesmo assim, mas **rebaixa CPA/CPL a secundário** e decide por ROAS + métricas leading, deixando o aviso explícito no topo da narrativa.
 
 ---
@@ -807,6 +809,8 @@ Na campanha "X" (CBO), o conjunto "V" lucra e o "Q" queima. Sem mexer no orçame
 ---
 
 ## 7. Regras de decisão. Pausar
+
+> **Checkout antes de pausar por custo (Passo 0.8, item 5):** nenhuma pausa ou redução por CPA, ROAS ou lucro sai sem a conferência com o checkout (`.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`). Com cobertura abaixo de 80%, o custo que decide é o do checkout.
 
 > **Filtro de lucro (§3.6):** pausa por **dinheiro** (CPA/conversão ruins) só vale na **zona vermelha** (lucro/dia negativo). Campanha em zona amarela (acima da meta de CPA mas ainda lucrativa) não se pausa por custo: se otimiza. As pausas por **criativo/saturação/saúde** abaixo continuam valendo independentemente da zona, porque tratam de causa, não de custo.
 
