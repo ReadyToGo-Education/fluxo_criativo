@@ -53,6 +53,11 @@ Quando o usuário colar um Pixel novo, valide que tem só dígitos e entre 15 e 
 **Pergunta 4. Quer adicionar Conversions API server-side?**
 1. Não, só o pixel no navegador (padrão pra começar)
 2. Sim, tenho Access Token
+3. Quero o rastreamento completo no servidor (a venda aprovada vai da Hotmart direto para a Meta)
+
+Se 3, seguir o `/rastreamento-servidor`: ele começa pelos pré-requisitos (domínio próprio, conta na Cloudflare) e o custo de cada um. Quando ele estiver ligado, a página **não dispara Purchase** no navegador (Tipo 3 fica só com PageView) e não recebe o trecho de rastreio da regra de rastreio, porque o script do robô já faz isso.
+
+Para quem roda anúncio, tem domínio próprio e vende na Hotmart, recomendar a opção 3 ao apresentar a pergunta.
 
 Se 2, peça o Access Token e o Test Event Code (opcional). Salve no `.env` como `META_PIXEL_CAPI_TOKEN` e `META_PIXEL_TEST_EVENT_CODE`. Confirme antes que o `.env` está no `.gitignore` (token é sensível). Se já houver valores nessas chaves, mostre os atuais e pergunte se quer sobrescrever.
 
@@ -107,7 +112,9 @@ if (f) f.addEventListener('submit', function(){ fbq('track', 'Lead'); });
 ```
 
 **Tipo 3. Página de obrigado de venda**
-Adicione abaixo do `PageView`:
+**A compra sai de uma fonte só.** Antes de gerar, pergunte se a compra já chega à Meta por outro caminho: o pixel configurado no produto da Hotmart ou da Kiwify, ou o `/rastreamento-servidor`. Se chega, a página fica só com o `PageView`: disparar Purchase também aqui conta a venda em dobro. Lembre ainda que a página de obrigado pode abrir para quem gerou Pix ou boleto e não pagou, e a Meta conta essa compra que não existiu.
+
+Só sem nenhuma outra fonte, adicione abaixo do `PageView`:
 ```html
 <script>fbq('track', 'Purchase', {value: 0.00, currency: 'BRL'});</script>
 ```
