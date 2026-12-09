@@ -178,6 +178,8 @@ Com qualquer outro modo, ou sem modo, siga o passo 8.
 
 ### 8. Exibir o prompt no chat
 
+**Antes deste passo, leia `.claude/rules/imagem/modo-de-imagem.md` e o `IMAGEM_MODO` do `.env`.** Com `codex`, gere a imagem pela skill `gerar-imagens-gpt` com o prompt salvo, grave em `meus-produtos/{ativo}/entregas/furadeira/furadeira.png` e siga direto para a conferência da imagem, sem exibir o prompt para colar. Com `openrouter`, `manual` ou vazio, siga este passo como está. Se o produto tiver design system (`.claude/rules/design/design-system-do-produto.md`), as cores dele entram no prompt antes de salvar.
+
 > **OBRIGATÓRIO.** Exibir o prompt completo no chat imediatamente após salvar o arquivo. Não pule este passo. Não substitua o conteúdo por um link para o arquivo. O aluno precisa ver o texto aqui para copiar sem abrir nada.
 
 Mostre o prompt em inglês completo no chat (sem o bloco de código markdown — direto, pronto pra copiar):

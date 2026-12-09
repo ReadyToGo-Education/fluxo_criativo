@@ -1,3 +1,10 @@
+---
+paths:
+  - "meus-produtos/**/entregas/criativos/**"
+  - "meus-produtos/**/entregas/conteudo-social/**"
+  - "meus-produtos/**/entregas/furadeira/**"
+---
+
 # Modo de Imagem: como o Severino gera as imagens
 
 > Vale para todo fluxo que termina numa imagem: criativo estático (29 formatos), carrossel, imagem da Furadeira, banner, imagens de página.

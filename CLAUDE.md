@@ -429,6 +429,10 @@ Para todo outro HTML (páginas de vendas, captura, obrigado, low ticket), execut
 
 Proibido criar CSS ou componentes que não estejam nos arquivos de referência.
 
+**Material com design fora do HTML e imagens (regras lidas sob demanda):**
+- Antes de gerar criativo, carrossel, banner, imagem da Furadeira, apresentação ou material didático, leia `.claude/rules/design/design-system-do-produto.md` e siga a ordem dele.
+- Antes de perguntar como gerar uma imagem (ou de entregar um prompt para colar), leia `.claude/rules/imagem/modo-de-imagem.md` e o `IMAGEM_MODO` do `.env`.
+
 ---
 
 ## TRÁFEGO PAGO (META ADS)

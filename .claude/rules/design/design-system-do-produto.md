@@ -1,3 +1,12 @@
+---
+paths:
+  - "meus-produtos/**/design-system.md"
+  - "meus-produtos/**/entregas/paginas/**"
+  - "meus-produtos/**/entregas/criativos/**"
+  - "meus-produtos/**/entregas/conteudo-social/**"
+  - "meus-produtos/**/entregas/furadeira/**"
+---
+
 # Design System do Produto
 
 > Vale para todo material com design: página (vendas, captura, obrigado, low ticket), criativo, carrossel, banner, apresentação, material didático e e-book.

@@ -216,6 +216,8 @@ ChatGPT (grátis) ou direto pela API (tem custo, salva o arquivo automático).
 Digite o número:
 ```
 
+**Design system do produto:** em qualquer sub-skill, antes de montar o prompt da imagem, leia `.claude/rules/design/design-system-do-produto.md` e acrescente as cores e o estilo do produto à descrição visual, se ele tiver um.
+
 **Modo de imagem:** em qualquer sub-skill, antes do passo "Como você quer gerar a imagem?", leia o `IMAGEM_MODO` e siga `.claude/rules/imagem/modo-de-imagem.md`. Com o modo definido, a pergunta não aparece e a imagem sai pelo caminho escolhido.
 
 ### 3. Roteamento
