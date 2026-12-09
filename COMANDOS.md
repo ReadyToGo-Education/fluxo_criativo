@@ -142,6 +142,14 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 - `/configurar-zapi`. Guia para criar conta na Z-API, configurar uma instância e conectar o WhatsApp para envio de mensagens automatizadas.
 - `/tutorial-ferramentas`. Gera a Trilha de Ferramentas do workshop em HTML.
 
+## Fluxo Copia e Cola 2026
+
+- `/fluxo-copia-e-cola-2026:apresentacao-que-fecha`. Monta a apresentação de fechamento em 9 partes da sessão estratégica (high ticket em call), com diagnóstico em PDF e as palavras do cliente. Por Rodrigo Haertel.
+- `/fluxo-copia-e-cola-2026:depoimentos`. Formulário de feedback com presente liberado depois da garantia. Por Lucíola Dutra.
+- `/fluxo-copia-e-cola-2026:fabrica-de-conteudo`. Transforma uma ideia num texto-mãe e, pela Mandala, em cerca de 20 peças (Reels, carrossel, estático), com quadro de acompanhamento. Por Felipe Ferreira.
+- `/fluxo-copia-e-cola-2026:roteiro-aula-que-vende`. Aula que Vende no lugar da VSL. Por Daniel Repsold.
+- `/fluxo-copia-e-cola-2026:youtube-que-vende`. YouTube como canal de vendas em 7 modos. Por Gabriel Vilas Boas.
+
 ## Agentes Especialistas (tarefas completas)
 
 - `estrategista-de-produto`. Agente orquestrador de concepção de produto VTSD.

@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A apresentação que fecha</title>
+<style>
+/* ==========================================================================
+   A APRESENTAÇÃO QUE FECHA
+   Arquivo único, sem dependências externas. Abre direto do disco no Chrome.
+   1) Sala de comando: onde a pessoa digita os dados.
+   2) Apresentar: palco 1920x1080 escalado para caber na janela.
+   ========================================================================== */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  background:#eef0f4;color:#1b1d22;font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* ---------- Sala de comando: topo ---------- */
+#sala{min-height:100%;display:flex;flex-direction:column}
+.topo{background:#fff;border-bottom:1px solid #dde1e8;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.topo h1{font-size:18px;font-weight:800;letter-spacing:-.01em;margin-right:auto;display:flex;align-items:baseline;gap:10px}
+.topo h1 small{font-size:12px;font-weight:500;color:#6b7280}
+.credito{margin-top:14px;padding-top:12px;border-top:1px solid #dde1e8;font-size:12.5px;color:#6b7280}
+.credito b{color:#1f2430}
+.credito a{color:inherit;font-weight:700}
+#salvo{font-size:12px;color:#1a8f5a;opacity:0;transition:opacity .4s;min-width:44px}
+#salvo.on{opacity:1}
+.bt{border:1px solid #cfd5df;background:#fff;border-radius:9px;padding:8px 13px;font-size:13.5px;font-weight:600;transition:background .15s,border-color .15s}
+.bt:hover{background:#f3f5f9;border-color:#b8c0cd}
+.bt.perigo{color:#b3261e}
+.bt.principal{background:#1b1d22;color:#fff;border-color:#1b1d22;padding:11px 26px;font-size:16px;border-radius:11px}
+.bt.principal:hover{background:#2f5bea;border-color:#2f5bea}
+.bt.pequeno{padding:4px 10px;font-size:12.5px;font-weight:500}
+
+/* ---------- Sala de comando: corpo em três colunas ---------- */
+.corpo{flex:1;display:grid;grid-template-columns:250px minmax(340px,1fr) minmax(360px,520px);gap:20px;padding:20px;align-items:start;max-width:1560px;width:100%;margin:0 auto}
+.lateral{background:#fff;border:1px solid #dde1e8;border-radius:14px;padding:8px;position:sticky;top:78px}
+.lateral button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;font-size:14px}
+.lateral button:hover{background:#f3f5f9}
+.lateral button.ativo{background:#1b1d22;color:#fff}
+.lateral .num{width:22px;font-size:12px;font-weight:700;opacity:.55;text-align:center;flex:none}
+.lateral .nome{flex:1}
+.lateral .bola{width:10px;height:10px;border-radius:50%;border:2px solid #c3c9d4;flex:none}
+.lateral .bola.cheia{background:#1fa971;border-color:#1fa971}
+.lateral hr{border:0;border-top:1px solid #e6e9ef;margin:6px 8px}
+
+.painel-form{background:#fff;border:1px solid #dde1e8;border-radius:14px;padding:24px 26px 30px}
+.painel-form h2{font-size:22px;letter-spacing:-.01em}
+.dica{background:#f4f6fb;border-left:4px solid #2f5bea;border-radius:8px;padding:10px 14px;margin:12px 0 20px;font-size:14px;color:#3b4252}
+#avisoExemplo{background:#fff6dc;border:1px solid #ecd28a;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.campo{display:block;margin-bottom:14px}
+.campo>span{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:#30343c}
+.campo input[type=text],.campo input[type=number],.campo textarea,.campo select{width:100%;border:1px solid #cfd5df;border-radius:9px;padding:9px 12px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.campo textarea{resize:vertical;min-height:62px}
+.campo input:focus,.campo textarea:focus,.campo select:focus{border-color:#2f5bea;box-shadow:0 0 0 3px rgba(47,91,234,.15)}
+.campo input::placeholder,.campo textarea::placeholder{color:#a3a9b5}
+.campo input[type=color]{width:64px;height:38px;border:1px solid #cfd5df;border-radius:9px;padding:3px;background:#fff}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.subtitulo{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;font-weight:700;margin:22px 0 10px;padding-top:16px;border-top:1px solid #e6e9ef;display:flex;justify-content:space-between;align-items:center}
+.subtitulo:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+.calc{background:#f4f6fb;border-radius:9px;padding:10px 14px;margin-bottom:14px;font-size:14px;display:flex;justify-content:space-between;gap:12px}
+.calc b{font-size:16px}
+.nota{font-size:13px;color:#6b7280;margin:-4px 0 14px}
+.foto-linha{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.foto-linha .previa{width:56px;height:56px;border-radius:50%;background:#e6e9ef center/cover no-repeat;flex:none;border:1px solid #cfd5df}
+
+/* ---------- Miniatura ao vivo ---------- */
+.previa-caixa{position:sticky;top:78px}
+.previa-caixa h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;margin-bottom:8px;display:flex;justify-content:space-between}
+.mini{width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;border-radius:12px;background:#d9dde5;box-shadow:0 10px 30px rgba(20,24,40,.16)}
+.mini .palco{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--s,.25))}
+.mini .vazio{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#6b7280;font-size:14px}
+.previa-caixa p{font-size:13px;color:#6b7280;margin-top:10px}
+
+/* ---------- Caixa de colar dados ---------- */
+dialog{border:0;border-radius:16px;padding:24px;width:min(680px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.35);margin:auto}
+dialog::backdrop{background:rgba(15,18,28,.55)}
+dialog h2{font-size:20px;margin-bottom:6px}
+dialog textarea{width:100%;height:260px;border:1px solid #cfd5df;border-radius:10px;padding:12px;font-family:Consolas,Menlo,monospace;font-size:13px;margin:12px 0}
+dialog .erro{color:#b3261e;font-size:14px;min-height:20px}
+dialog .acoes{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+
+@media (max-width:1150px){
+  .corpo{grid-template-columns:220px 1fr}
+  .previa-caixa{grid-column:1/-1;position:static;max-width:560px}
+}
+@media (max-width:720px){
+  .corpo{grid-template-columns:1fr}
+  .lateral{position:static}
+  .dupla{grid-template-columns:1fr}
+}
+
+/* ==========================================================================
+   MODO APRESENTAR
+   ========================================================================== */
+#apresentar{position:fixed;inset:0;background:#07080a;z-index:50;overflow:hidden;cursor:pointer}
+#apresentar .palco{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1))}
+#ajudaTeclas{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.6);padding:8px 16px;border-radius:99px;font-size:13px;transition:opacity .8s;pointer-events:none;white-space:nowrap}
+#ajudaTeclas.some{opacity:0}
+
+/* ---------- Palco: variáveis de tema e das duas cores do usuário ---------- */
+.palco{--c1:#1fb6a6;--c2:#f2b84b;--sobre1:#fff;
+  --fundo:#0c0f14;--texto:#f5f2ec;--suave:rgba(245,242,236,.68);--linha:rgba(255,255,255,.14);--cartao:rgba(255,255,255,.055);
+  width:1920px;height:1080px;position:relative;overflow:hidden;background:var(--fundo);color:var(--texto);
+  font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;line-height:1.2}
+.palco.claro{--fundo:#f7f5f0;--texto:#15171c;--suave:rgba(21,23,28,.66);--linha:rgba(0,0,0,.13);--cartao:rgba(255,255,255,.75)}
+
+/* ---------- Slide: base e transição ---------- */
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:110px 140px 130px;
+  background:
+    radial-gradient(900px 700px at 92% 4%, color-mix(in srgb,var(--c1) 24%,transparent), transparent 70%),
+    radial-gradient(800px 600px at 0% 100%, color-mix(in srgb,var(--c2) 15%,transparent), transparent 70%),
+    var(--fundo);
+  opacity:0;visibility:hidden;transform:translateX(60px) scale(.985);
+  transition:opacity .65s ease,transform .75s cubic-bezier(.2,.7,.2,1),visibility 0s .65s}
+.slide.passou{transform:translateX(-60px) scale(.985)}
+.slide.ativo{opacity:1;visibility:visible;transform:none;transition:opacity .65s ease,transform .75s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.slide.centro{align-items:center;text-align:center}
+.slide.centro .miolo{display:flex;flex-direction:column;align-items:center}
+.miolo{width:100%}
+.rodape{position:absolute;left:140px;bottom:52px;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--suave);font-weight:600}
+
+/* ---------- Tipografia dos slides ---------- */
+.etq{font-size:27px;letter-spacing:.22em;text-transform:uppercase;color:var(--c1);font-weight:700;margin-bottom:34px}
+.t-xl{font-size:150px;line-height:1.02;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.t-l{font-size:112px;line-height:1.06;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.t-m{font-size:76px;line-height:1.08;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.sub{font-size:46px;line-height:1.32;color:var(--suave);margin-top:40px;max-width:1350px;text-wrap:pretty}
+.dest{color:var(--c1);font-weight:700}
+.linha-fina{font-size:28px;color:var(--suave);margin-top:56px}
+.risco{width:220px;height:10px;border-radius:9px;background:linear-gradient(90deg,var(--c1),var(--c2));margin-top:44px;transform-origin:center}
+
+/* ---------- Animações: palavra por palavra, entradas e passos ---------- */
+@keyframes sobe{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
+.pl{display:inline-block;opacity:0}
+.ent{opacity:0}
+.slide.ativo .pl{animation:sobe .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*75ms + 250ms)}
+.slide.ativo .ent{animation:sobe .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,.7s)}
+[data-passo]{opacity:0;transform:translateY(34px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+[data-passo].on{opacity:1;transform:none}
+/* Versão parada, usada na miniatura e na impressão: tudo revelado */
+.estatico .slide{opacity:1;visibility:visible;transform:none;transition:none}
+.estatico .pl,.estatico .ent{opacity:1;animation:none!important;transform:none}
+.estatico [data-passo]{opacity:1;transform:none;transition:none}
+
+/* ---------- Número que assusta ---------- */
+.rotulo-num{font-size:40px;color:var(--suave);font-weight:600;max-width:1300px}
+.numerao{font-size:380px;line-height:1;font-weight:800;letter-spacing:-.05em;margin:10px 0 20px;
+  background:linear-gradient(120deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.fonte{font-size:24px;color:var(--suave);margin-top:34px;letter-spacing:.04em}
+
+/* ---------- Depoimento ---------- */
+.dep{display:grid;grid-template-columns:380px 1fr;gap:100px;align-items:center}
+.dep.sem-foto{grid-template-columns:1fr}
+.dep .foto{width:380px;height:380px;border-radius:50%;background:center/cover no-repeat;border:8px solid var(--c1);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.dep .aspas{font-size:220px;line-height:.6;color:var(--c1);font-family:Georgia,"Times New Roman",serif;height:110px}
+.dep blockquote{font-size:60px;line-height:1.26;font-weight:600;letter-spacing:-.01em;text-wrap:pretty}
+.dep .quem{margin-top:44px;font-size:38px;font-weight:800}
+.dep .onde{font-size:30px;color:var(--suave);margin-top:6px}
+
+/* ---------- Solução ---------- */
+.tres{margin-top:56px;border-top:1px solid var(--linha)}
+.tr{display:grid;grid-template-columns:330px 1fr;gap:40px;align-items:baseline;padding:30px 0;border-bottom:1px solid var(--linha)}
+.tr span{font-size:27px;letter-spacing:.2em;text-transform:uppercase;color:var(--c1);font-weight:700}
+.tr p{font-size:46px;line-height:1.22;font-weight:600}
+
+/* ---------- Jornada ---------- */
+.trilha{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:26px;margin-top:64px}
+.etapa{background:var(--cartao);border:1px solid var(--linha);border-radius:28px;padding:36px 30px 40px;min-height:330px;hyphens:auto;overflow-wrap:break-word}
+.etapa .n{width:74px;height:74px;border-radius:50%;background:var(--c1);color:var(--sobre1);display:grid;place-items:center;font-size:34px;font-weight:800;margin-bottom:30px}
+.etapa h3{font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.etapa p{font-size:28px;line-height:1.3;color:var(--suave);margin-top:14px}
+.trilha.n5 .etapa h3{font-size:31px}.trilha.n5 .etapa p{font-size:25px}
+.trilha.n6 .etapa{padding:30px 22px 34px}.trilha.n6 .etapa h3{font-size:25px}.trilha.n6 .etapa p{font-size:22px}
+
+/* ---------- O que entrego ---------- */
+.grupos{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:30px;margin-top:60px}
+.grupo{background:var(--cartao);border:1px solid var(--linha);border-radius:30px;padding:44px 40px;min-height:440px}
+.grupo.forte{border:3px solid var(--c1);background:color-mix(in srgb,var(--c1) 12%,var(--cartao))}
+.grupo h3{font-size:27px;letter-spacing:.18em;text-transform:uppercase;color:var(--c1);font-weight:700;margin-bottom:30px}
+.grupo li{list-style:none;font-size:36px;line-height:1.25;font-weight:600;padding:18px 0;border-top:1px solid var(--linha)}
+
+/* ---------- Perguntas ---------- */
+.interroga{font-size:150px;font-weight:800;line-height:1;color:var(--c1);margin-bottom:26px}
+
+/* ---------- Custo de deixar como está (cor de alerta) ---------- */
+.slide.alerta{--suave:rgba(255,255,255,.82);--linha:rgba(255,255,255,.25);color:#fff;
+  background:radial-gradient(1000px 700px at 90% 0%,rgba(255,150,90,.28),transparent 70%),linear-gradient(135deg,#4d0a0a,#a3211a 70%,#c23a24)}
+.slide.alerta .etq{color:#ffd0c4}
+.slide.alerta .rodape{color:rgba(255,255,255,.7)}
+.custo-mes{font-size:64px;font-weight:600;margin-top:50px}
+.custo-mes b{font-weight:800}
+.custo-ano{display:flex;align-items:baseline;gap:30px;margin-top:6px;flex-wrap:wrap}
+.custo-ano b{font-size:250px;line-height:1.05;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.custo-ano span{font-size:60px;font-weight:600;color:var(--suave)}
+
+/* ---------- Garantia ---------- */
+.duas{display:grid;grid-template-columns:480px 1fr;gap:110px;align-items:center}
+.selo{width:460px;height:460px;border-radius:50%;border:10px solid var(--c1);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 18px color-mix(in srgb,var(--c1) 14%,transparent),0 30px 90px color-mix(in srgb,var(--c1) 30%,transparent)}
+.selo b{font-size:200px;line-height:.95;font-weight:800;letter-spacing:-.04em}
+.selo span{font-size:32px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--suave);margin-top:6px}
+.checks li{list-style:none;font-size:46px;line-height:1.22;font-weight:600;padding:26px 0 26px 84px;position:relative;border-bottom:1px solid var(--linha)}
+.checks li::before{content:"";position:absolute;left:0;top:26px;width:54px;height:54px;border-radius:50%;background:var(--c1)}
+.checks li::after{content:"";position:absolute;left:19px;top:38px;width:14px;height:25px;border:solid var(--sobre1);border-width:0 6px 6px 0;transform:rotate(45deg)}
+
+/* ---------- Investimento e condição ---------- */
+.contas{margin-top:20px;max-width:1500px}
+.conta{display:flex;justify-content:space-between;align-items:baseline;gap:40px;padding:28px 0;border-bottom:1px solid var(--linha)}
+.conta span{font-size:40px;color:var(--suave);font-weight:600}
+.conta b{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums}
+.conta.total{border-bottom:0;padding-top:40px}
+.conta.total span{font-size:44px;color:var(--texto)}
+.conta.total b{font-size:150px;line-height:1;letter-spacing:-.035em;background:linear-gradient(120deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.caixa-cond{border:3px solid var(--c1);border-radius:36px;padding:26px 56px 36px;background:color-mix(in srgb,var(--c1) 9%,transparent);box-shadow:0 30px 100px color-mix(in srgb,var(--c1) 22%,transparent)}
+.caixa-cond .contas{margin-top:0;max-width:none}
+.validade{font-size:34px;color:var(--suave);margin-top:34px}
+.pilula{display:inline-block;margin-left:24px;background:var(--c2);color:#1a1300;font-weight:800;font-size:30px;padding:10px 26px;border-radius:99px}
+.assina{font-size:38px;font-weight:700;margin-top:60px}
+.assina small{display:block;font-size:26px;font-weight:500;color:var(--suave);margin-top:6px;letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------- Barra de progresso e contador ---------- */
+.barra{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--linha);z-index:3}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .6s ease}
+.contador{position:absolute;right:60px;bottom:48px;font-size:22px;color:var(--suave);z-index:3;font-variant-numeric:tabular-nums;letter-spacing:.08em;mix-blend-mode:difference;color:#bbb}
+
+/* ==========================================================================
+   VISUAL 2: fundo com malha, etiquetas em pílula, cartões com relevo
+   ========================================================================== */
+.palco{--sombra:0 30px 80px rgba(0,0,0,.38)}
+.palco.claro{--sombra:0 26px 70px rgba(30,34,48,.13)}
+.slide{padding:100px 130px 130px;
+  background:
+    radial-gradient(1100px 820px at 96% -6%, color-mix(in srgb,var(--c1) 30%,transparent), transparent 68%),
+    radial-gradient(900px 700px at -4% 106%, color-mix(in srgb,var(--c2) 22%,transparent), transparent 68%),
+    radial-gradient(700px 500px at 60% 120%, color-mix(in srgb,var(--c1) 12%,transparent), transparent 70%),
+    var(--fundo)}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--linha) 1px,transparent 1px),linear-gradient(90deg,var(--linha) 1px,transparent 1px);
+  background-size:96px 96px;opacity:.5;
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 30%,#000 100%);mask-image:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 30%,#000 100%)}
+.miolo{position:relative;z-index:1}
+.rodape{left:130px;display:flex;align-items:center;gap:16px;z-index:2}
+.rodape::before{content:"";width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.barra{height:8px}
+.etq{display:inline-flex;align-items:center;gap:14px;font-size:24px;letter-spacing:.18em;padding:11px 28px 11px 22px;border-radius:99px;
+  border:2px solid color-mix(in srgb,var(--c1) 45%,transparent);background:color-mix(in srgb,var(--c1) 11%,transparent);margin-bottom:30px}
+.etq::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c1);flex:none}
+.risco{width:170px;height:8px}
+.t-xl{font-size:158px;letter-spacing:-.04em}
+
+/* Capa e fecho: anéis de fundo */
+.slide[data-id="capa"]::after,.slide[data-id="fecho"]::after{content:"";position:absolute;width:1300px;height:1300px;border-radius:50%;right:-520px;top:50%;transform:translateY(-50%);pointer-events:none;
+  background:repeating-radial-gradient(circle,transparent 0 88px,color-mix(in srgb,var(--c1) 30%,transparent) 88px 91px);
+  -webkit-mask-image:radial-gradient(circle,#000 20%,transparent 70%);mask-image:radial-gradient(circle,#000 20%,transparent 70%)}
+.slide[data-id="fecho"]::after{right:auto;left:50%;transform:translate(-50%,-50%);width:1700px;height:1700px;opacity:.55}
+.slide[data-id="capa"] .t-xl{max-width:1250px}
+.slide[data-id="capa"] .sub{font-size:52px}
+
+/* Número: o número de um lado, a explicação do outro */
+.slide[data-id="numero"] .miolo{display:grid;grid-template-columns:auto minmax(0,auto);justify-content:center;column-gap:100px;align-items:center}
+.slide[data-id="numero"] .sub{max-width:900px}
+.slide[data-id="numero"] .numerao{grid-column:1;grid-row:1 / span 3;margin:0;white-space:nowrap;filter:drop-shadow(0 26px 50px color-mix(in srgb,var(--c1) 30%,transparent))}
+.slide[data-id="numero"] .rotulo-num{grid-column:2;align-self:end;font-size:46px;font-weight:800;color:var(--texto);letter-spacing:-.01em}
+.slide[data-id="numero"] .sub{grid-column:2;font-size:54px;line-height:1.24;margin-top:18px;border-left:10px solid var(--c1);padding-left:40px}
+.slide[data-id="numero"] .fonte{grid-column:2;align-self:start;margin-top:30px;padding-left:50px}
+
+/* Depoimento */
+.dep blockquote{font-size:62px}
+.dep.sem-foto{background:var(--cartao);border:1px solid var(--linha);border-radius:44px;padding:70px 90px 76px;box-shadow:var(--sombra);backdrop-filter:blur(8px)}
+
+/* Solução: três faixas em cartão */
+.tres{border-top:0;margin-top:44px}
+.tr{background:var(--cartao);border:1px solid var(--linha);border-radius:30px;padding:34px 46px;margin-top:20px;align-items:center;grid-template-columns:300px 1fr;box-shadow:var(--sombra);backdrop-filter:blur(8px)}
+.tr span{font-size:25px}
+.tr p{font-size:44px}
+
+/* Jornada: cartões maiores, ligados por uma linha */
+.trilha{position:relative;gap:30px;margin-top:70px}
+.trilha::before{content:"";position:absolute;left:70px;right:70px;top:-26px;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--c1),var(--c2));opacity:.55}
+.etapa{border-radius:34px;padding:40px 34px 46px;min-height:430px;box-shadow:var(--sombra);backdrop-filter:blur(8px)}
+.etapa .n{width:86px;height:86px;border-radius:26px;background:linear-gradient(135deg,var(--c1),color-mix(in srgb,var(--c1) 55%,var(--c2)));font-size:40px;margin-bottom:34px;box-shadow:0 14px 34px color-mix(in srgb,var(--c1) 40%,transparent)}
+.etapa h3{font-size:44px}
+.etapa p{font-size:31px;line-height:1.32;margin-top:18px}
+.trilha.n5 .etapa h3{font-size:34px}.trilha.n5 .etapa p{font-size:27px}
+.trilha.n6 .etapa h3{font-size:27px}.trilha.n6 .etapa p{font-size:23px}
+
+/* Entrega */
+.grupos{gap:34px;margin-top:52px}
+.grupo{border-radius:36px;padding:46px 44px 40px;min-height:500px;box-shadow:var(--sombra);backdrop-filter:blur(8px)}
+.grupo.forte{border:0;background:linear-gradient(150deg,var(--c1),color-mix(in srgb,var(--c1) 62%,#000));color:var(--sobre1);box-shadow:0 34px 90px color-mix(in srgb,var(--c1) 45%,transparent)}
+.grupo.forte h3{color:var(--sobre1);opacity:.85}
+.grupo.forte li{border-top-color:color-mix(in srgb,var(--sobre1) 28%,transparent)}
+.grupo li{font-size:38px;padding:22px 0}
+
+/* Perguntas: o sinal dentro de um selo */
+.interroga{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;font-size:120px;color:var(--sobre1);margin-bottom:46px;
+  background:linear-gradient(135deg,var(--c1),color-mix(in srgb,var(--c1) 50%,var(--c2)));box-shadow:0 0 0 22px color-mix(in srgb,var(--c1) 14%,transparent),0 30px 80px color-mix(in srgb,var(--c1) 40%,transparent)}
+
+/* Garantia: anel em degradê */
+.selo{border:14px solid transparent;background:linear-gradient(var(--fundo),var(--fundo)) padding-box,conic-gradient(from 200deg,var(--c1),var(--c2),var(--c1)) border-box;
+  box-shadow:0 0 0 26px color-mix(in srgb,var(--c1) 10%,transparent),0 34px 90px color-mix(in srgb,var(--c1) 32%,transparent)}
+.checks li{border-bottom:0;background:var(--cartao);border:1px solid var(--linha);border-radius:24px;margin-top:16px;padding:26px 30px 26px 104px;box-shadow:var(--sombra)}
+.checks li::before{left:28px}
+.checks li::after{left:47px}
+
+/* Investimento em cartão */
+.slide[data-id="invest"] .contas{background:var(--cartao);border:1px solid var(--linha);border-radius:40px;padding:22px 64px 40px;max-width:none;box-shadow:var(--sombra);backdrop-filter:blur(8px)}
+.conta span{font-size:42px}
+.conta b{font-size:70px}
+.conta.total b{font-size:170px}
+.caixa-cond{border-radius:40px;padding:22px 64px 40px;backdrop-filter:blur(8px)}
+.pilula{box-shadow:0 12px 30px color-mix(in srgb,var(--c2) 45%,transparent)}
+
+/* ==========================================================================
+   IMPRESSÃO: um slide por página, tudo revelado
+   ========================================================================== */
+#impressao{position:fixed;left:-30000px;top:0}
+#impressao.palco{height:auto;overflow:visible}
+#impressao .slide{position:relative;inset:auto;width:1920px;height:1080px;overflow:hidden;break-after:page;break-inside:avoid}
+@page{size:1920px 1080px;margin:0}
+@media print{
+  html,body{background:#fff;height:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #sala,#apresentar,dialog{display:none!important}
+  #impressao{position:static}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= SALA DE COMANDO ======================= -->
+<div id="sala">
+  <header class="topo">
+    <h1>A apresentação que fecha <small>sala de comando</small></h1>
+    <span id="salvo">salvo</span>
+    <button class="bt" data-acao="exemplo">Carregar exemplo</button>
+    <button class="bt" data-acao="salvar">Salvar arquivo</button>
+    <button class="bt" data-acao="abrir">Abrir arquivo</button>
+    <button class="bt" data-acao="colar">Colar dados</button>
+    <button class="bt" data-acao="imprimir">Imprimir em PDF</button>
+    <button class="bt perigo" data-acao="limpar">Limpar tudo</button>
+    <button class="bt principal" data-acao="apresentar">Apresentar</button>
+    <input type="file" id="arquivoJson" accept=".json,application/json" hidden>
+  </header>
+
+  <div class="corpo">
+    <nav class="lateral" id="lateral" aria-label="Partes da apresentação"></nav>
+
+    <main class="painel-form">
+      <div id="avisoExemplo" hidden>
+        <span>Dados de exemplo. Troque pelos seus antes de apresentar.</span>
+        <button class="bt pequeno" data-acao="esconderAviso">Já troquei</button>
+      </div>
+      <div id="form"></div>
+    </main>
+
+    <aside class="previa-caixa">
+      <h3><span>Miniatura ao vivo</span><span id="miniInfo"></span></h3>
+      <div class="mini" id="mini"></div>
+      <p>A miniatura mostra o slide do campo em que você está digitando. Na apresentação, os itens aparecem um de cada vez.</p>
+    </aside>
+  </div>
+</div>
+
+<!-- Caixa para colar o que uma IA gerar -->
+<dialog id="dlgColar">
+  <h2>Colar dados</h2>
+  <p>Cole aqui o texto que a IA gerou (começa com uma chave e termina com outra) e clique em Aplicar. O que não vier no texto fica com o valor padrão.</p>
+  <textarea id="txtColar" placeholder='{ "marca": { "negocio": "..." } }' spellcheck="false"></textarea>
+  <p class="erro" id="erroColar"></p>
+  <div class="acoes">
+    <button class="bt" data-acao="fecharColar">Cancelar</button>
+    <button class="bt principal" data-acao="aplicarColar">Aplicar</button>
+  </div>
+</dialog>
+
+<!-- ======================= MODO APRESENTAR ======================= -->
+<div id="apresentar" hidden>
+  <div class="palco" id="palco">
+    <div id="slides"></div>
+    <div class="barra"><i id="barraFill"></i></div>
+    <div class="contador" id="contador"></div>
+  </div>
+  <div id="ajudaTeclas">Seta para a direita avança · Seta para a esquerda volta · F tela cheia · Esc sai</div>
+</div>
+
+<!-- Área usada só na hora de imprimir -->
+<div id="impressao" class="palco estatico"></div>
+
+<script>
+/* ==========================================================================
+   MODELO DE DADOS (um único objeto, chaves em ASCII sem acento)
+
+   {
+     versao: 1,
+     exemplo: false,                       // true enquanto forem os dados de exemplo
+     marca:   { negocio, produto, apresentador, cor1: "#rrggbb", cor2: "#rrggbb", tema: "escuro" | "claro" },
+     cliente: { nome },
+     acordo:  { titulo, apoio },
+     numero:  { chamada, rotulo, valor, frase, fonte },          // valor é texto livre, ex.: "91%"
+     depoimentos: [ { foto, nome, cidade, frase } x3 ],          // foto é dataURL ou ""
+     solucao: { formato, metodo, resultado },
+     jornada: [ { nome, descricao } ],                           // de 3 a 6 etapas
+     entrega: { entrego: [3 textos], como: [3 textos], ganha: [3 textos] },
+     perguntas: { p1, p2 },
+     custo:   { frase, mensal },                                 // mensal é número; o ano é mensal x 12
+     garantia: { dias, itens: [3 textos] },
+     investimento: { pergunta, sinal, parcelas, valor_parcela }, // total = sinal + parcelas x valor_parcela
+     pacto:   { titulo, frase },
+     condicao: { sinal, parcelas, valor_parcela, validade },     // total calculado do mesmo jeito
+     fecho:   { frase, assinatura }
+   }
+
+   A importação aceita um JSON parcial: o que faltar recebe o valor padrão.
+   ========================================================================== */
+
+/* Dados gravados pela skill. Com eles, a apresentação já abre preenchida.
+   A skill troca a linha abaixo, inteira, por: var DADOS_INICIAIS = { ...os dados... }; */
+var DADOS_INICIAIS = null;
+/* Cada arquivo guarda os seus próprios dados no navegador */
+var CHAVE = 'apresentacao-que-fecha-v1' + (typeof location !== 'undefined' && location.protocol === 'file:' ? '|' + location.pathname : '');
+
+/* Dados em branco, com os textos padrão do roteiro */
+function vazio() {
+  return {
+    versao: 1,
+    exemplo: false,
+    marca: { negocio: '', produto: '', apresentador: '', cor1: '#1fb6a6', cor2: '#f2b84b', tema: 'escuro' },
+    cliente: { nome: '' },
+    acordo: { titulo: 'Acordo de Sinceridade', apoio: '' },
+    numero: { chamada: 'Quero te mostrar um número.', rotulo: '', valor: '', frase: '', fonte: '' },
+    depoimentos: [
+      { foto: '', nome: '', cidade: '', frase: '' },
+      { foto: '', nome: '', cidade: '', frase: '' },
+      { foto: '', nome: '', cidade: '', frase: '' }
+    ],
+    solucao: { formato: '', metodo: '', resultado: '' },
+    jornada: [ { nome: '', descricao: '' }, { nome: '', descricao: '' }, { nome: '', descricao: '' } ],
+    entrega: { entrego: ['', '', ''], como: ['', '', ''], ganha: ['', '', ''] },
+    perguntas: { p1: 'O que mais fez sentido para você?', p2: 'O que falta para você começar?' },
+    custo: { frase: '', mensal: 0 },
+    garantia: { dias: 0, itens: ['', '', ''] },
+    investimento: { pergunta: 'Quanto você está disposto a investir?', sinal: 0, parcelas: 0, valor_parcela: 0 },
+    pacto: { titulo: '', frase: '' },
+    condicao: { sinal: 0, parcelas: 0, valor_parcela: 0, validade: 'o final desta chamada de vídeo' },
+    fecho: { frase: '', assinatura: '' }
+  };
+}
+
+/* Exemplo embutido e neutro: mostra o formato e o tamanho de cada campo.
+   Os textos entre colchetes são trocados pelos dados reais do produto e do cliente. */
+function exemplo() {
+  return normalizar({
+    "versao": 1,
+    "exemplo": true,
+    "marca": {
+      "negocio": "Nome do seu negócio",
+      "produto": "Nome da sua mentoria ou serviço",
+      "apresentador": "Seu nome",
+      "cor1": "#1f3a5f",
+      "cor2": "#e0a13a",
+      "tema": "escuro"
+    },
+    "cliente": {
+      "nome": "Nome do cliente"
+    },
+    "acordo": {
+      "titulo": "Acordo de Sinceridade",
+      "apoio": "No fim desta conversa, você me diz sim ou não, e as duas respostas valem para mim."
+    },
+    "numero": {
+      "chamada": "Quero te mostrar um número.",
+      "rotulo": "[Quem é o seu cliente]",
+      "valor": "7 em 10",
+      "frase": "[o que esse número mostra sobre o problema dele].",
+      "fonte": "[De onde o número vem: pesquisa, órgão oficial ou levantamento próprio]"
+    },
+    "depoimentos": [
+      {
+        "foto": "",
+        "nome": "[Nome do cliente real]",
+        "cidade": "[Cidade, UF]",
+        "frase": "[Como eu estava antes]. Em [prazo], [resultado com número], e hoje [o que mudou na rotina]."
+      },
+      {
+        "foto": "",
+        "nome": "",
+        "cidade": "",
+        "frase": ""
+      },
+      {
+        "foto": "",
+        "nome": "",
+        "cidade": "",
+        "frase": ""
+      }
+    ],
+    "solucao": {
+      "formato": "[Formato]: [duração], [quantos encontros por semana], [individual ou em grupo].",
+      "metodo": "[Número] etapas: [etapa 1], [etapa 2], [etapa 3] e [etapa 4].",
+      "resultado": "Você [resultado do Quadro] em [prazo]."
+    },
+    "jornada": [
+      {
+        "nome": "[Etapa 1]",
+        "descricao": "[O que acontece nesta etapa, em até 15 palavras.]"
+      },
+      {
+        "nome": "[Etapa 2]",
+        "descricao": "[O que acontece nesta etapa, em até 15 palavras.]"
+      },
+      {
+        "nome": "[Etapa 3]",
+        "descricao": "[O que acontece nesta etapa, em até 15 palavras.]"
+      },
+      {
+        "nome": "[Etapa 4]",
+        "descricao": "[O que acontece nesta etapa, em até 15 palavras.]"
+      }
+    ],
+    "entrega": {
+      "entrego": [
+        "[Entregável 1]",
+        "[Entregável 2]",
+        "[Entregável 3]"
+      ],
+      "como": [
+        "[Ao vivo, por vídeo]",
+        "[Canal para dúvidas]",
+        "[Prazo de resposta]"
+      ],
+      "ganha": [
+        "[Ganho 1, com as palavras do cliente]",
+        "[Ganho 2]",
+        "[Ganho 3]"
+      ]
+    },
+    "perguntas": {
+      "p1": "O que mais fez sentido para você?",
+      "p2": "O que falta para você começar a mentoria?"
+    },
+    "custo": {
+      "frase": "[O que o cliente perde a cada mês parado, com as palavras dele.]",
+      "mensal": 3000
+    },
+    "garantia": {
+      "dias": 30,
+      "itens": [
+        "[O que a garantia devolve]",
+        "[Em que condição vale]",
+        "[Até quando pedir]"
+      ]
+    },
+    "investimento": {
+      "pergunta": "Quanto você está disposto a investir?",
+      "sinal": 1000,
+      "parcelas": 10,
+      "valor_parcela": 800
+    },
+    "pacto": {
+      "titulo": "Nosso pacto",
+      "frase": "Você [faz a sua parte toda semana], e eu [acompanho de perto, com prazo de resposta]."
+    },
+    "condicao": {
+      "sinal": 500,
+      "parcelas": 12,
+      "valor_parcela": 600,
+      "validade": "o final desta chamada de vídeo"
+    },
+    "fecho": {
+      "frase": "[Uma frase final curta, com o resultado e o prazo.]",
+      "assinatura": "Seu nome"
+    }
+  });
+}
+
+/* ==========================================================================
+   UTILITÁRIOS
+   ========================================================================== */
+function e(s) { // escapa texto para colocar dentro do HTML
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function t(s) { return String(s == null ? '' : s).trim(); }
+
+/* Formata em reais no padrão brasileiro, sem centavos quando o valor é redondo */
+function brl(n) {
+  n = Number(n) || 0;
+  var dec = Math.round(n * 100) % 100 === 0 ? 0 : 2;
+  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+/* Entende "1.500", "1500,50", "R$ 2.000" e devolve um número */
+function parseMoeda(str) {
+  var s = String(str == null ? '' : str).replace(/[^\d,.]/g, '');
+  if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  var n = Number(s);
+  return isFinite(n) && n > 0 ? n : 0;
+}
+
+function pegar(obj, caminho) {
+  return caminho.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, obj);
+}
+function definir(obj, caminho, valor) {
+  var ks = caminho.split('.'), ult = ks.pop();
+  var alvo = ks.reduce(function (o, k) { return o[k]; }, obj);
+  alvo[ult] = valor;
+}
+
+/* Mescla o que entrou com os padrões, respeitando o tipo de cada campo */
+function mesclar(pad, ent, chave) {
+  if (Array.isArray(pad)) {
+    var arr = Array.isArray(ent) ? ent : [];
+    var max = chave === 'jornada' ? 6 : pad.length;
+    var n = Math.max(pad.length, Math.min(arr.length, max));
+    var saida = [];
+    for (var i = 0; i < n; i++) saida.push(mesclar(pad[Math.min(i, pad.length - 1)], arr[i], ''));
+    return saida;
+  }
+  if (pad && typeof pad === 'object') {
+    var o = {}, src = (ent && typeof ent === 'object' && !Array.isArray(ent)) ? ent : {};
+    for (var k in pad) o[k] = mesclar(pad[k], src[k], k);
+    return o;
+  }
+  if (ent === undefined || ent === null) return pad;
+  if (typeof pad === 'number') return typeof ent === 'number' && isFinite(ent) ? Math.max(0, ent) : parseMoeda(ent);
+  if (typeof pad === 'boolean') return ent === true;
+  return typeof ent === 'object' ? pad : String(ent);
+}
+
+/* Recebe qualquer objeto (inclusive parcial) e devolve dados completos e válidos */
+function normalizar(entrada) {
+  var base = vazio();
+  var d = mesclar(base, entrada || {}, '');
+  d.versao = 1;
+  if (!/^#[0-9a-f]{6}$/i.test(d.marca.cor1)) d.marca.cor1 = base.marca.cor1;
+  if (!/^#[0-9a-f]{6}$/i.test(d.marca.cor2)) d.marca.cor2 = base.marca.cor2;
+  if (d.marca.tema !== 'claro') d.marca.tema = 'escuro';
+  d.depoimentos.forEach(function (p) { if (p.foto.indexOf('data:image/') !== 0) p.foto = ''; });
+  d.garantia.dias = Math.round(d.garantia.dias);
+  d.investimento.parcelas = Math.round(d.investimento.parcelas);
+  d.condicao.parcelas = Math.round(d.condicao.parcelas);
+  return d;
+}
+
+function totalDe(x) { return (Number(x.sinal) || 0) + (Number(x.parcelas) || 0) * (Number(x.valor_parcela) || 0); }
+
+/* Escolhe texto claro ou escuro para ficar legível em cima de uma cor */
+function sobreCor(hex) {
+  var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? '#111418' : '#ffffff';
+}
+
+/* ==========================================================================
+   MONTAGEM DOS SLIDES
+   Cada slide: { id, nome, html, passos, classe }. Parte vazia não gera slide.
+   ========================================================================== */
+
+/* Quebra o título em palavras para a entrada palavra por palavra */
+function pal(texto) {
+  return t(texto).split(/\s+/).map(function (w, i) {
+    return '<span class="pl" style="--i:' + i + '">' + e(w) + '</span>';
+  }).join(' ');
+}
+
+/* Linhas de sinal, parcelas e total (usadas no investimento e na condição) */
+function htmlContas(x) {
+  var h = '<div class="contas">';
+  if (x.sinal > 0) h += '<div class="conta ent" style="--d:.5s"><span>Sinal</span><b data-contar="' + x.sinal + '">' + brl(x.sinal) + '</b></div>';
+  if (x.parcelas > 0 && x.valor_parcela > 0) {
+    h += '<div class="conta ent" style="--d:.8s"><span>' + x.parcelas + (x.parcelas === 1 ? ' parcela de' : ' parcelas de') + '</span><b data-contar="' + x.valor_parcela + '">' + brl(x.valor_parcela) + '</b></div>';
+  }
+  h += '<div class="conta total ent" style="--d:1.2s"><span>Total</span><b data-contar="' + totalDe(x) + '">' + brl(totalDe(x)) + '</b></div></div>';
+  return h;
+}
+
+function montarSlides(d) {
+  var L = [], m = d.marca;
+  function add(id, nome, html, passos, classe) { L.push({ id: id, nome: nome, html: html, passos: passos || 0, classe: classe || '' }); }
+
+  /* 1. Acordo de sinceridade e capa */
+  if (t(d.acordo.titulo)) {
+    add('acordo', 'Acordo de sinceridade',
+      '<h1 class="t-xl">' + pal(d.acordo.titulo) + '</h1><div class="risco ent" style="--d:.8s"></div>' +
+      (t(d.acordo.apoio) ? '<p class="sub ent" style="--d:1.1s">' + e(d.acordo.apoio) + '</p>' : ''), 0, 'centro');
+  }
+  if (t(m.produto) || t(d.cliente.nome)) {
+    add('capa', 'Capa',
+      (t(m.negocio) ? '<div class="etq ent" style="--d:.1s">' + e(m.negocio) + '</div>' : '') +
+      '<h1 class="t-xl">' + pal(m.produto || m.negocio || 'Apresentação') + '</h1>' +
+      (t(d.cliente.nome) ? '<p class="sub ent" style="--d:.9s">Preparado para <span class="dest">' + e(d.cliente.nome) + '</span></p>' : '') +
+      (t(m.apresentador) ? '<p class="linha-fina ent" style="--d:1.2s">Apresentado por ' + e(m.apresentador) + '</p>' : ''), 0, 'sem-rodape');
+  }
+
+  /* 2. Um número que assusta */
+  if (t(d.numero.valor)) {
+    if (t(d.numero.chamada)) add('numch', 'Chamada do número', '<h1 class="t-l">' + pal(d.numero.chamada) + '</h1>', 0, 'centro');
+    add('numero', 'O número',
+      (t(d.numero.rotulo) ? '<p class="rotulo-num ent" style="--d:.1s">' + e(d.numero.rotulo) + '</p>' : '') +
+      '<div class="numerao ent" style="--d:.3s;font-size:' + (t(d.numero.valor).length <= 3 ? 400 : t(d.numero.valor).length <= 5 ? 310 : t(d.numero.valor).length <= 8 ? 220 : 150) + 'px" data-contar="livre">' + e(d.numero.valor) + '</div>' +
+      (t(d.numero.frase) ? '<p class="sub ent" style="--d:1.3s;margin-top:0">' + e(d.numero.frase) + '</p>' : '') +
+      (t(d.numero.fonte) ? '<p class="fonte ent" style="--d:1.6s">Fonte: ' + e(d.numero.fonte) + '</p>' : ''));
+  }
+
+  /* 3. Quem já fez a virada */
+  d.depoimentos.forEach(function (p, i) {
+    if (!t(p.frase)) return;
+    add('dep' + i, 'Depoimento ' + (i + 1),
+      '<div class="dep' + (p.foto ? '' : ' sem-foto') + '">' +
+      (p.foto ? '<div class="foto ent" style="--d:.2s;background-image:url(' + p.foto + ')"></div>' : '') +
+      '<div><div class="aspas ent" style="--d:.2s">&ldquo;</div>' +
+      '<blockquote class="ent" style="--d:.45s">' + e(p.frase) + '</blockquote>' +
+      (t(p.nome) ? '<div class="quem ent" style="--d:.9s">' + e(p.nome) + '</div>' : '') +
+      (t(p.cidade) ? '<div class="onde ent" style="--d:1s">' + e(p.cidade) + '</div>' : '') +
+      '</div></div>');
+  });
+
+  /* 4. A solução */
+  var sol = [['O formato', d.solucao.formato], ['O método', d.solucao.metodo], ['O resultado', d.solucao.resultado]].filter(function (x) { return t(x[1]); });
+  if (sol.length) {
+    add('solucao', 'A solução',
+      '<div class="etq">A solução</div><h1 class="t-l">' + pal(m.produto || 'A solução') + '</h1><div class="tres">' +
+      sol.map(function (x, i) { return '<div class="tr ent" style="--d:' + (0.7 + i * 0.3) + 's"><span>' + x[0] + '</span><p>' + e(x[1]) + '</p></div>'; }).join('') + '</div>');
+  }
+
+  /* 5. A jornada, revelada etapa por etapa */
+  var etapas = d.jornada.filter(function (x) { return t(x.nome); });
+  if (etapas.length) {
+    add('jornada', 'A jornada',
+      '<div class="etq">A jornada</div><h1 class="t-m">' + pal('O caminho, passo a passo') + '</h1>' +
+      '<div class="trilha n' + etapas.length + '" style="--n:' + etapas.length + '">' +
+      etapas.map(function (x, i) {
+        return '<div class="etapa" data-passo="' + (i + 1) + '"><div class="n">' + (i + 1) + '</div><h3>' + e(x.nome) + '</h3>' + (t(x.descricao) ? '<p>' + e(x.descricao) + '</p>' : '') + '</div>';
+      }).join('') + '</div>', etapas.length);
+  }
+
+  /* 6. O que entrego e o que a pessoa ganha, grupo a grupo */
+  var grupos = [['O que entrego', d.entrega.entrego, ''], ['Como entrego', d.entrega.como, ''], ['O que você ganha', d.entrega.ganha, ' forte']]
+    .map(function (g) { return [g[0], g[1].filter(t), g[2]]; }).filter(function (g) { return g[1].length; });
+  if (grupos.length) {
+    add('entrega', 'O que entrego',
+      '<div class="etq">A entrega</div><h1 class="t-m">' + pal('O que eu entrego e o que você ganha') + '</h1>' +
+      '<div class="grupos" style="--n:' + grupos.length + '">' +
+      grupos.map(function (g, i) {
+        return '<div class="grupo' + g[2] + '" data-passo="' + (i + 1) + '"><h3>' + g[0] + '</h3><ul>' + g[1].map(function (it) { return '<li>' + e(it) + '</li>'; }).join('') + '</ul></div>';
+      }).join('') + '</div>', grupos.length);
+  }
+
+  /* 7. Duas perguntas: quem fala é o cliente */
+  ['p1', 'p2'].forEach(function (k, i) {
+    if (t(d.perguntas[k])) add('perg' + (i + 1), 'Pergunta ' + (i + 1), '<div class="interroga ent" style="--d:.1s">?</div><h1 class="t-l">' + pal(d.perguntas[k]) + '</h1>', 0, 'centro');
+  });
+
+  /* 8. O custo de deixar como está */
+  if (d.custo.mensal > 0 || t(d.custo.frase)) {
+    add('custo', 'O custo de deixar como está',
+      '<div class="etq">O custo de deixar como está</div>' +
+      (t(d.custo.frase) ? '<h1 class="t-m">' + pal(d.custo.frase) + '</h1>' : '') +
+      (d.custo.mensal > 0
+        ? '<p class="custo-mes ent" style="--d:1.2s"><b>' + brl(d.custo.mensal) + '</b> por mês</p>' +
+          '<div class="custo-ano ent" style="--d:1.6s"><b data-contar="' + (d.custo.mensal * 12) + '">' + brl(d.custo.mensal * 12) + '</b><span>por ano</span></div>'
+        : ''), 0, 'alerta');
+  }
+
+  /* 9. Decisão, garantia, investimento, pacto, condição e fecho */
+  if (t(d.investimento.pergunta)) add('decisao', 'Pergunta de decisão', '<h1 class="t-l">' + pal(d.investimento.pergunta) + '</h1>', 0, 'centro');
+
+  var itens = d.garantia.itens.filter(t);
+  if (d.garantia.dias > 0 || itens.length) {
+    var lista = '<div><div class="etq">Garantia</div><h1 class="t-m">' + pal('Você decide com segurança') + '</h1><ul class="checks" style="margin-top:40px">' +
+      itens.map(function (it, i) { return '<li data-passo="' + (i + 1) + '">' + e(it) + '</li>'; }).join('') + '</ul></div>';
+    add('garantia', 'Garantia',
+      d.garantia.dias > 0
+        ? '<div class="duas"><div class="selo ent" style="--d:.2s"><b>' + d.garantia.dias + '</b><span>' + (d.garantia.dias === 1 ? 'dia' : 'dias') + ' de garantia</span></div>' + lista + '</div>'
+        : lista, itens.length);
+  }
+
+  if (totalDe(d.investimento) > 0) {
+    add('invest', 'Investimento', '<div class="etq">Investimento</div>' + htmlContas(d.investimento));
+  }
+
+  if (t(d.pacto.titulo) || t(d.pacto.frase)) {
+    add('pacto', 'Pacto',
+      '<div class="etq">Pacto</div><h1 class="t-xl">' + pal(d.pacto.titulo || 'Nosso pacto') + '</h1><div class="risco ent" style="--d:.8s"></div>' +
+      (t(d.pacto.frase) ? '<p class="sub ent" style="--d:1.1s">' + e(d.pacto.frase) + '</p>' : ''), 0, 'centro');
+  }
+
+  if (totalDe(d.condicao) > 0) {
+    var economia = totalDe(d.investimento) - totalDe(d.condicao);
+    add('condicao', 'Condição especial',
+      '<div class="etq">Condição especial para fechar agora</div><div class="caixa-cond">' + htmlContas(d.condicao) + '</div>' +
+      '<p class="validade ent" style="--d:1.6s">' + (t(d.condicao.validade) ? 'Válida até ' + e(d.condicao.validade) : '') +
+      (economia > 0 ? '<span class="pilula">Você economiza ' + brl(economia) + '</span>' : '') + '</p>');
+  }
+
+  if (t(d.fecho.frase)) {
+    add('fecho', 'Fecho',
+      '<h1 class="t-xl">' + pal(d.fecho.frase) + '</h1>' +
+      (t(d.fecho.assinatura) ? '<p class="assina ent" style="--d:1s">' + e(d.fecho.assinatura) + (t(m.negocio) ? '<small>' + e(m.negocio) + '</small>' : '') + '</p>' : ''), 0, 'centro sem-rodape');
+  }
+  return L;
+}
+
+/* HTML completo de um slide (com o rodapé da marca) */
+function htmlSlide(sl, d) {
+  var rodape = (sl.classe.indexOf('sem-rodape') < 0 && t(d.marca.negocio)) ? '<div class="rodape">' + e(d.marca.negocio) + '</div>' : '';
+  return '<section class="slide ' + sl.classe + '" data-id="' + sl.id + '"><div class="miolo">' + sl.html + '</div>' + rodape + '</section>';
+}
+
+/* O que vem daqui para baixo só roda no navegador */
+if (typeof document !== 'undefined') (function () {
+
+var D = vazio();          // dados atuais
+var parteAtual = 'marca'; // parte aberta na sala de comando
+var miniSlide = 'capa';   // slide mostrado na miniatura
+var $ = function (id) { return document.getElementById(id); };
+
+/* Aplica tema e as duas cores do usuário em um palco */
+function aplicarTema(el) {
+  el.classList.toggle('claro', D.marca.tema === 'claro');
+  el.style.setProperty('--c1', D.marca.cor1);
+  el.style.setProperty('--c2', D.marca.cor2);
+  el.style.setProperty('--sobre1', sobreCor(D.marca.cor1));
+}
+
+/* Se o texto for longo demais, encolhe o conteúdo para caber no slide */
+function ajustar(container) {
+  container.querySelectorAll('.slide').forEach(function (s) {
+    var mi = s.querySelector('.miolo');
+    mi.style.zoom = '';
+    var alt = mi.scrollHeight, larg = mi.scrollWidth;
+    var k = Math.min(840 / alt, 1640 / larg, 1);
+    if (k < 1) mi.style.zoom = Math.max(0.45, k).toFixed(3);
+  });
+}
+
+/* ==========================================================================
+   SALA DE COMANDO: partes, campos e dicas
+   Tipos de campo: texto, area, moeda, inteiro, cor, tema, foto, sub (subtítulo),
+   calc (valor calculado), nota (observação) e botao.
+   ========================================================================== */
+function C(c, r, ex, s, tipo) { return { c: c, r: r, ex: ex || '', s: s, t: tipo || 'texto' }; }
+
+var PARTES = [
+  { id: 'marca', nome: 'Marca e cliente',
+    dica: 'Essas informações aparecem na capa e dão a cara da sua marca para a apresentação inteira.',
+    ok: function (d) { return t(d.marca.negocio) && t(d.marca.produto) && t(d.cliente.nome); },
+    campos: function () { return [
+      C('marca.negocio', 'Nome do negócio', 'Ex.: Nome da sua empresa', 'capa'),
+      C('marca.produto', 'Nome do produto ou serviço', 'Ex.: Mentoria em 12 semanas', 'capa'),
+      C('marca.apresentador', 'Quem apresenta', 'Ex.: Seu nome', 'capa'),
+      C('cliente.nome', 'Nome do cliente (quem vai assistir)', 'Ex.: Carlos', 'capa'),
+      { t: 'sub', r: 'Aparência' },
+      C('marca.cor1', 'Cor principal', '', 'capa', 'cor'),
+      C('marca.cor2', 'Cor de apoio', '', 'acordo', 'cor'),
+      C('marca.tema', 'Tema', '', 'capa', 'tema')
+    ]; } },
+  { id: 'acordo', nome: 'Acordo de sinceridade',
+    dica: 'Abre a conversa combinando que os dois lados vão falar a verdade, inclusive se a resposta for não.',
+    ok: function (d) { return t(d.acordo.titulo); },
+    campos: function () { return [
+      C('acordo.titulo', 'Título', 'Ex.: Acordo de Sinceridade', 'acordo'),
+      C('acordo.apoio', 'Frase de apoio (opcional)', 'Ex.: Se fizer sentido, você me diz sim. Se não fizer, você me diz não.', 'acordo', 'area')
+    ]; } },
+  { id: 'numero', nome: 'Um número que assusta',
+    dica: 'Um dado forte mostra o tamanho do problema antes de você falar da solução. Use um número real, com a fonte.',
+    ok: function (d) { return t(d.numero.valor); },
+    campos: function () { return [
+      C('numero.chamada', 'Frase de chamada (slide antes do número)', 'Ex.: Quero te mostrar um número.', 'numch'),
+      C('numero.rotulo', 'Rótulo pequeno, acima do número', 'Ex.: Negócios que fecham nos dois primeiros anos', 'numero'),
+      C('numero.valor', 'O número', 'Ex.: 91%', 'numero'),
+      C('numero.frase', 'Frase que explica o número', 'Ex.: Quase todos adiam essa decisão por mais de um ano.', 'numero', 'area'),
+      C('numero.fonte', 'Fonte do dado', 'Ex.: Pesquisa do setor, 2025', 'numero')
+    ]; } },
+  { id: 'depoimentos', nome: 'Quem já fez a virada',
+    dica: 'Histórias de quem já passou pelo mesmo caminho dão segurança para o cliente continuar ouvindo. Só entra slide de depoimento com frase preenchida.',
+    ok: function (d) { return d.depoimentos.some(function (p) { return t(p.frase); }); },
+    campos: function () {
+      var L = [];
+      [0, 1, 2].forEach(function (i) {
+        var b = 'depoimentos.' + i + '.', s = 'dep' + i;
+        L.push({ t: 'sub', r: 'Depoimento ' + (i + 1) });
+        L.push(C(b + 'foto', 'Foto (opcional)', '', s, 'foto'));
+        L.push(C(b + 'nome', 'Nome', 'Ex.: Nome e sobrenome do cliente', s));
+        L.push(C(b + 'cidade', 'Cidade e estado', 'Ex.: Cidade, UF', s));
+        L.push(C(b + 'frase', 'Frase do cliente', 'Ex.: Em três meses eu já tinha resolvido o que adiava há anos.', s, 'area'));
+      });
+      return L;
+    } },
+  { id: 'solucao', nome: 'A solução',
+    dica: 'Apresenta o que você vende em três linhas: como funciona, qual é o método e aonde a pessoa chega.',
+    ok: function (d) { return t(d.solucao.formato) || t(d.solucao.metodo) || t(d.solucao.resultado); },
+    campos: function () { return [
+      { t: 'nota', r: 'O nome do produto vem da parte Marca e cliente.' },
+      C('solucao.formato', 'O formato', 'Ex.: Mentoria individual de 12 semanas', 'solucao', 'area'),
+      C('solucao.metodo', 'O método', 'Ex.: Método em 4 fases, com tarefas semanais', 'solucao', 'area'),
+      C('solucao.resultado', 'O resultado', 'Ex.: Agenda cheia com clientes que pagam o preço certo', 'solucao', 'area')
+    ]; } },
+  { id: 'jornada', nome: 'A jornada',
+    dica: 'Mostra o passo a passo do começo ao fim, para o cliente enxergar que existe um caminho claro. Use de 3 a 6 etapas.',
+    ok: function (d) { return d.jornada.filter(function (x) { return t(x.nome); }).length >= 3; },
+    campos: function (d) {
+      var L = [];
+      d.jornada.forEach(function (x, i) {
+        L.push({ t: 'sub', r: 'Etapa ' + (i + 1), remover: d.jornada.length > 3 ? i : -1 });
+        L.push(C('jornada.' + i + '.nome', 'Nome curto', 'Ex.: Diagnóstico', 'jornada'));
+        L.push(C('jornada.' + i + '.descricao', 'Descrição curta', 'Ex.: Entendo o seu momento e o seu objetivo', 'jornada'));
+      });
+      if (d.jornada.length < 6) L.push({ t: 'botao', r: 'Adicionar etapa', acao: 'addEtapa' });
+      return L;
+    } },
+  { id: 'entrega', nome: 'O que entrego e o que você ganha',
+    dica: 'Separa o que você faz, como faz e o que fica na vida do cliente depois. Até 3 itens por grupo.',
+    ok: function (d) { return d.entrega.entrego.concat(d.entrega.como, d.entrega.ganha).some(t); },
+    campos: function () {
+      var L = [], G = [['entrego', 'O que entrego', 'Ex.: 12 encontros individuais'], ['como', 'Como entrego', 'Ex.: Por chamada de vídeo, toda semana'], ['ganha', 'O que você ganha', 'Ex.: Um plano de ação pronto para seguir']];
+      G.forEach(function (g) {
+        L.push({ t: 'sub', r: g[1] });
+        [0, 1, 2].forEach(function (i) { L.push(C('entrega.' + g[0] + '.' + i, 'Item ' + (i + 1), g[2], 'entrega')); });
+      });
+      return L;
+    } },
+  { id: 'perguntas', nome: 'Duas perguntas',
+    dica: 'Nessas duas telas quem fala é o cliente. Faça a pergunta, fique em silêncio e escute até o fim. Enquanto ele não responder as duas, não avance. Se ele não responder, encerre a apresentação ali.',
+    ok: function (d) { return t(d.perguntas.p1) && t(d.perguntas.p2); },
+    campos: function () { return [
+      C('perguntas.p1', 'Primeira pergunta', 'Ex.: O que mais fez sentido para você?', 'perg1'),
+      C('perguntas.p2', 'Segunda pergunta', 'Ex.: O que falta para você começar?', 'perg2')
+    ]; } },
+  { id: 'custo', nome: 'O custo de deixar como está',
+    dica: 'Coloca em reais quanto custa ficar parado, por mês e por ano. A conta do ano é feita sozinha.',
+    ok: function (d) { return d.custo.mensal > 0; },
+    campos: function () { return [
+      C('custo.frase', 'Frase', 'Ex.: Quanto você deixa de ganhar por mês sem resolver isso.', 'custo', 'area'),
+      C('custo.mensal', 'Valor por mês (R$)', 'Ex.: 1.500', 'custo', 'moeda'),
+      { t: 'calc', r: 'Valor por ano (calculado)', f: function (d) { return brl(d.custo.mensal * 12); } }
+    ]; } },
+  { id: 'fechamento', nome: 'Garantia, investimento e pacto',
+    dica: 'A ordem aqui importa: primeiro a pergunta, depois a garantia, o investimento, o pacto e a condição para fechar agora.',
+    ok: function (d) { return totalDe(d.investimento) > 0; },
+    campos: function () { return [
+      { t: 'sub', r: 'Pergunta de decisão' },
+      C('investimento.pergunta', 'Pergunta', 'Ex.: Quanto você está disposto a investir?', 'decisao'),
+      { t: 'sub', r: 'Garantia' },
+      C('garantia.dias', 'Dias de garantia', 'Ex.: 30', 'garantia', 'inteiro'),
+      C('garantia.itens.0', 'Item 1', 'Ex.: Devolução do valor dentro do prazo', 'garantia'),
+      C('garantia.itens.1', 'Item 2', 'Ex.: Basta avisar por mensagem', 'garantia'),
+      C('garantia.itens.2', 'Item 3', 'Ex.: Você fica com o material recebido', 'garantia'),
+      { t: 'sub', r: 'Investimento' },
+      C('investimento.sinal', 'Sinal (R$)', 'Ex.: 2.000', 'invest', 'moeda'),
+      C('investimento.parcelas', 'Quantidade de parcelas', 'Ex.: 12', 'invest', 'inteiro'),
+      C('investimento.valor_parcela', 'Valor de cada parcela (R$)', 'Ex.: 1.250', 'invest', 'moeda'),
+      { t: 'calc', r: 'Total (calculado)', f: function (d) { return brl(totalDe(d.investimento)); } },
+      { t: 'sub', r: 'Pacto' },
+      C('pacto.titulo', 'Título', 'Ex.: Nosso pacto', 'pacto'),
+      C('pacto.frase', 'Frase', 'Ex.: Eu entrego o método. Você faz a sua parte toda semana.', 'pacto', 'area'),
+      { t: 'sub', r: 'Condição especial para fechar agora' },
+      C('condicao.sinal', 'Sinal (R$)', 'Ex.: 1.500', 'condicao', 'moeda'),
+      C('condicao.parcelas', 'Quantidade de parcelas', 'Ex.: 12', 'condicao', 'inteiro'),
+      C('condicao.valor_parcela', 'Valor de cada parcela (R$)', 'Ex.: 1.100', 'condicao', 'moeda'),
+      { t: 'calc', r: 'Total (calculado)', f: function (d) { return brl(totalDe(d.condicao)); } },
+      C('condicao.validade', 'Válida até', 'Ex.: o final desta chamada de vídeo', 'condicao'),
+      { t: 'sub', r: 'Fecho' },
+      C('fecho.frase', 'Frase final', 'Ex.: Vamos começar?', 'fecho'),
+      C('fecho.assinatura', 'Quem assina', 'Ex.: Seu nome', 'fecho')
+    ]; } }
+];
+var CALCS = []; // funções dos campos calculados do formulário aberto
+
+function parte(id) { return PARTES.filter(function (p) { return p.id === id; })[0]; }
+
+/* Barra lateral com indicador de preenchido */
+function desenharLateral() {
+  $('lateral').innerHTML = PARTES.map(function (p, i) {
+    return (i === 1 ? '<hr>' : '') + '<button data-parte="' + p.id + '" class="' + (p.id === parteAtual ? 'ativo' : '') + '">' +
+      '<span class="num">' + (i === 0 ? '' : i) + '</span><span class="nome">' + p.nome + '</span>' +
+      '<span class="bola' + (p.ok(D) ? ' cheia' : '') + '" title="' + (p.ok(D) ? 'Preenchido' : 'Falta preencher') + '"></span></button>';
+  }).join('');
+}
+
+/* HTML de um campo do formulário */
+function htmlCampo(c) {
+  if (c.t === 'sub') return '<div class="subtitulo"><span>' + c.r + '</span>' + (c.remover >= 0 ? '<button class="bt pequeno" data-acao="remEtapa" data-i="' + c.remover + '">Remover</button>' : '') + '</div>';
+  if (c.t === 'nota') return '<p class="nota">' + c.r + '</p>';
+  if (c.t === 'botao') return '<button class="bt" data-acao="' + c.acao + '">' + c.r + '</button>';
+  if (c.t === 'calc') { CALCS.push(c.f); return '<div class="calc"><span>' + c.r + '</span><b data-calc="' + (CALCS.length - 1) + '">' + c.f(D) + '</b></div>'; }
+  var v = pegar(D, c.c), at = ' data-c="' + c.c + '" data-s="' + c.s + '" data-t="' + c.t + '"', ph = ' placeholder="' + e(c.ex) + '"', h;
+  if (c.t === 'foto') {
+    return '<div class="foto-linha"' + at + '><div class="previa" style="' + (v ? 'background-image:url(' + v + ')' : '') + '"></div>' +
+      '<div><div class="campo" style="margin:0"><span>' + c.r + '</span></div>' +
+      '<button class="bt pequeno" data-acao="escolherFoto" data-c="' + c.c + '">Escolher foto</button> ' +
+      (v ? '<button class="bt pequeno" data-acao="tirarFoto" data-c="' + c.c + '">Remover foto</button>' : '') + '</div></div>';
+  }
+  if (c.t === 'area') h = '<textarea rows="2"' + at + ph + '>' + e(v) + '</textarea>';
+  else if (c.t === 'cor') h = '<input type="color"' + at + ' value="' + e(v) + '">';
+  else if (c.t === 'tema') h = '<select' + at + '><option value="escuro"' + (v === 'escuro' ? ' selected' : '') + '>Escuro</option><option value="claro"' + (v === 'claro' ? ' selected' : '') + '>Claro</option></select>';
+  else if (c.t === 'moeda') h = '<input type="text" inputmode="decimal" autocomplete="off"' + at + ph + ' value="' + (v ? Number(v).toLocaleString('pt-BR') : '') + '">';
+  else if (c.t === 'inteiro') h = '<input type="number" min="0" step="1"' + at + ph + ' value="' + (v ? v : '') + '">';
+  else h = '<input type="text" autocomplete="off"' + at + ph + ' value="' + e(v) + '">';
+  return '<label class="campo"><span>' + c.r + '</span>' + h + '</label>';
+}
+
+/* Desenha o formulário da parte escolhida */
+function desenharForm() {
+  var p = parte(parteAtual), campos = p.campos(D);
+  CALCS = [];
+  $('form').innerHTML = '<h2>' + p.nome + '</h2><p class="dica">' + p.dica + '</p>' + campos.map(htmlCampo).join('') +
+    '<input type="file" id="arquivoFoto" accept="image/*" hidden>';
+  $('avisoExemplo').hidden = !D.exemplo;
+  var primeiro = campos.filter(function (c) { return c.s; })[0];
+  miniSlide = primeiro ? primeiro.s : 'capa';
+  desenharMini();
+}
+
+/* Miniatura ao vivo do slide ligado ao campo em edição */
+function desenharMini() {
+  var slides = montarSlides(D), mini = $('mini');
+  /* na parte do número, a miniatura mostra os dois slides: a chamada e o número */
+  var ids = parteAtual === 'numero' ? ['numch', 'numero'] : [miniSlide], achados = [];
+  ids.forEach(function (id) { slides.forEach(function (s, i) { if (s.id === id) achados.push(i); }); });
+  mini.style.height = ''; mini.style.aspectRatio = '';
+  if (!achados.length) {
+    mini.innerHTML = '<div class="vazio">Este slide aparece na apresentação quando você preencher os campos desta parte.</div>';
+    $('miniInfo').textContent = '';
+    return;
+  }
+  var escala = mini.clientWidth / 1920, alt = 1080 * escala, vao = 10;
+  mini.innerHTML = achados.map(function (i, k) {
+    return '<div class="palco estatico" style="top:' + (k * (alt + vao)) + 'px">' + htmlSlide(slides[i], D) + '</div>';
+  }).join('');
+  if (achados.length > 1) { mini.style.aspectRatio = 'auto'; mini.style.height = (achados.length * alt + (achados.length - 1) * vao) + 'px'; }
+  [].forEach.call(mini.children, function (palco) {
+    aplicarTema(palco);
+    palco.style.setProperty('--s', escala);
+    ajustar(palco);
+  });
+  $('miniInfo').textContent = achados.length > 1
+    ? 'Slides ' + achados.map(function (i) { return i + 1; }).join(' e ') + ' de ' + slides.length
+    : 'Slide ' + (achados[0] + 1) + ' de ' + slides.length;
+}
+
+/* Salvamento automático, com aviso discreto */
+var relogioSalvar, relogioAviso;
+function salvar() {
+  clearTimeout(relogioSalvar);
+  relogioSalvar = setTimeout(function () {
+    var el = $('salvo');
+    try { localStorage.setItem(CHAVE, JSON.stringify(D)); el.textContent = 'salvo'; el.style.color = ''; }
+    catch (err) { el.textContent = 'sem espaço para salvar, use Salvar arquivo'; el.style.color = '#b3261e'; }
+    el.classList.add('on');
+    clearTimeout(relogioAviso);
+    relogioAviso = setTimeout(function () { el.classList.remove('on'); }, 1600);
+  }, 350);
+}
+
+/* Depois de qualquer mudança nos dados */
+function mudou(redesenharForm) {
+  if (redesenharForm) desenharForm(); else desenharMini();
+  desenharLateral();
+  document.querySelectorAll('[data-calc]').forEach(function (el) { el.textContent = CALCS[Number(el.dataset.calc)](D); });
+  salvar();
+}
+
+/* Troca todos os dados de uma vez (exemplo, importar, limpar) */
+function trocarDados(novos) {
+  D = normalizar(novos);
+  mudou(true);
+}
+
+/* Reduz a foto e transforma em dataURL para guardar junto com os dados */
+function lerFoto(arquivo, pronto) {
+  var leitor = new FileReader();
+  leitor.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 640 / Math.max(img.width, img.height));
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      pronto(cv.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = function () { pronto(''); };
+    img.src = leitor.result;
+  };
+  leitor.readAsDataURL(arquivo);
+}
+
+/* Tira o JSON de dentro de um texto colado (aceita texto em volta e cercas de código) */
+function lerJson(texto) {
+  var a = texto.indexOf('{'), b = texto.lastIndexOf('}');
+  if (a < 0 || b <= a) throw new Error('sem chaves');
+  var obj = JSON.parse(texto.slice(a, b + 1));
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('formato');
+  return obj;
+}
+
+function nomeArquivo() {
+  var base = t(D.cliente.nome) || t(D.marca.negocio) || 'dados';
+  base = base.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return 'apresentacao-' + (base || 'dados') + '.json';
+}
+
+/* ---------- Ações dos botões ---------- */
+var foto_caminho = '';
+var ACOES = {
+  apresentar: function () { abrirApresentacao(); },
+  exemplo: function () {
+    if (D.exemplo || confirm('Carregar o exemplo substitui o que está preenchido agora. Continuar?')) { parteAtual = 'marca'; trocarDados(exemplo()); }
+  },
+  salvar: function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' }));
+    a.download = nomeArquivo();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  },
+  abrir: function () { $('arquivoJson').value = ''; $('arquivoJson').click(); },
+  colar: function () { $('txtColar').value = ''; $('erroColar').textContent = ''; $('dlgColar').showModal(); },
+  fecharColar: function () { $('dlgColar').close(); },
+  aplicarColar: function () {
+    try { trocarDados(lerJson($('txtColar').value)); $('dlgColar').close(); }
+    catch (err) { $('erroColar').textContent = 'Não consegui ler esse texto. Confira se copiou tudo, da primeira chave até a última.'; }
+  },
+  imprimir: function () {
+    var slides = montarSlides(D), imp = $('impressao');
+    if (!slides.length) { alert('Preencha pelo menos uma parte antes de imprimir.'); return; }
+    imp.innerHTML = slides.map(function (s) { return htmlSlide(s, D); }).join('');
+    aplicarTema(imp);
+    ajustar(imp);
+    setTimeout(function () { window.print(); }, 60);
+  },
+  limpar: function () {
+    if (confirm('Limpar tudo apaga todos os campos e as fotos. Essa ação não tem volta. Continuar?')) { parteAtual = 'marca'; trocarDados(vazio()); }
+  },
+  esconderAviso: function () { D.exemplo = false; $('avisoExemplo').hidden = true; salvar(); },
+  addEtapa: function () { if (D.jornada.length < 6) { D.jornada.push({ nome: '', descricao: '' }); mudou(true); miniSlide = 'jornada'; desenharMini(); } },
+  remEtapa: function (bt) { if (D.jornada.length > 3) { D.jornada.splice(Number(bt.dataset.i), 1); mudou(true); } },
+  escolherFoto: function (bt) { foto_caminho = bt.dataset.c; $('arquivoFoto').value = ''; $('arquivoFoto').click(); },
+  tirarFoto: function (bt) { definir(D, bt.dataset.c, ''); var s = miniSlide; mudou(true); miniSlide = s; desenharMini(); }
+};
+
+/* ==========================================================================
+   MODO APRESENTAR
+   ========================================================================== */
+var P = { slides: [], i: 0, passo: 0, aberto: false };
+
+function escalarPalco() {
+  var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  $('palco').style.setProperty('--s', k);
+}
+
+/* Números que contam ao aparecer */
+function contar(slide) {
+  slide.querySelectorAll('[data-contar]').forEach(function (el) {
+    var fim = el.dataset.final || el.textContent, alvo, fmt;
+    el.dataset.final = fim;
+    if (el.dataset.contar === 'livre') {
+      var m = fim.match(/^(\D*?)(\d[\d.]*(?:,\d+)?)([\s\S]*)$/);
+      if (!m) return;
+      var dec = (m[2].split(',')[1] || '').length;
+      alvo = parseFloat(m[2].replace(/\./g, '').replace(',', '.'));
+      fmt = function (v) { return m[1] + v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3]; };
+    } else {
+      alvo = Number(el.dataset.contar);
+      fmt = function (v) { return brl(Math.round(v)); };
+    }
+    if (!isFinite(alvo)) return;
+    var ficha = el._ficha = {}, inicio = null, dur = 1400, espera = 450;
+    el.textContent = fmt(0);
+    function quadro(agora) {
+      if (el._ficha !== ficha) return;
+      if (inicio === null) inicio = agora + espera;
+      var p = Math.min(1, Math.max(0, (agora - inicio) / dur));
+      var suave = 1 - Math.pow(1 - p, 3);
+      el.textContent = p >= 1 ? fim : fmt(alvo * suave);
+      if (p < 1) requestAnimationFrame(quadro);
+    }
+    requestAnimationFrame(quadro);
+  });
+}
+
+/* Atualiza o que está visível: slide ativo, passos, barra e contador */
+function mostrar(trocouSlide) {
+  var secoes = $('slides').children;
+  for (var k = 0; k < secoes.length; k++) {
+    secoes[k].classList.toggle('ativo', k === P.i);
+    secoes[k].classList.toggle('passou', k < P.i);
+  }
+  var atual = secoes[P.i];
+  atual.querySelectorAll('[data-passo]').forEach(function (el) { el.classList.toggle('on', Number(el.dataset.passo) <= P.passo); });
+  var sl = P.slides[P.i], fracao = sl.passos ? P.passo / (sl.passos + 1) : 0;
+  $('barraFill').style.width = ((P.i + fracao + 1) / P.slides.length * 100) + '%';
+  $('contador').textContent = (P.i + 1) + ' / ' + P.slides.length;
+  if (trocouSlide) contar(atual);
+  avisarFora();
+}
+
+function avancar() {
+  if (P.passo < P.slides[P.i].passos) { P.passo++; mostrar(false); }
+  else if (P.i < P.slides.length - 1) { P.i++; P.passo = 0; mostrar(true); }
+}
+function voltar() {
+  if (P.passo > 0) { P.passo--; mostrar(false); }
+  else if (P.i > 0) { P.i--; P.passo = P.slides[P.i].passos; mostrar(true); }
+}
+
+function alternarTelaCheia() {
+  if (window.self !== window.top) return; // embutido em outra página: quem manda na tela cheia é ela
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+}
+
+function abrirApresentacao() {
+  P.slides = montarSlides(D);
+  if (!P.slides.length) { alert('Preencha pelo menos uma parte antes de apresentar.'); return; }
+  P.i = 0; P.passo = 0; P.aberto = true;
+  $('slides').innerHTML = P.slides.map(function (s) { return htmlSlide(s, D); }).join('');
+  aplicarTema($('palco'));
+  $('apresentar').hidden = false;
+  $('sala').hidden = true;
+  escalarPalco();
+  ajustar($('slides'));
+  var ajuda = $('ajudaTeclas');
+  ajuda.classList.remove('some');
+  setTimeout(function () { ajuda.classList.add('some'); }, 3500);
+  // pequeno atraso para a primeira transição acontecer
+  requestAnimationFrame(function () { requestAnimationFrame(function () { mostrar(true); }); });
+  alternarTelaCheiaSeFora();
+}
+function alternarTelaCheiaSeFora() { if (!document.fullscreenElement) alternarTelaCheia(); }
+
+function fecharApresentacao() {
+  P.aberto = false;
+  if (document.fullscreenElement) document.exitFullscreen();
+  $('apresentar').hidden = true;
+  $('sala').hidden = false;
+  $('slides').innerHTML = '';
+  desenharMini();
+  avisarFora();
+}
+
+/* ==========================================================================
+   EVENTOS
+   ========================================================================== */
+function ligarEventos() {
+  /* Botões com data-acao e itens da barra lateral */
+  document.addEventListener('click', function (ev) {
+    var bt = ev.target.closest('[data-acao]');
+    if (bt && ACOES[bt.dataset.acao]) { ev.preventDefault(); ACOES[bt.dataset.acao](bt); return; }
+    var pt = ev.target.closest('[data-parte]');
+    if (pt) { parteAtual = pt.dataset.parte; desenharForm(); desenharLateral(); window.scrollTo(0, 0); return; }
+    if (P.aberto && ev.target.closest('#apresentar')) avancar();
+  });
+
+  /* Digitação nos campos: grava, atualiza miniatura e salva */
+  $('form').addEventListener('input', function (ev) {
+    var el = ev.target, c = el.dataset.c;
+    if (!c) return;
+    var tipo = el.dataset.t, v = el.value;
+    if (tipo === 'moeda') v = parseMoeda(v);
+    else if (tipo === 'inteiro') v = Math.max(0, Math.round(Number(v) || 0));
+    definir(D, c, v);
+    miniSlide = el.dataset.s || miniSlide;
+    mudou(false);
+  });
+  $('form').addEventListener('focusin', function (ev) {
+    var s = ev.target.dataset && ev.target.dataset.s;
+    if (s && s !== miniSlide) { miniSlide = s; desenharMini(); }
+  });
+
+  /* Foto do depoimento */
+  $('form').addEventListener('change', function (ev) {
+    if (ev.target.id !== 'arquivoFoto' || !ev.target.files[0]) return;
+    var caminho = foto_caminho, slide = 'dep' + caminho.split('.')[1];
+    lerFoto(ev.target.files[0], function (url) {
+      if (!url) { alert('Não consegui abrir essa imagem. Tente outra foto.'); return; }
+      definir(D, caminho, url);
+      mudou(true);
+      miniSlide = slide; desenharMini();
+    });
+  });
+
+  /* Abrir arquivo .json */
+  $('arquivoJson').addEventListener('change', function (ev) {
+    var arq = ev.target.files[0];
+    if (!arq) return;
+    var leitor = new FileReader();
+    leitor.onload = function () {
+      try { parteAtual = 'marca'; trocarDados(lerJson(String(leitor.result))); }
+      catch (err) { alert('Não consegui ler esse arquivo. Confira se é o arquivo salvo por esta página.'); }
+    };
+    leitor.readAsText(arq);
+  });
+
+  /* Teclado no modo apresentar */
+  document.addEventListener('keydown', function (ev) {
+    var k = ev.key;
+    if (!P.aberto) {
+      /* embutido em outra página: fora dos campos, as setas continuam passando os slides de fora */
+      if (EMBUTIDO && !emCampo(ev.target)) {
+        if (k === 'ArrowRight' || k === 'PageDown') { ev.preventDefault(); teclaParaFora('avanca'); }
+        else if (k === 'ArrowLeft' || k === 'PageUp') { ev.preventDefault(); teclaParaFora('volta'); }
+      }
+      return;
+    }
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { ev.preventDefault(); if (EMBUTIDO && noFim()) teclaParaFora('avanca'); else avancar(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { ev.preventDefault(); if (EMBUTIDO && noInicio()) teclaParaFora('volta'); else voltar(); }
+    else if (k === 'f' || k === 'F') { ev.preventDefault(); alternarTelaCheia(); }
+    else if (k === 'Escape') { ev.preventDefault(); fecharApresentacao(); }
+  });
+
+  window.addEventListener('resize', function () {
+    if (P.aberto) escalarPalco();
+    desenharMini();
+  });
+  window.addEventListener('afterprint', function () { $('impressao').innerHTML = ''; });
+}
+
+/* ==========================================================================
+   INÍCIO: carrega o que estava salvo ou, na primeira vez, o exemplo
+   ========================================================================== */
+function iniciar() {
+  var guardado = null;
+  try { guardado = JSON.parse(localStorage.getItem(CHAVE)); } catch (err) { guardado = null; }
+  var temGuardado = guardado && typeof guardado === 'object';
+  var marcaDados = DADOS_INICIAIS ? JSON.stringify(DADOS_INICIAIS) : '', marcaVista = '';
+  try { marcaVista = localStorage.getItem(CHAVE + '-dados') || ''; } catch (err) { marcaVista = ''; }
+  if (DADOS_INICIAIS && (marcaDados !== marcaVista || !temGuardado)) {
+    D = normalizar(DADOS_INICIAIS);   // dados novos da skill valem mais do que o que estava salvo
+    try { localStorage.setItem(CHAVE + '-dados', marcaDados); localStorage.setItem(CHAVE, JSON.stringify(D)); } catch (err) {}
+  } else {
+    D = temGuardado ? normalizar(guardado) : exemplo();
+  }
+  ligarEventos();
+  desenharLateral();
+  desenharForm();
+}
+/* Ponte com a página que embute este arquivo. Funciona também com os dois arquivos abertos direto do computador */
+var EMBUTIDO = window.self !== window.top;
+function noInicio() { return P.i === 0 && P.passo === 0; }
+function noFim() { return P.i === P.slides.length - 1 && P.passo >= P.slides[P.i].passos; }
+function emCampo(el) { return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); }
+function avisarFora() {
+  if (!EMBUTIDO) return;
+  try { window.parent.postMessage({ kitEstado: { aberto: P.aberto, tela: P.i + 1, total: P.slides.length, inicio: P.aberto && noInicio(), fim: P.aberto && noFim() } }, '*'); } catch (err) {}
+}
+function teclaParaFora(qual) { try { window.parent.postMessage({ kitTecla: qual }, '*'); } catch (err) {} }
+window.addEventListener('message', function (ev) {
+  if (!EMBUTIDO || ev.source !== window.parent) return;
+  var c = ev.data && ev.data.kitComando;
+  if (c === 'sala') { if (P.aberto) fecharApresentacao(); }
+  else if (c === 'apresentar') { if (!P.aberto) abrirApresentacao(); }
+  else if (c === 'avancar') { if (!P.aberto) abrirApresentacao(); else avancar(); }
+  else if (c === 'voltar') { if (P.aberto) voltar(); }
+  else if (c === 'estado') { avisarFora(); }
+});
+/* Controle por fora, para quem embute este arquivo em outra página */
+window.kitApresentacao = { abrir: abrirApresentacao, fechar: fecharApresentacao, avancar: avancar, voltar: voltar, aberto: function () { return P.aberto; } };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+
+})();
+
+/* Permite testar a montagem fora do navegador (Node) */
+if (typeof module !== 'undefined' && module.exports) module.exports = { vazio: vazio, exemplo: exemplo, normalizar: normalizar, montarSlides: montarSlides, brl: brl, parseMoeda: parseMoeda };
+</script>
+</body>
+</html>

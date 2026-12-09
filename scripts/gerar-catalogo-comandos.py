@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Gera o COMANDOS.md, a lista de comandos do projeto agrupada por categoria.
 
-A lista vem do cabeçalho de cada arquivo em .claude/commands/*.md:
+A lista vem do cabeçalho de cada arquivo em .claude/commands/*.md (e em
+.claude/commands/{pasta}/*.md para as pastas de PASTAS_DE_COMANDOS, que viram
+/pasta:nome):
     description: o que o comando faz (vale a primeira frase)
     categoria:   em qual grupo ele aparece
     interno: true  deixa o comando fora da lista (aliases antigos, uso interno)
@@ -77,6 +79,18 @@ AGENTES_ESPECIALISTAS = [
 
 LIMITE = 220  # Caracteres da descrição curta.
 
+# Subpastas de .claude/commands cujos .md são comandos (/pasta:nome).
+PASTAS_DE_COMANDOS = ("fluxo-copia-e-cola-2026",)
+
+# Crédito de quem apresentou o método, só nesta lista (/pasta:nome -> nome).
+CREDITOS = {
+    "fluxo-copia-e-cola-2026:youtube-que-vende": "Gabriel Vilas Boas",
+    "fluxo-copia-e-cola-2026:fabrica-de-conteudo": "Felipe Ferreira",
+    "fluxo-copia-e-cola-2026:depoimentos": "Lucíola Dutra",
+    "fluxo-copia-e-cola-2026:apresentacao-que-fecha": "Rodrigo Haertel",
+    "fluxo-copia-e-cola-2026:roteiro-aula-que-vende": "Daniel Repsold",
+}
+
 
 def cabecalho(arquivo: Path) -> dict[str, str]:
     """Campos do cabeçalho YAML, com suporte a texto dobrado (> e |)."""
@@ -111,7 +125,10 @@ def montar() -> tuple[str, list[str]]:
     avisos: list[str] = []
     grupos: dict[str, list[str]] = {}
 
-    for arquivo in sorted(COMANDOS.glob("*.md")):
+    arquivos = [(arquivo, arquivo.stem) for arquivo in sorted(COMANDOS.glob("*.md"))]
+    for pasta in PASTAS_DE_COMANDOS:
+        arquivos += [(arquivo, f"{pasta}:{arquivo.stem}") for arquivo in sorted((COMANDOS / pasta).glob("*.md"))]
+    for arquivo, nome in arquivos:
         campos = cabecalho(arquivo)
         if campos.get("interno", "").lower() == "true":
             continue
@@ -120,7 +137,8 @@ def montar() -> tuple[str, list[str]]:
             avisos.append(f"{arquivo.relative_to(RAIZ).as_posix()} sem 'categoria:' no cabeçalho (ficou em Outros)")
             categoria = "Outros"
         descricao = resumo(campos.get("description", "")) or "Sem descrição."
-        grupos.setdefault(categoria, []).append(f"- `/{arquivo.stem}`. {descricao}")
+        credito = f" Por {CREDITOS[nome]}." if nome in CREDITOS else ""
+        grupos.setdefault(categoria, []).append(f"- `/{nome}`. {descricao}{credito}")
 
     for nome, categoria in SKILLS_SEM_COMANDO.items():
         arquivo = SKILLS / nome / "SKILL.md"

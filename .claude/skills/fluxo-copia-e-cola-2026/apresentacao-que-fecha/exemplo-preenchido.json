@@ -1,0 +1,94 @@
+{
+  "versao": 1,
+  "exemplo": true,
+  "marca": {
+    "negocio": "Nome do seu negócio",
+    "produto": "Nome da sua mentoria ou serviço",
+    "apresentador": "Seu nome",
+    "cor1": "#1f3a5f",
+    "cor2": "#e0a13a",
+    "tema": "escuro"
+  },
+  "cliente": {
+    "nome": "Nome do cliente"
+  },
+  "acordo": {
+    "titulo": "Acordo de Sinceridade",
+    "apoio": "No fim desta conversa, você me diz sim ou não, e as duas respostas valem para mim."
+  },
+  "numero": {
+    "chamada": "Quero te mostrar um número.",
+    "rotulo": "[Quem é o seu cliente]",
+    "valor": "7 em 10",
+    "frase": "[o que esse número mostra sobre o problema dele].",
+    "fonte": "[De onde o número vem: pesquisa, órgão oficial ou levantamento próprio]"
+  },
+  "depoimentos": [
+    {
+      "foto": "",
+      "nome": "[Nome do cliente real]",
+      "cidade": "[Cidade, UF]",
+      "frase": "[Como eu estava antes]. Em [prazo], [resultado com número], e hoje [o que mudou na rotina]."
+    },
+    {
+      "foto": "",
+      "nome": "",
+      "cidade": "",
+      "frase": ""
+    },
+    {
+      "foto": "",
+      "nome": "",
+      "cidade": "",
+      "frase": ""
+    }
+  ],
+  "solucao": {
+    "formato": "[Formato]: [duração], [quantos encontros por semana], [individual ou em grupo].",
+    "metodo": "[Número] etapas: [etapa 1], [etapa 2], [etapa 3] e [etapa 4].",
+    "resultado": "Você [resultado do Quadro] em [prazo]."
+  },
+  "jornada": [
+    { "nome": "[Etapa 1]", "descricao": "[O que acontece nesta etapa, em até 15 palavras.]" },
+    { "nome": "[Etapa 2]", "descricao": "[O que acontece nesta etapa, em até 15 palavras.]" },
+    { "nome": "[Etapa 3]", "descricao": "[O que acontece nesta etapa, em até 15 palavras.]" },
+    { "nome": "[Etapa 4]", "descricao": "[O que acontece nesta etapa, em até 15 palavras.]" }
+  ],
+  "entrega": {
+    "entrego": ["[Entregável 1]", "[Entregável 2]", "[Entregável 3]"],
+    "como": ["[Ao vivo, por vídeo]", "[Canal para dúvidas]", "[Prazo de resposta]"],
+    "ganha": ["[Ganho 1, com as palavras do cliente]", "[Ganho 2]", "[Ganho 3]"]
+  },
+  "perguntas": {
+    "p1": "O que mais fez sentido para você?",
+    "p2": "O que falta para você começar a mentoria?"
+  },
+  "custo": {
+    "frase": "[O que o cliente perde a cada mês parado, com as palavras dele.]",
+    "mensal": 3000
+  },
+  "garantia": {
+    "dias": 30,
+    "itens": ["[O que a garantia devolve]", "[Em que condição vale]", "[Até quando pedir]"]
+  },
+  "investimento": {
+    "pergunta": "Quanto você está disposto a investir?",
+    "sinal": 1000,
+    "parcelas": 10,
+    "valor_parcela": 800
+  },
+  "pacto": {
+    "titulo": "Nosso pacto",
+    "frase": "Você [faz a sua parte toda semana], e eu [acompanho de perto, com prazo de resposta]."
+  },
+  "condicao": {
+    "sinal": 500,
+    "parcelas": 12,
+    "valor_parcela": 600,
+    "validade": "o final desta chamada de vídeo"
+  },
+  "fecho": {
+    "frase": "[Uma frase final curta, com o resultado e o prazo.]",
+    "assinatura": "Seu nome"
+  }
+}

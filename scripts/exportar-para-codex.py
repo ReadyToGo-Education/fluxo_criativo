@@ -8,6 +8,8 @@ agentes que seguem o padrão aberto .agents/skills) consegue ler:
     .claude/skills/{nome}/            -> .agents/skills/{nome}/  (cópia fiel)
     .claude/commands/**/{nome}/SKILL.md -> .agents/skills/{nome}/  (cópia fiel da pasta)
     .claude/commands/{nome}.md        -> .agents/skills/source-command-{nome}/SKILL.md
+    .claude/commands/{pasta}/{nome}.md -> .agents/skills/source-command-{pasta}-{nome}/SKILL.md
+                                         (só as pastas de PASTAS_DE_COMMANDS, ex.: as skills de um evento)
     .claude/agents/{nome}.md          -> .codex/agents/{nome}.toml
     hooks de .claude/settings.json    -> .codex/hooks.json  (aponta para .claude/hooks/)
 
@@ -25,6 +27,8 @@ e é no CLAUDE.md que estão as regras globais (gate da Meta, abertura de sessã
 
 As demais subpastas de .claude/commands (criativo-estatico/, references/ etc.)
 não viram skills: os commands leem esses arquivos pelo caminho em .claude/.
+Os arquivos de apoio dos commands de PASTAS_DE_COMMANDS ficam em
+.claude/skills/{pasta}/{nome}/ e seguem pela cópia fiel de .claude/skills.
 
 Uso:
     python3 scripts/exportar-para-codex.py              gera ou atualiza as pastas
@@ -67,6 +71,8 @@ DESTINO_AGENTES = RAIZ / ".codex" / "agents"
 DESTINO_HOOKS = RAIZ / ".codex" / "hooks.json"
 
 PREFIXO_COMMAND = "source-command-"
+# Subpastas de .claude/commands cujos .md são commands de verdade (/pasta:nome).
+PASTAS_DE_COMMANDS = ("fluxo-copia-e-cola-2026",)
 
 # Lixo local que nunca entra na exportação.
 IGNORAR_PASTAS = {"__pycache__"}
@@ -163,21 +169,24 @@ def separar_frontmatter(texto: str) -> tuple[dict[str, str], str]:
 
 # ─── conversões ──────────────────────────────────────────────────────────────
 
-def skill_de_command(arquivo: Path) -> bytes:
-    nome = arquivo.stem
+def skill_de_command(arquivo: Path, pasta: str | None = None) -> bytes:
+    """pasta: subpasta de PASTAS_DE_COMMANDS; o comando vira /pasta:nome."""
+    nome = f"{pasta}:{arquivo.stem}" if pasta else arquivo.stem
+    nome_pasta = f"{pasta}-{arquivo.stem}" if pasta else arquivo.stem
+    caminho = f"{pasta}/{arquivo.stem}" if pasta else arquivo.stem
     campos, corpo = separar_frontmatter(ler_texto(arquivo))
     descricao = campos.get("description") or f"Roteiro do comando /{nome} do workshop."
     linhas = [
         "---",
-        f"name: {json.dumps(PREFIXO_COMMAND + nome, ensure_ascii=False)}",
+        f"name: {json.dumps(PREFIXO_COMMAND + nome_pasta, ensure_ascii=False)}",
         f"description: {json.dumps(descricao, ensure_ascii=False)}",
         "---",
         "",
-        f"# {PREFIXO_COMMAND}{nome}",
+        f"# {PREFIXO_COMMAND}{nome_pasta}",
         "",
         f"Use esta skill quando o usuário pedir o comando `/{nome}` do workshop (ou `{nome}`, sem a barra).",
         "",
-        f"<!-- Gerado por {SCRIPT} a partir de .claude/commands/{nome}.md."
+        f"<!-- Gerado por {SCRIPT} a partir de .claude/commands/{caminho}.md."
         " Não edite aqui: edite o original e rode o script de novo. -->",
         "",
         "## Roteiro do comando",
@@ -319,6 +328,14 @@ def montar_esperado(avisos: list[str]) -> tuple[dict[Path, tuple[bytes, Path | N
         esperado[DESTINO_SKILLS / pasta / "SKILL.md"] = (skill_de_command(arquivo), None)
         skills.add(pasta)
         contagem["commands"] += 1
+    for subpasta in PASTAS_DE_COMMANDS:
+        for arquivo in sorted((ORIGEM_COMMANDS / subpasta).glob("*.md")):
+            pasta = f"{PREFIXO_COMMAND}{subpasta}-{arquivo.stem}"
+            if pasta in skills:
+                raise SystemExit(f"Conflito de nome: já existe a skill {pasta}.")
+            esperado[DESTINO_SKILLS / pasta / "SKILL.md"] = (skill_de_command(arquivo, subpasta), None)
+            skills.add(pasta)
+            contagem["commands"] += 1
 
     # Skills que só existem no Codex (codex-extras/skills).
     skills_codex = set()
