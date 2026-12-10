@@ -17,7 +17,7 @@ O aluno escolhe uma pergunta de gestão. O Severino diz de onde vem o dado, busc
 
 Com número ou texto, identifique a pergunta em `perguntas.md` e pule o Passo 2. Texto que não cabe em nenhuma das 13 (ex.: "qual regime tributário escolher") recebe a resposta da regra 4 e o menu.
 
-Arquivos de apoio, em `.claude/skills/fluxo-copia-e-cola-2026/gestao-do-dono/`: `perguntas.md` (as 13 perguntas, fonte e conta de cada uma), `fontes.md` (como chegar a cada dado e a "casa arrumada"), `contas.md` (fechamento, premissas e regras de decisão), `plano-de-contas.md`, `socio-que-discorda.md` e `scripts/numeros.py`.
+Arquivos de apoio, em `.claude/skills/fluxo-copia-e-cola-2026/gestao-do-dono/`: `perguntas.md` (as 13 perguntas, fonte e conta de cada uma), `fontes.md` (como chegar a cada dado e a "casa arrumada"), `contas.md` (fechamento, premissas e regras de decisão), `situacao-das-vendas.md` (o que é venda em cada situação da Hotmart e da Kiwify, e o prazo de liberação do dinheiro), `plano-de-contas.md`, `socio-que-discorda.md` e `scripts/numeros.py`.
 
 ## Regras desta skill
 
@@ -147,7 +147,7 @@ Digite o número:
 
 Abra a ficha da pergunta em `perguntas.md`. Uma pergunta por vez:
 
-1. **Período**, quando a pergunta tem (padrão: o último mês fechado):
+1. **Período**, quando a pergunta tem. Para olhar o que já aconteceu (padrão: o último mês fechado):
    ```
    Qual período?
 
@@ -158,6 +158,18 @@ Abra a ficha da pergunta em `perguntas.md`. Uma pergunta por vez:
 
    Digite o número:
    ```
+   Para projetar para frente (pergunta 3), o menu é outro:
+   ```
+   Até quando quer projetar o caixa?
+
+   1. Próximas 4 semanas
+   2. Próximas 8 semanas
+   3. Próximas 12 semanas
+   4. Até uma data (diga qual)
+
+   Digite o número:
+   ```
+   Se houver uma ação planejada (pico de vendas, lançamento), a projeção se estende sozinha até o dinheiro dela ser liberado pela plataforma. A pergunta 12 não tem período.
 2. **Recorte**, só se o aluno tem mais de um produto em `meus-produtos/` e a pergunta é de vendas: o negócio inteiro ou só um produto (numerado).
 3. **O que a ficha manda pedir** e ainda não está em `fontes.md`, em `meus-produtos/_gestao/arquivos/` ou numa resposta salva do mesmo período.
 
@@ -171,7 +183,7 @@ Salve o arquivo na pasta {caminho absoluto de meus-produtos/_gestao/arquivos/} e
 (Pode ser .csv, .xlsx ou .ofx. Não precisa colar nada aqui.)
 ```
 
-Quando o aluno disser "pronto", rode `numeros.py perfil` e confira se as colunas necessárias existem. Coluna com nome ambíguo: mostre só os nomes das colunas (numerados) e pergunte qual é qual. Arquivo de outro período ou sem a coluna necessária: diga o que falta e peça de novo.
+Quando o aluno disser "pronto", rode `numeros.py perfil` e confira se as colunas necessárias existem. Se o script parar com `ERRO_CABECALHO` (texto do banco antes da tabela), rode de novo com o `--pular N` que ele indicar, sem perguntar ao aluno. Se avisar que o mesmo extrato veio em .ofx e .csv, use só o .ofx e diga isso ao aluno em uma linha. Linhas de saldo do extrato (SALDO ANTERIOR, SALDO DO DIA) o script descarta sozinho e avisa quantas. Coluna com nome ambíguo: mostre só os nomes das colunas (numerados) e pergunte qual é qual. Arquivo de outro período ou sem a coluna necessária: diga o que falta e peça de novo.
 
 ## Passo 4. Buscar e calcular
 

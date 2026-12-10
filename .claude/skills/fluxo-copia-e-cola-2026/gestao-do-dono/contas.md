@@ -4,14 +4,15 @@ Toda conta sai do `scripts/numeros.py` ou de uma soma feita a partir da saída d
 
 ## 1. Fechamento do mês
 
-O fechamento usa as **vendas do mês** (data da venda). O dinheiro que entrou no banco no mês aparece à parte, porque a plataforma repassa depois e o parcelamento espalha o recebimento.
+O fechamento usa as **vendas do mês** (data da venda). O dinheiro que entrou no banco no mês aparece à parte, porque a plataforma repassa depois e o parcelamento espalha o recebimento. O que é venda e o que não é sai de `situacao-das-vendas.md`.
 
 ```
 Fechamento de {mês}                                   Fonte
-Receita bruta (vendas aprovadas)          R$ ...      checkout
+Receita bruta (tudo que foi pago no mês)  R$ ...      relatório da plataforma
 (-) Reembolsos e chargebacks              R$ ...      relatório da plataforma
-(-) Taxas da plataforma                   R$ ...      checkout (bruto menos líquido)
+(-) Taxas da plataforma                   R$ ...      checkout (bruto menos líquido das vendas mantidas)
 = Receita líquida                         R$ ...
+    Em risco (reclamada, ainda não devolvida)  R$ ...  relatório da plataforma
 (-) Impostos pagos no mês                 R$ ...      extrato ou financeiro
 (-) Custo de vendas                       R$ ...      Meta e financeiro
     anúncios, comissões (afiliado, coprodução, comercial),
@@ -28,8 +29,20 @@ Dinheiro que entrou no banco no mês       R$ ...
 
 Regras:
 - Linha sem fonte fica "não encontrado nos arquivos" e o resultado ganha a marca "incompleto".
-- Gasto da Meta: o valor do período pela Meta. Se o extrato mostrar valor diferente (cobrança no cartão, imposto sobre o serviço), usar o do extrato e dizer a diferença.
+- **Receita bruta** = vendas feitas no mês com situação Aprovada, Completa, Reclamada, Reembolsada ou Chargeback (tudo que foi pago), inclusive o que foi reembolsado depois. Reembolsada e Chargeback saem na linha de dedução; Reclamada fica na linha "em risco", sem descontar. Venda não concluída ou em andamento nunca entra. Um comando dá as três linhas: `somar {relatório} --valor {preço} --data {data} --de ... --ate ... --situacao {situação}`. Taxas: o mesmo comando com `--valor {taxa}` (linha "vendas mantidas").
+- **Anúncios:** o gasto do mês é o do Gerenciador (ou do conector da Meta) no período. O extrato serve só para explicar diferença de imposto ou câmbio. Cobrança no começo do mês que é gasto do mês anterior, ou estorno, é diferença de calendário e não muda o gasto do mês.
 - Imposto: só o que foi pago. Nunca calcular imposto devido.
+
+### Fechamento com várias fontes (extrato, planilha, cartão)
+
+1. **O extrato da conta da empresa é a base** de tudo que é custo, despesa, imposto e retirada.
+2. **A planilha de gastos entra só para o que não passou pelo banco:** cartão pessoal, dinheiro vivo, outra conta. Filtro comum: `--filtro "{pago com}!=conta pj"`.
+3. **Lançamento que aparece nos dois conta uma vez,** e fica o do extrato. Para achar: `duplicados {extrato} --data ... --valor ... --outro {planilha} --outro-data ... --outro-valor ...` (mesmo valor com até 3 dias de diferença). Repetido dentro do mesmo arquivo: `duplicados {arquivo} --data ... --valor ...`; duas cobranças iguais no mesmo dia podem ser legítimas, então perguntar ao aluno.
+4. **Gasto da empresa pago no cartão pessoal** é custo da empresa (entra na categoria dele). **Gasto pessoal pago pela conta da empresa** é retirada do dono (linha 7.1 de `plano-de-contas.md`), nunca despesa.
+5. **Entrada no extrato sem origem conhecida** (Pix de pessoa, transferência sem descrição clara) vira pergunta ao aluno antes de entrar no fechamento: venda avulsa, empréstimo, aporte do dono ou dinheiro pessoal.
+6. **Valor digitado à mão na planilha para algo que tem fonte própria** (ex.: "Anúncios Meta novembro") fica fora: anúncio vem do Gerenciador, venda vem da plataforma.
+7. **O mesmo extrato em .ofx e .csv:** usar só um (de preferência o .ofx). O script avisa quando acha os dois com o mesmo nome.
+8. **Extrato .csv de banco tradicional:** o script descarta sozinho as linhas SALDO ANTERIOR, SALDO DO DIA, SALDO FINAL e parecidas e avisa quantas. Se o arquivo tem texto do banco antes da tabela, o script para com `ERRO_CABECALHO` e diz o `--pular N` certo.
 - No modo tela compartilhada, as linhas saem como percentual da receita bruta.
 
 ## 2. Premissas do caixa (`numeros.py caixa`)
@@ -38,9 +51,15 @@ Regras:
 {
   "saldo_inicial": 0,
   "inicio": "AAAA-MM-DD",
-  "semanas": 8,
+  "ate": "AAAA-MM-DD",
+  "libera_em_dias": 30,
   "entradas": [
-    {"descricao": "repasses da plataforma", "valor": 0, "recorrente": "semanal"},
+    {"descricao": "vendas já feitas, ainda a liberar", "valor": 0, "data_venda": "AAAA-MM-DD"},
+    {"descricao": "vendas esperadas do perpétuo", "valor": 0, "data_venda": "AAAA-MM-DD"},
+    {"descricao": "pico de vendas (estimativa do aluno)", "valor": 0, "data_venda": "AAAA-MM-DD"},
+    {"descricao": "cartão com prazo de 14 dias e 10% retido", "valor": 0, "data_venda": "AAAA-MM-DD",
+     "libera_em_dias": 14, "retencao_pct": 10, "retencao_dias": 30},
+    {"descricao": "saque do saldo já liberado na plataforma", "valor": 0, "data": "AAAA-MM-DD"},
     {"descricao": "parcelas a receber", "valor": 0, "data": "AAAA-MM-DD"}
   ],
   "saidas": [
@@ -51,7 +70,13 @@ Regras:
 }
 ```
 
-`inicio` é a segunda-feira da semana atual. Entradas e saídas recorrentes saem da média dos últimos 3 meses do extrato (`somar --por Categoria --mensal`); as pontuais, do que o aluno contar. Uma ação nova (pico de vendas, contratação) entra com a data e o valor que o aluno espera, e a resposta mostra também o cenário com metade das vendas esperadas.
+- **`inicio` é o dia do saldo informado** (normalmente hoje), não a segunda-feira. Começar antes contaria duas vezes o que entrou e saiu entre a segunda e hoje. Lançamento com data anterior ao `inicio` fica fora (o script avisa), porque já está no saldo.
+- **`ate`** é a data final (ou `semanas`, se o aluno preferir contar em semanas). A janela vai até o dinheiro da ação planejada entrar de fato: se alguma venda só é liberada depois do `ate`, o script estende a janela sozinho e avisa.
+- **Venda entra pela `data_venda`, nunca pelo dia em que o aluno "espera o dinheiro".** O script põe o valor no dia em que a plataforma libera: `data_venda` + `libera_em_dias` (o padrão do arquivo, ou o do próprio item). `retencao_pct` e `retencao_dias` separam a parte retida, que entra depois. Prazos de cada plataforma: `situacao-das-vendas.md`, parte "Quando o dinheiro entra no caixa". Perguntar ao aluno o prazo da conta dele (aparece na Carteira da plataforma); se ele não souber, usar 30 dias para tudo e dizer que é a hipótese mais segura.
+- **Venda Aprovada ainda na garantia é dinheiro a liberar,** não saldo: entra com a `data_venda`. Venda Completa já está liberada na plataforma: entra como saque, com `data`, no dia em que o aluno vai sacar.
+- **Valor da venda no caixa é o líquido** (depois da taxa da plataforma). Para as vendas já feitas, `somar {relatório} --valor {líquido} --filtro "{situação}=aprovad|complet|pago|paid" --mensal` ou por período curto.
+- Entradas e saídas recorrentes saem da média dos últimos 3 meses do extrato (`somar --por Categoria --mensal`); as pontuais, do que o aluno contar. Uma ação nova (pico de vendas, contratação) entra com a data da venda e o valor que o aluno espera, e a resposta mostra também o cenário com metade das vendas esperadas.
+- **Efeito do prazo:** quando há `data_venda`, o script mostra a linha "EFEITO DO PRAZO", que compara com as vendas a partir de hoje entrando no dia da venda. Mostrar essa linha ao aluno, em uma frase: "Com o prazo de liberação, o menor saldo cai de X para Y na semana Z".
 
 ## 3. Premissas das alavancas (`numeros.py alavancas`)
 

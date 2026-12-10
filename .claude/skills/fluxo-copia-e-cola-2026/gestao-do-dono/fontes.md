@@ -27,9 +27,9 @@ Reaproveita o coletor do `/trafego-dashboard`, sem mexer no dashboard.
    A Kiwify aceita até 89 dias por busca; para períodos maiores, usar o relatório exportado.
 4. Resumir com `numeros.py vendas meus-produtos/_gestao/vendas/vendas.json --de ... --ate ...`.
 
-O coletor traz só vendas aprovadas, sem nome nem e-mail de quem comprou. Para **reembolsos, chargebacks, recompra e assinaturas**, pedir o relatório exportado:
+O coletor traz só vendas pagas (Aprovada e Completa), sem nome nem e-mail de quem comprou. Para **fechar o mês, reembolsos, chargebacks, recompra e assinaturas**, pedir o relatório exportado com todas as situações (o que conta como venda em cada uma: `situacao-das-vendas.md`):
 
-- **Hotmart:** menu Vendas, Relatórios de vendas (ou Minhas vendas), filtro de período e de situação, botão de exportar em .csv ou .xlsx. Assinaturas: menu Assinaturas, exportar.
+- **Hotmart:** menu Vendas, Relatórios de vendas (ou Minhas vendas), filtro de período e todas as situações marcadas, botão de exportar em .csv ou .xlsx. Assinaturas: menu Assinaturas, exportar.
 - **Kiwify:** menu Vendas, filtro de período, exportar.
 - **Outra plataforma:** o relatório de vendas do período, com data, produto, valor, situação e e-mail.
 
@@ -46,6 +46,8 @@ Se o aluno não achar o botão, pedir um print da tela e guiar por ele.
 | Nada organizado | Começar pela pergunta 8 (montar o plano de contas) e pelo extrato do banco |
 
 Fatura de cartão de crédito da empresa entra como arquivo à parte (.csv ou .ofx), porque o extrato mostra só o pagamento da fatura.
+
+Com mais de uma fonte (extrato, planilha, cartão pessoal), o extrato é a base e a planilha entra só para o que não passou pelo banco: regras em `contas.md` seção 1, "Fechamento com várias fontes". Do mesmo extrato, pedir um formato só (.ofx de preferência); se vierem .ofx e .csv, usar um e avisar o aluno.
 
 ## 4. Base de clientes, pesquisas e depoimentos
 

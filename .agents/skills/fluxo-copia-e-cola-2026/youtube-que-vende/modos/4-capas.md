@@ -1,4 +1,4 @@
-# Modo 3. Capas (3 direções para testar)
+# Modo 4. Capas (3 direções para testar)
 
 Cria 3 capas realmente diferentes para o mesmo vídeo e gera as imagens. As 3 sobem no YouTube Studio, em "Testar e comparar", e o YouTube mostra qual traz mais tempo assistido. O teste é sempre com as 3.
 
@@ -6,11 +6,11 @@ A capa tem um trabalho: fazer a pessoa certa clicar, sem prometer o que o vídeo
 
 ## O que já vem do produto (não perguntar)
 
-Público e Urgências Ocultas, do `resumo-produto.md`. Visual (cores, fontes, estilo de foto) do design system do produto, pela ordem de `.claude/rules/design/design-system-do-produto.md`. Título e conteúdo do vídeo: se os modos 2 ou 4 já rodaram para este vídeo, ler os arquivos salvos em `entregas/youtube/`.
+Público e Urgências Ocultas, do `resumo-produto.md`. Visual (cores, fontes, estilo de foto) do design system do produto, pela ordem de `.claude/rules/design/design-system-do-produto.md`. Título e conteúdo do vídeo: se os modos 2 ou 3 já rodaram para este vídeo, ler os arquivos salvos em `entregas/youtube/`.
 
 ## Perguntas (uma por vez, só as que faltam)
 
-1. Tema e título (pular se veio do modo 2):
+1. Tema e título (pular se veio do modo 3):
    ```
    Qual o título do vídeo (ou os 2 títulos que você está testando)?
    E, em 1 ou 2 frases, o que o vídeo entrega.

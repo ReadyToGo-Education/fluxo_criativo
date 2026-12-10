@@ -1,6 +1,6 @@
 # As 13 perguntas de gestão
 
-Cada pergunta tem: o que ela responde, de onde vem o dado (na ordem de preferência), o que pedir ao aluno, como calcular, o que a resposta precisa trazer e o tempo do anúncio. Os caminhos de cada fonte estão em `fontes.md`; as fórmulas e os formatos de premissas, em `contas.md`. O script é `scripts/numeros.py` (nesta pasta).
+Cada pergunta tem: o que ela responde, de onde vem o dado (na ordem de preferência), o que pedir ao aluno, como calcular, o que a resposta precisa trazer e o tempo do anúncio. Os caminhos de cada fonte estão em `fontes.md`; as fórmulas e os formatos de premissas, em `contas.md`; o que conta como venda em cada situação (Aprovada, Completa, Reclamada, Reembolsada, Cancelada...), em `situacao-das-vendas.md`. O script é `scripts/numeros.py` (nesta pasta); `numeros.py -h` mostra todos os subcomandos e a sintaxe do `--filtro`.
 
 Regra comum: só pedir o que `meus-produtos/_gestao/fontes.md` e as respostas anteriores em `meus-produtos/_gestao/respostas/` ainda não têm. Arquivo que já foi entregue para o mesmo período é reaproveitado.
 
@@ -11,9 +11,9 @@ Regra comum: só pedir o que `meus-produtos/_gestao/fontes.md` e as respostas an
 ### 1. Fechar o mês
 
 - **Responde:** quanto entrou, quanto saiu e se o mês deu lucro.
-- **Fontes:** vendas do checkout (coletor, `fontes.md` seção 2) ou relatório de vendas exportado da plataforma; reembolsos e chargebacks pelo relatório exportado (o coletor só traz vendas aprovadas); gasto em anúncios pela Meta (`fontes.md` seção 1); custos e impostos pagos pelo extrato da conta da empresa ou pelo sistema financeiro.
-- **Pedir:** mês; extrato ou exportação do financeiro do mês; relatório de vendas com reembolsos, se a plataforma não estiver ligada.
-- **Calcular:** `somar` no extrato por categoria (ou por tipo, se não houver categoria) e `vendas` no `vendas.json`; montar o fechamento no formato de `contas.md` seção 1.
+- **Fontes:** relatório de vendas exportado da plataforma, com todas as situações (o coletor do checkout só traz as vendas pagas, sem reembolsos nem chargebacks); gasto em anúncios pela Meta (`fontes.md` seção 1) ou pelo relatório exportado do Gerenciador; custos e impostos pagos pelo extrato da conta da empresa ou pelo sistema financeiro; planilha de gastos só para o que não passou pelo banco.
+- **Pedir:** mês; extrato ou exportação do financeiro do mês; relatório de vendas com todas as situações; planilha ou fatura do que foi pago fora da conta da empresa, se houver.
+- **Calcular:** `somar {relatório} --valor {preço} --data {data} --de ... --ate ... --situacao {situação}` dá receita bruta, reembolsos e chargebacks e o que está em risco, pela tabela de `situacao-das-vendas.md` (repetir com `--valor {taxa}` para as taxas). Nunca filtrar só "aprov": isso deixa as vendas Completas de fora. No extrato, `somar` por categoria (ou por tipo e por descrição, se não houver categoria). Com extrato e planilha, seguir "Fechamento com várias fontes" em `contas.md` seção 1 (o extrato é a base; `duplicados` acha o que está nos dois). Montar o fechamento no formato de `contas.md` seção 1.
 - **Resposta:** o fechamento linha a linha, com a última linha "Resultado do mês"; o que merece atenção (até 3 itens, como um mês que depende de uma única data de venda ou uma conta com saldo que não fecha).
 - **Imposto:** só o que foi pago e aparece nos arquivos. Nunca calcular imposto devido; se não aparecer, a linha fica "não encontrado nos arquivos, confirme com o seu contador".
 - **Tempo:** Fechar o mês com os arquivos entregues.
@@ -23,7 +23,7 @@ Regra comum: só pedir o que `meus-produtos/_gestao/fontes.md` e as respostas an
 - **Responde:** quais lançamentos do financeiro estão na categoria errada, duplicados ou estranhos.
 - **Fontes:** exportação do sistema financeiro ou planilha do aluno, com categoria; plano de contas salvo em `meus-produtos/_gestao/plano-de-contas.md`.
 - **Pedir:** período; arquivo com data, descrição, categoria e valor.
-- **Calcular:** `perfil` e `somar --por Categoria --mensal` para achar categorias que mudam muito de um mês para o outro; `linhas --valor ... --acima ...` só para os grupos suspeitos (nunca o arquivo inteiro). Procurar: compra de equipamento em despesa (é investimento), gasto pessoal na conta da empresa, mesmo valor e mesma data duas vezes, receita sem origem, custo que varia com as vendas lançado como fixo.
+- **Calcular:** `perfil` e `somar --por Categoria --mensal` para achar categorias que mudam muito de um mês para o outro; `duplicados --data ... --valor ...` para o mesmo valor na mesma data; `linhas --valor ... --acima ...` só para os grupos suspeitos (nunca o arquivo inteiro). Procurar: compra de equipamento em despesa (é investimento), gasto pessoal na conta da empresa, mesmo valor e mesma data duas vezes, receita sem origem, custo que varia com as vendas lançado como fixo.
 - **Resposta:** lista de até 10 lançamentos para conferir, cada um com o motivo e a categoria sugerida; quanto o resultado do período muda se forem corrigidos.
 - **Tempo:** Conferir lançamentos do financeiro.
 
@@ -31,9 +31,9 @@ Regra comum: só pedir o que `meus-produtos/_gestao/fontes.md` e as respostas an
 
 - **Responde:** se vai ter dinheiro em cada semana até a data que o aluno escolher.
 - **Fontes:** saldo de hoje (o aluno diz); entradas a receber (vendas parceladas e assinaturas, pela plataforma ou pelo relatório de recebíveis); saídas fixas (extrato dos últimos 3 meses, `somar --por Categoria --mensal`); mídia planejada; ações novas que o aluno contar (pico de vendas, contratação, compra grande).
-- **Pedir:** até quando projetar; saldo de hoje; ações planejadas no período (uma pergunta aberta, com exemplo).
-- **Calcular:** gravar as premissas em `meus-produtos/_gestao/arquivos/caixa-{AAAA-MM-DD}.json` (formato em `contas.md` seção 2) e rodar `caixa`.
-- **Resposta:** tabela por semana, menor saldo, primeira semana negativa e o que muda se a ação planejada vender metade do esperado.
+- **Pedir:** até quando projetar (menu de período para frente do Passo 3); saldo de hoje na conta da empresa; o prazo de liberação da conta na plataforma (aparece na Carteira; sem resposta, 30 dias para tudo, a hipótese mais segura); ações planejadas no período (uma pergunta aberta, com exemplo, incluindo as datas da venda).
+- **Calcular:** gravar as premissas em `meus-produtos/_gestao/arquivos/caixa-{AAAA-MM-DD}.json` (formato e regras em `contas.md` seção 2: `inicio` no dia do saldo, vendas pela `data_venda`, a janela até o dinheiro da ação entrar) e rodar `caixa`. As vendas já feitas e ainda não liberadas (Aprovadas na garantia) saem do relatório da plataforma, pelo valor líquido.
+- **Resposta:** tabela por semana, menor saldo, primeira semana negativa, a linha do efeito do prazo ("Com o prazo de liberação, o menor saldo cai de X para Y na semana Z") e o que muda se a ação planejada vender metade do esperado.
 - **Tempo:** Projetar o caixa semana a semana.
 
 ### 4. Custo de cada venda por campanha
@@ -42,7 +42,7 @@ Regra comum: só pedir o que `meus-produtos/_gestao/fontes.md` e as respostas an
 - **Antes de tudo:** se `meus-produtos/dashboard-trafego.md` tem dashboard com vendas do checkout ligadas, ele já mostra isso ao vivo. Entregar o link e responder aqui só se o aluno quiser o período fechado salvo.
 - **Fontes:** gasto por campanha pela Meta (`fontes.md` seção 1); vendas com origem pelo coletor do checkout (`fontes.md` seção 2), que lê o rastreio `sck` de cada venda.
 - **Pedir:** período.
-- **Calcular:** `vendas` agrupa as vendas por fonte e campanha; dividir o gasto de cada campanha pelas vendas ligadas a ela. Vendas "sem rastreio" entram numa linha à parte, nunca distribuídas entre as campanhas.
+- **Calcular:** `vendas` agrupa as vendas por fonte e campanha; dividir o gasto de cada campanha pelas vendas ligadas a ela. Com o relatório exportado da Meta, `somar {relatório} --valor "Valor usado" --por "Nome da campanha"`; com o relatório exportado da plataforma, contar só vendas pagas (`--filtro "{situação}=aprovad|complet|pago|paid"`). Vendas "sem rastreio" entram numa linha à parte, nunca distribuídas entre as campanhas.
 - **Resposta:** tabela campanha, gasto, vendas, custo por venda, líquido, retorno sobre o gasto; percentual das vendas sem rastreio (acima de 20%, a conta por campanha fica fraca, e a próxima decisão é arrumar o rastreio pela regra `.claude/rules/rastreio/rastreio-de-vendas.md`).
 - **Tempo:** Custo por venda por campanha (Meta e checkout).
 
@@ -60,8 +60,8 @@ Regra comum: só pedir o que `meus-produtos/_gestao/fontes.md` e as respostas an
 
 - **Responde:** quantos clientes o negócio tem, quantos compraram de novo e em que mês entraram os que mais voltam.
 - **Fontes:** relatório de vendas exportado da plataforma com e-mail do comprador (o coletor não guarda quem comprou).
-- **Pedir:** o relatório de vendas do maior período possível, só vendas aprovadas ou com a coluna de situação.
-- **Calcular:** `clientes --id {coluna do e-mail} --data ... --valor ... --filtro {situação}=aprov`. O e-mail é embaralhado pelo script e nunca aparece.
+- **Pedir:** o relatório de vendas do maior período possível, com a coluna de situação.
+- **Calcular:** `clientes --id {coluna do e-mail} --data ... --valor ... --filtro "{situação}=aprovad|complet|pago|paid"` (vendas pagas, pela tabela de `situacao-das-vendas.md`; filtrar só "aprov" deixa as Completas de fora). O e-mail é embaralhado pelo script e nunca aparece.
 - **Resposta:** total de clientes, percentual que comprou mais de uma vez, valor médio por cliente e a tabela por mês da primeira compra.
 - **Tempo:** Clientes, recompra e safras.
 
@@ -111,7 +111,7 @@ Regra comum: só pedir o que `meus-produtos/_gestao/fontes.md` e as respostas an
 ### 11. Onde está a minha próxima venda
 
 - **Responde:** de onde deve vir a próxima receita: vender mais do mesmo produto, vender de novo para quem já comprou ou criar outro produto.
-- **Fontes:** clientes e recompra (pergunta 6); produtos comprados juntos (relatório de vendas, `somar --por Produto`); `meus-produtos/{ativo}/depoimentos.md` (parte "Para melhorar o produto") e respostas de pesquisas com alunos, se o aluno tiver; o resumo do produto (Urgências Ocultas e objeções) e a pesquisa de mercado.
+- **Fontes:** clientes e recompra (pergunta 6); produtos comprados juntos (relatório de vendas, `somar --por Produto --filtro "{situação}=aprovad|complet|pago|paid"`); `meus-produtos/{ativo}/depoimentos.md` (parte "Para melhorar o produto") e respostas de pesquisas com alunos, se o aluno tiver; o resumo do produto (Urgências Ocultas e objeções) e a pesquisa de mercado.
 - **Pedir:** pesquisa ou formulário com respostas de alunos, se houver.
 - **Resposta:** até 3 caminhos, cada um com a evidência nos dados, o tamanho estimado (com a conta) e o teste mais barato para validar antes de produzir. Quando o caminho for produto novo, o próximo passo é `/produto-novo`; produto de entrada, `/lt-criar-produto`.
 - **Tempo:** Apontar a próxima venda.

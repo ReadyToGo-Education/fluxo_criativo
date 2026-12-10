@@ -8,15 +8,26 @@ e servem só para contar clientes (com o valor embaralhado em memória).
 
 Uso:
   python numeros.py perfil ARQUIVO [--aba NOME] [--pular N]
-  python numeros.py somar ARQUIVO --valor COL [--por COL ...] [--data COL] [--de AAAA-MM-DD] [--ate AAAA-MM-DD]
-                     [--mensal] [--filtro COL=TEXTO ...] [--so-percentual]
-  python numeros.py linhas ARQUIVO [--filtro COL=TEXTO ...] [--data COL --de --ate] [--valor COL --acima N] [--limite N]
-  python numeros.py clientes ARQUIVO --id COL --data COL [--valor COL] [--filtro COL=TEXTO ...]
+  python numeros.py somar ARQUIVO --valor COL [--por COL ...] [--situacao COL] [--data COL] [--de AAAA-MM-DD]
+                     [--ate AAAA-MM-DD] [--mensal] [--filtro FILTRO ...] [--so-percentual]
+  python numeros.py linhas ARQUIVO [--filtro FILTRO ...] [--data COL --de --ate] [--valor COL --acima N] [--limite N]
+  python numeros.py duplicados ARQUIVO --data COL --valor COL [--outro ARQUIVO2 --outro-data COL --outro-valor COL]
+                     [--dias N] [--filtro FILTRO ...]
+  python numeros.py clientes ARQUIVO --id COL --data COL [--valor COL] [--filtro FILTRO ...]
   python numeros.py safras ARQUIVO --id COL --data COL [--situacao COL] [--pagas COL --total-parcelas COL]
                      [--contratado COL --recebido COL]
   python numeros.py vendas VENDAS_JSON [--de AAAA-MM-DD] [--ate AAAA-MM-DD] [--so-percentual]
   python numeros.py caixa PREMISSAS_JSON
   python numeros.py alavancas PREMISSAS_JSON
+
+FILTRO (pode repetir; todos precisam valer ao mesmo tempo):
+  COL=texto          a coluna contém o texto (sem diferença de maiúscula e acento)
+  COL=texto1|texto2  contém qualquer um dos textos ("ou")
+  COL!=texto1|texto2 não contém nenhum dos textos (exclusão)
+  Ex.: --filtro "Status=aprovad|complet"   --filtro "Status!=cancel|expirad"
+
+--situacao COL agrupa as vendas pela tabela de situacao-das-vendas.md (venda paga, em risco,
+devolvida, não concluída, em andamento) e mostra a receita bruta do fechamento.
 
 Os formatos de premissas do caixa e das alavancas estão em
 .claude/skills/fluxo-copia-e-cola-2026/gestao-do-dono/contas.md.
@@ -37,9 +48,40 @@ for _saida in (sys.stdout, sys.stderr):
     if hasattr(_saida, "reconfigure"):
         _saida.reconfigure(encoding="utf-8")
 
-PESSOAL = re.compile(r"(nome|name|e-?mail|cpf|cnpj|document|telefone|phone|celular|whats|comprador|cliente|buyer|customer|endere|address|cep)", re.I)
+# Coluna de pessoa: sempre dado pessoal.
+PESSOA = re.compile(r"(comprador|cliente|afiliad|aluno|buyer|customer|affiliate|student|e-?mail|cpf|cnpj|document|telefone|"
+                    r"phone|celular|whats|endere|address|\bcep\b|sobrenome|surname)", re.I)
+# "Nome" ou "name" sozinho é de pessoa, salvo quando é nome de campanha, produto, oferta e afins.
+NOME = re.compile(r"(nome|name)", re.I)
+NOME_DE_COISA = re.compile(r"(campanha|campaign|conjunto|ad ?set|an[uú]ncio|\bads?\b|criativo|creative|produto|product|"
+                           r"oferta|offer|plano|\bplan\b|categoria|category|conta de an|account|p[aá]gina|page|evento|event|"
+                           r"checkout|cupom|coupon|lista|list)", re.I)
+
+
+def eh_pessoal(col):
+    c = str(col)
+    if PESSOA.search(c):
+        return True
+    return bool(NOME.search(c)) and not NOME_DE_COISA.search(c)
+
+
 LIVRE = re.compile(r"(descri|hist[oó]rico|memo|observ|detalhe|complemento|favorecido|benefici)", re.I)  # pode trazer nome de pessoa
 ATIVA = {"ativo", "ativa", "active", "aprovado", "aprovada", "approved", "complete", "completo", "completa", "pago", "paga", "paid", "em dia"}
+# Linhas de saldo do extrato do banco (não são lançamentos e não entram na soma).
+SALDO = re.compile(r"^(s ?a ?l ?d ?o|sdo)\b", re.I)
+
+# Situação das vendas: tabela de situacao-das-vendas.md. A ordem importa (o primeiro que casar vale).
+SITUACOES = [
+    ("em risco: reclamada", r"reclamad|dispute|protest|refund_requested|pending_refund|reembolso solicitado|solicitacao de reembolso"),
+    ("devolvida: reembolsada", r"reembolsad|refunded|estornad"),
+    ("devolvida: chargeback", r"charge ?back|chargedback|contestad"),
+    ("em andamento (não é venda)", r"iniciad|started|aguardando|waiting|boleto gerado|billet|printed|em analise|under_anal|pending|processando"),
+    ("não concluída (não é venda)", r"cancelad|cancelled|canceled|expirad|expired|atrasad|vencid|overdue|delayed|recusad|refused|no_funds|bloquead|blocked"),
+    ("paga: completa (liberada)", r"complet"),
+    ("paga: aprovada (na garantia) ou pago", r"aprovad|approved|\bpag[oa]\b|\bpaid\b"),
+]
+ENTRA_NA_BRUTA = ("paga:", "em risco:", "devolvida:")
+
 FORMATOS_DATA = ("%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%d/%m/%Y", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S",
                  "%Y-%m-%d", "%d-%m-%Y", "%d/%m/%y", "%Y%m%d%H%M%S", "%Y%m%d")
 
@@ -48,6 +90,24 @@ FORMATOS_DATA = ("%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%d/%m/%Y", "%Y-%m-%d %H
 
 def sem_acento(t):
     return "".join(c for c in unicodedata.normalize("NFD", str(t)) if unicodedata.category(c) != "Mn").lower().strip()
+
+
+def situacao(v):
+    t = sem_acento(v)
+    for nome, padrao in SITUACOES:
+        if re.search(padrao, t):
+            return nome
+    return "status não reconhecido"
+
+
+def irmao_de_extrato(p):
+    """Avisa quando o mesmo extrato veio em .ofx e em .csv (somar os dois conta tudo duas vezes)."""
+    outros = {".ofx": (".csv", ".xlsx", ".txt"), ".csv": (".ofx",), ".xlsx": (".ofx",), ".txt": (".ofx",)}.get(p.suffix.lower(), ())
+    for ext in outros:
+        q = p.with_suffix(ext)
+        if q.exists():
+            print(f"AVISO: existe também {q.name} na mesma pasta. Se for o mesmo extrato, use só um dos dois "
+                  f"(de preferência o .ofx) para não contar os lançamentos duas vezes.")
 
 
 def ler_ofx(texto):
@@ -66,6 +126,7 @@ def ler(arquivo, aba=None, pular=0):
     if not p.exists():
         raise SystemExit(f"ERRO_ARQUIVO: não encontrei {p}.")
     ext = p.suffix.lower()
+    irmao_de_extrato(p)
     if ext == ".ofx":
         bruto = p.read_bytes()
         texto = bruto.decode("utf-8", "ignore") if b"UTF-8" in bruto[:400].upper() else bruto.decode("latin-1")
@@ -86,19 +147,70 @@ def ler(arquivo, aba=None, pular=0):
                 break
             except UnicodeDecodeError:
                 continue
-        amostra = "\n".join(texto.splitlines()[pular:pular + 20])
-        try:
-            sep = csv.Sniffer().sniff(amostra, delimiters=";,\t|").delimiter
-        except csv.Error:
-            sep = ";" if amostra.count(";") >= amostra.count(",") else ","
-        rows = list(csv.reader(io.StringIO(texto), delimiter=sep))[pular:]
+        todas = texto.splitlines()
+        # Amostra tirada do meio do arquivo: as primeiras linhas podem ser texto do banco antes da tabela.
+        meio = max(pular, min(10, len(todas) // 3))
+        amostra = "\n".join(todas[meio:meio + 30]) or "\n".join(todas[pular:pular + 20])
+        sep = separador(amostra)
+        rows = list(csv.reader(io.StringIO(texto), delimiter=sep))
+        if not pular:
+            n = linhas_antes_da_tabela(rows)
+            if n:
+                cab_real = sep.join(str(c).strip() for c in rows[n])
+                raise SystemExit(f"ERRO_CABECALHO: as {n} primeiras linhas de {p.name} são texto do banco antes da tabela "
+                                 f"(a tabela começa em: {cab_real[:80]}). Rode de novo com --pular {n}.")
+        rows = rows[pular:]
     else:
         raise SystemExit(f"ERRO_FORMATO: não sei ler arquivos {ext}. Use .csv, .xlsx ou .ofx.")
     rows = [r for r in rows if any(str(c).strip() for c in r)]
     if not rows:
         return []
     cab = [str(c).strip() or f"coluna_{i + 1}" for i, c in enumerate(rows[0])]
-    return [dict(zip(cab, list(r) + [""] * (len(cab) - len(r)))) for r in rows[1:]]
+    corpo = [r for r in rows[1:] if not linha_de_saldo(r)]
+    if len(corpo) < len(rows) - 1:
+        print(f"AVISO: descartei {len(rows) - 1 - len(corpo)} linhas de saldo do banco (SALDO ANTERIOR, SALDO DO DIA, "
+              f"SALDO FINAL e parecidas). Elas não são lançamentos e não entram em nenhuma soma.")
+    return [dict(zip(cab, list(r) + [""] * (len(cab) - len(r)))) for r in corpo]
+
+
+def separador(amostra):
+    """O separador que dá o mesmo número de colunas (mais de uma) no maior número de linhas."""
+    melhor, nota = ";", (-1, 0)
+    for sep in (";", "\t", "|", ","):
+        cont = [len(r) for r in csv.reader(io.StringIO(amostra), delimiter=sep) if r]
+        if not cont:
+            continue
+        moda = max(set(cont), key=cont.count)
+        if moda < 2:
+            continue
+        n = (cont.count(moda), 0)
+        if n > nota:
+            melhor, nota = sep, n
+    return melhor
+
+
+def linha_de_saldo(r):
+    """Linha de saldo do extrato: alguma célula de texto começa com "saldo" (ex.: SALDO DO DIA, S A L D O)."""
+    for c in r:
+        t = sem_acento(c)
+        if t and numero(c) is None and data(c) is None and SALDO.match(t):
+            return True
+    return False
+
+
+def linhas_antes_da_tabela(rows):
+    """Quantas linhas de texto do banco vêm antes do cabeçalho da tabela (0 se a tabela já começa na primeira)."""
+    contagem = [len(r) if any(str(c).strip() for c in r) else 0 for r in rows]
+    corpo = [n for n in contagem[10:60] if n] or [n for n in contagem if n]
+    if not corpo:
+        return 0
+    largura = max(set(corpo), key=corpo.count)
+    if largura < 2:
+        return 0
+    for i, n in enumerate(contagem[:30]):
+        if n >= largura:
+            return i if i and all(m < largura for m in contagem[:i]) else 0
+    return 0
 
 
 def coluna(linhas, nome):
@@ -170,14 +282,20 @@ def filtrar(linhas, filtros, col_data=None, de=None, ate=None):
     regras = []
     for f in filtros or []:
         if "=" not in f:
-            raise SystemExit(f"ERRO_FILTRO: use COLUNA=TEXTO (recebi '{f}').")
+            raise SystemExit(f"ERRO_FILTRO: use COLUNA=TEXTO, COLUNA=TEXTO1|TEXTO2 ou COLUNA!=TEXTO (recebi '{f}').")
         c, t = f.split("=", 1)
-        regras.append((coluna(linhas, c), sem_acento(t)))
+        nega = c.endswith("!")
+        textos = [sem_acento(x) for x in t.split("|") if x.strip()]
+        if not textos:
+            raise SystemExit(f"ERRO_FILTRO: faltou o texto depois do '=' em '{f}'.")
+        regras.append((coluna(linhas, c.rstrip("!")), textos, nega))
+    if (de or ate) and not col_data:
+        raise SystemExit("ERRO_PERIODO: --de e --ate precisam de --data COLUNA (a coluna de data do arquivo). Sem ela o período não seria aplicado.")
     d0 = data(de) if de else None
     d1 = data(ate) if ate else None
     saida, sem_data = [], 0
     for l in linhas:
-        if any(t not in sem_acento(l.get(c, "")) for c, t in regras):
+        if any(any(t in sem_acento(l.get(c, "")) for t in ts) == nega for c, ts, nega in regras):
             continue
         if col_data and (d0 or d1):
             d = data(l.get(col_data))
@@ -209,28 +327,30 @@ def cmd_perfil(a):
         return
     for c in linhas[0].keys():
         vals = [l[c] for l in linhas if str(l[c]).strip()]
-        pessoal = bool(PESSOAL.search(c)) or any("@" in str(v) for v in vals[:50])
+        pessoal = eh_pessoal(c) or any("@" in str(v) for v in vals[:50])
         nums = [numero(v) for v in vals]
         nums_ok = [n for n in nums if n is not None]
         datas = [data(v) for v in vals[:200]]
+        vazios = len(linhas) - len(vals)
+        rot = f"{c} ({vazios} linhas vazias)" if vazios else c
         if pessoal:
-            print(f"- {c}: dado pessoal, não exibido ({len(set(map(str, vals)))} valores distintos)")
+            print(f"- {rot}: dado pessoal, não exibido ({len(set(map(str, vals)))} valores distintos)")
         elif LIVRE.search(c):
-            print(f"- {c}: texto livre, pode trazer nome de pessoa, não exibido ({len(set(map(str, vals)))} valores distintos)")
+            print(f"- {rot}: texto livre, pode trazer nome de pessoa, não exibido ({len(set(map(str, vals)))} valores distintos)")
         elif vals and len([d for d in datas if d]) >= 0.8 * len(datas):
             todas = [d for d in (data(v) for v in vals) if d]
-            print(f"- {c}: data, de {min(todas):%d/%m/%Y} a {max(todas):%d/%m/%Y}")
+            print(f"- {rot}: data, de {min(todas):%d/%m/%Y} a {max(todas):%d/%m/%Y}")
         elif vals and len(nums_ok) >= 0.8 * len(vals):
-            print(f"- {c}: número, soma {moeda(sum(nums_ok)).replace('R$ ', '')}, {len(nums_ok)} preenchidos")
+            print(f"- {rot}: número, soma {moeda(sum(nums_ok)).replace('R$ ', '')}, {len(nums_ok)} preenchidos")
         else:
             dist = defaultdict(int)
             for v in vals:
                 dist[str(v).strip()] += 1
             if 0 < len(dist) <= 40:
                 itens = ", ".join(f"{k} ({n})" for k, n in sorted(dist.items(), key=lambda x: -x[1]))
-                print(f"- {c}: texto com {len(dist)} valores: {itens}")
+                print(f"- {rot}: texto com {len(dist)} valores: {itens}")
             else:
-                print(f"- {c}: texto livre, {len(dist)} valores distintos (não exibidos)")
+                print(f"- {rot}: texto livre, {len(dist)} valores distintos (não exibidos)")
 
 
 def cmd_somar(a):
@@ -239,21 +359,29 @@ def cmd_somar(a):
     cd = coluna(linhas, a.data) if a.data else None
     if a.mensal and not cd:
         raise SystemExit("ERRO: --mensal precisa de --data.")
+    cs = coluna(linhas, a.situacao) if a.situacao else None
     linhas = filtrar(linhas, a.filtro, cd, a.de, a.ate)
     cps = [coluna(linhas, p) for p in a.por or []] if linhas else []
     for c in cps:
-        if PESSOAL.search(c):
+        if eh_pessoal(c):
             raise SystemExit(f"ERRO_PESSOAL: a coluna '{c}' tem dado pessoal e não pode ser usada para agrupar.")
     grupos, ign = defaultdict(lambda: [0.0, 0]), 0
+    ent_l = sai_l = 0.0  # entradas e saídas lançamento a lançamento (não o saldo de cada grupo)
     for l in linhas:
         n = numero(l.get(cv))
         if n is None:
             ign += 1
             continue
+        if n > 0:
+            ent_l += n
+        else:
+            sai_l += n
         chave = []
         if a.mensal:
             d = data(l.get(cd))
             chave.append(f"{d:%Y-%m}" if d else "sem data")
+        if cs:
+            chave.append(situacao(l.get(cs, "")))
         chave += [str(l.get(c, "")).strip() or "(vazio)" for c in cps]
         g = grupos[tuple(chave) or ("total",)]
         g[0] += n
@@ -262,19 +390,44 @@ def cmd_somar(a):
     entra = sum(g[0] for g in grupos.values() if g[0] > 0)
     sai = sum(g[0] for g in grupos.values() if g[0] < 0)
     # Percentual sobre o total do mesmo sinal: entradas sobre as entradas, saídas sobre as saídas.
-    cab = (["mês"] if a.mensal else []) + (list(cps) or ([] if a.mensal else ["grupo"])) + ["linhas", "% do total do mesmo sinal"] + ([] if a.so_percentual else ["soma"])
+    cab = (["mês"] if a.mensal else []) + (["situação"] if cs else []) + (list(cps) or ([] if a.mensal or cs else ["grupo"])) + ["linhas", "% do total do mesmo sinal"] + ([] if a.so_percentual else ["soma"])
     corpo = []
     for k, (s, n) in sorted(grupos.items(), key=lambda x: (x[0][0] if a.mensal else "", x[1][0] < 0, -abs(x[1][0]))):
         corpo.append(list(k) + [n, pct(s, entra if s >= 0 else sai)] + ([] if a.so_percentual else [moeda(s)]))
     tabela(cab, corpo)
     resumo = f"TOTAL: {sum(g[1] for g in grupos.values())} linhas"
     if not a.so_percentual:
-        resumo += f", entradas {moeda(entra)}, saídas {moeda(sai)}, saldo {moeda(total)}"
-    elif entra:
-        resumo += f", saídas equivalem a {pct(-sai, entra)} das entradas"
+        resumo += f", entradas {moeda(ent_l)}, saídas {moeda(sai_l)}, saldo {moeda(total)}"
+    elif ent_l:
+        resumo += f", saídas equivalem a {pct(-sai_l, ent_l)} das entradas"
     print(resumo)
+    if cs:
+        resumo_situacao(linhas, cs, cv, a.so_percentual)
     if ign:
         print(f"AVISO: {ign} linhas sem valor numérico em '{cv}' ficaram fora da soma.")
+
+
+def resumo_situacao(linhas, cs, cv, so_pct):
+    """Linhas do fechamento pela tabela de situacao-das-vendas.md."""
+    soma, nomes = defaultdict(float), defaultdict(set)
+    for l in linhas:
+        s = situacao(l.get(cs, ""))
+        soma[s] += numero(l.get(cv)) or 0.0
+        nomes[s].add(str(l.get(cs, "")).strip() or "(vazio)")
+    bruta = sum(v for k, v in soma.items() if k.startswith(ENTRA_NA_BRUTA))
+    devol = sum(v for k, v in soma.items() if k.startswith("devolvida:"))
+    risco = soma.get("em risco: reclamada", 0.0)
+    fora = sum(v for k, v in soma.items() if not k.startswith(ENTRA_NA_BRUTA))
+    f = (lambda v: pct(v, bruta)) if so_pct else moeda
+    print(f"\nPELA SITUAÇÃO DAS VENDAS (coluna '{cv}'):")
+    print(f"- Entra na receita bruta (paga, reclamada, reembolsada e chargeback): {f(bruta)}")
+    print(f"- (-) Reembolsos e chargebacks: {f(devol)}")
+    print(f"- Vendas mantidas: {f(bruta - devol)}, das quais em risco (reclamada, pedido de reembolso aberto): {f(risco)}")
+    print(f"- Fora da receita (não concluída e em andamento): {f(fora)}")
+    for k in sorted(nomes):
+        print(f"  {k}: {', '.join(sorted(nomes[k]))}")
+    if "status não reconhecido" in soma:
+        print("AVISO: há status que a tabela não conhece. Confira em situacao-das-vendas.md e pergunte ao aluno antes de somar.")
 
 
 def mascarar(t):
@@ -295,9 +448,57 @@ def cmd_linhas(a):
     if cv:
         sel.sort(key=lambda l: -abs(numero(l.get(cv)) or 0))
     limite = min(a.limite, 30)
-    cols = [c for c in (linhas[0].keys() if linhas else []) if not PESSOAL.search(c)]
+    cols = [c for c in (linhas[0].keys() if linhas else []) if not eh_pessoal(c)]
     tabela(cols, [[mascarar(l.get(c, "")) for c in cols] for l in sel[:limite]])
     print(f"MOSTRANDO: {min(len(sel), limite)} de {len(sel)} linhas do filtro (colunas de dado pessoal ficaram de fora).")
+
+
+def cmd_duplicados(a):
+    """Mesmo valor e mesma data dentro de um arquivo, ou o mesmo lançamento em dois arquivos (planilha e extrato)."""
+    linhas = ler(a.arquivo, a.aba, a.pular)
+    cd, cv = coluna(linhas, a.data), coluna(linhas, a.valor)
+    linhas = filtrar(linhas, a.filtro)
+    cols = [c for c in (linhas[0].keys() if linhas else []) if not eh_pessoal(c) and c not in (cd, cv)]
+
+    def resumo(l, ccols):
+        return mascarar(" / ".join(str(l.get(c, "")).strip() for c in ccols if str(l.get(c, "")).strip()))[:50]
+
+    def chaves(ls, col_d, col_v):
+        out = []
+        for l in ls:
+            d, v = data(l.get(col_d)), numero(l.get(col_v))
+            if d and v:
+                out.append((d, round(abs(v), 2), l))
+        return out
+
+    a_ = chaves(linhas, cd, cv)
+    if not a.outro:
+        grupos = defaultdict(list)
+        for d, v, l in a_:
+            grupos[(d, v)].append(l)
+        rep = [(k, g) for k, g in grupos.items() if len(g) > 1]
+        rep.sort(key=lambda x: (x[0][0], -x[0][1]))
+        tabela(["data", "valor", "vezes", "lançamentos"],
+               [[f"{d:%d/%m/%Y}", moeda(v), len(g), " | ".join(resumo(l, cols) for l in g)[:110]] for (d, v), g in rep[:30]])
+        print(f"REPETIDOS: {len(rep)} grupos com mesma data e mesmo valor (mostrando até 30). "
+              f"Repetido nem sempre é erro: duas cobranças iguais no mesmo dia podem ser legítimas. Confirme com o aluno.")
+        return
+    outras = ler(a.outro, None, a.outro_pular)
+    od, ov = coluna(outras, a.outro_data), coluna(outras, a.outro_valor)
+    ocols = [c for c in (outras[0].keys() if outras else []) if not eh_pessoal(c) and c not in (od, ov)]
+    b_ = chaves(outras, od, ov)
+    usados, pares = set(), []
+    for d, v, l in sorted(a_, key=lambda x: x[0]):
+        cand = [(abs((d2 - d).days), j) for j, (d2, v2, _) in enumerate(b_) if j not in usados and v2 == v and abs((d2 - d).days) <= a.dias]
+        if cand:
+            _, j = min(cand)
+            usados.add(j)
+            pares.append((d, v, l, b_[j]))
+    tabela(["data", "valor", Path(a.arquivo).name[:30], "data no outro", Path(a.outro).name[:30]],
+           [[f"{d:%d/%m/%Y}", moeda(v), resumo(l, cols), f"{d2:%d/%m/%Y}", resumo(l2, ocols)] for d, v, l, (d2, _, l2) in pares[:30]])
+    soma = sum(v for _, v, _, _ in pares)
+    print(f"NOS DOIS ARQUIVOS: {len(pares)} lançamentos com o mesmo valor e até {a.dias} dias de diferença, somando {moeda(soma)} "
+          f"(mostrando até 30). Cada um conta uma vez só no fechamento: fica o do extrato.")
 
 
 def embaralhar(v):
@@ -405,7 +606,7 @@ def cmd_vendas(a):
     d0, d1 = (data(a.de) if a.de else None), (data(a.ate) if a.ate else None)
     sel = [p for p in pedidos if (not d0 or data(p["t"]) >= d0) and (not d1 or data(p["t"]) <= d1)]
     print(f"VENDAS DO CHECKOUT ({bruto.get('plataforma', '?')}), buscadas em {bruto.get('geradoEm', '?')}: {len(sel)} pedidos no período")
-    print("OBS: só vendas aprovadas. Reembolsos e chargebacks não entram nesta conta.")
+    print("OBS: só vendas pagas (Aprovada e Completa). Reembolsos, chargebacks e reclamações não entram nesta conta.")
     if not sel:
         return
     mes = defaultdict(lambda: [0, 0.0, 0.0, 0, 0])
@@ -439,11 +640,18 @@ def semana_de(d, inicio):
     return (d - inicio).days // 7
 
 
-def cmd_caixa(a):
-    pr = json.loads(Path(a.arquivo).read_text(encoding="utf-8"))
-    inicio = data(pr["inicio"])
-    n = int(pr.get("semanas") or 8)
+def projetar(pr, inicio, n, com_prazo=True):
+    """Entradas e saídas por semana. Venda com "data_venda" entra no dia em que a plataforma libera o dinheiro."""
     ent, sai = [0.0] * n, [0.0] * n
+    padrao = int(pr.get("libera_em_dias", 30))
+    fora = [0, 0.0]
+
+    def no_dia(alvo, d, v):
+        if d < inicio:
+            fora[0] += 1
+            fora[1] += v
+        elif semana_de(d, inicio) < n:
+            alvo[semana_de(d, inicio)] += v
 
     def espalhar(item, alvo):
         v = float(item["valor"])
@@ -462,16 +670,34 @@ def cmd_caixa(a):
                 if 0 <= semana_de(alvo_d, inicio) < n:
                     alvo[semana_de(alvo_d, inicio)] += v
                 d = (d.replace(day=28) + timedelta(days=4)).replace(day=1)
+        elif item.get("data_venda"):
+            dv = data(item["data_venda"])
+            if not dv:
+                return
+            if not com_prazo and dv >= inicio:
+                # Comparação: a venda feita a partir de hoje entrando no dia da venda, como se não houvesse prazo.
+                no_dia(alvo, dv, v)
+                return
+            dias = int(item.get("libera_em_dias", padrao))
+            retido = v * float(item.get("retencao_pct", 0)) / 100
+            no_dia(alvo, dv + timedelta(days=dias), v - retido)
+            if retido and item.get("retencao_dias") is not None:
+                no_dia(alvo, dv + timedelta(days=int(item["retencao_dias"])), retido)
         else:
             dd = data(item["data"])
-            if dd and 0 <= semana_de(dd, inicio) < n:
-                alvo[semana_de(dd, inicio)] += v
+            if dd:
+                no_dia(alvo, dd, v)
 
     for it in pr.get("entradas") or []:
         espalhar(it, ent)
     for it in pr.get("saidas") or []:
         espalhar(it, sai)
-    saldo, corpo, primeira_neg, menor = float(pr["saldo_inicial"]), [], None, None
+    return ent, sai, fora
+
+
+def rodar_caixa(pr, inicio, n, com_prazo=True):
+    ent, sai, fora = projetar(pr, inicio, n, com_prazo)
+    saldo, corpo, primeira_neg, menor, sem_menor = float(pr["saldo_inicial"]), [], None, None, None
     for i in range(n):
         saldo += ent[i] - sai[i]
         ini = inicio + timedelta(days=7 * i)
@@ -479,11 +705,50 @@ def cmd_caixa(a):
         corpo.append([rot, moeda(ent[i]), moeda(sai[i]), moeda(saldo)])
         if saldo < 0 and primeira_neg is None:
             primeira_neg = rot
-        menor = saldo if menor is None or saldo < menor else menor
-    print(f"SALDO INICIAL: {moeda(float(pr['saldo_inicial']))} em {inicio:%d/%m/%Y}")
+        if menor is None or saldo < menor:
+            menor, sem_menor = saldo, rot
+    return corpo, menor, sem_menor, primeira_neg, fora
+
+
+def cmd_caixa(a):
+    pr = json.loads(Path(a.arquivo).read_text(encoding="utf-8"))
+    inicio = data(pr["inicio"])
+    if pr.get("ate"):
+        n = max(1, -(-((data(pr["ate"]) - inicio).days + 1) // 7))
+    else:
+        n = int(pr.get("semanas") or 8)
+    # A janela vai até o dinheiro da última venda prevista ser liberado.
+    padrao = int(pr.get("libera_em_dias", 30))
+    ultima = None
+    for it in pr.get("entradas") or []:
+        dv = data(it.get("data_venda")) if it.get("data_venda") else None
+        if dv:
+            lib = dv + timedelta(days=max(int(it.get("libera_em_dias", padrao)), int(it.get("retencao_dias") or 0)))
+            ultima = lib if ultima is None or lib > ultima else ultima
+    if ultima and semana_de(ultima, inicio) >= n:
+        novo = semana_de(ultima, inicio) + 1
+        print(f"AVISO: a janela ia até {inicio + timedelta(days=7 * n - 1):%d/%m/%Y}, mas há venda que só é liberada em "
+              f"{ultima:%d/%m/%Y}. Estendi para {novo} semanas, até o dinheiro entrar de fato.")
+        n = novo
+    corpo, menor, sem_menor, primeira_neg, fora = rodar_caixa(pr, inicio, n)
+    print(f"SALDO INICIAL: {moeda(float(pr['saldo_inicial']))} em {inicio:%d/%m/%Y} (a projeção começa no dia do saldo)")
+    print(f"PRAZO DE LIBERAÇÃO PADRÃO: {padrao} dias corridos depois da venda")
     tabela(["semana", "entra", "sai", "saldo no fim"], corpo)
-    print(f"MENOR SALDO: {moeda(menor)}")
+    print(f"MENOR SALDO: {moeda(menor)} na semana {sem_menor}")
     print(f"PRIMEIRA SEMANA NEGATIVA: {primeira_neg}" if primeira_neg else "PRIMEIRA SEMANA NEGATIVA: nenhuma no período")
+    if any(it.get("data_venda") for it in pr.get("entradas") or []):
+        _, menor0, sem0, _, _ = rodar_caixa(pr, inicio, n, com_prazo=False)
+        if round(menor0, 2) > round(menor, 2):
+            print(f"EFEITO DO PRAZO: com o prazo de liberação, o menor saldo cai de {moeda(menor0)} para {moeda(menor)} "
+                  f"na semana {sem_menor}.")
+        elif round(menor0, 2) < round(menor, 2):
+            print(f"EFEITO DO PRAZO: com o prazo de liberação, o menor saldo vai de {moeda(menor0)} para {moeda(menor)} "
+                  f"na semana {sem_menor} (o aperto acontece antes da venda, não depois).")
+        else:
+            print(f"EFEITO DO PRAZO: o prazo de liberação não muda o menor saldo ({moeda(menor)}).")
+    if fora[0]:
+        print(f"AVISO: {fora[0]} lançamentos com data antes de {inicio:%d/%m/%Y} ({moeda(fora[1])}) ficaram fora: "
+              f"o que já entrou ou saiu está no saldo informado.")
 
 
 def resultado(p):
@@ -524,8 +789,13 @@ def cmd_alavancas(a):
         print(f"\nCENÁRIO {c.get('nome', '')}: {v1:.0f} vendas, receita {moeda(r1)}, resultado {moeda(l1)} ({moeda(l1 - l0)} em relação a hoje)")
 
 
+AJUDA_FILTRO = ('COL=texto (contém), COL=texto1|texto2 (contém qualquer um), COL!=texto1|texto2 (não contém nenhum). '
+                'Ex.: "Status=aprovad|complet" ou "Status!=cancel"')
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Contas da gestão do dono, sem expor dado pessoal")
+    ap = argparse.ArgumentParser(description="Contas da gestão do dono, sem expor dado pessoal", epilog=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def base(nome, ajuda):
@@ -543,21 +813,31 @@ def main():
     s.add_argument("--de")
     s.add_argument("--ate")
     s.add_argument("--mensal", action="store_true")
-    s.add_argument("--filtro", action="append")
+    s.add_argument("--situacao", help="coluna de status: agrupa pela tabela de situacao-das-vendas.md e mostra a receita bruta")
+    s.add_argument("--filtro", action="append", help=AJUDA_FILTRO)
     s.add_argument("--so-percentual", action="store_true")
     s = base("linhas", "até 30 linhas de um filtro, para conferir lançamentos")
-    s.add_argument("--filtro", action="append")
+    s.add_argument("--filtro", action="append", help=AJUDA_FILTRO)
     s.add_argument("--data")
     s.add_argument("--de")
     s.add_argument("--ate")
     s.add_argument("--valor")
     s.add_argument("--acima", type=float, help="só lançamentos com valor absoluto a partir deste")
     s.add_argument("--limite", type=int, default=20)
+    s = base("duplicados", "mesmo valor e data no arquivo, ou o mesmo lançamento em dois arquivos")
+    s.add_argument("--data", required=True)
+    s.add_argument("--valor", required=True)
+    s.add_argument("--outro", help="segundo arquivo (ex.: a planilha de gastos, para comparar com o extrato)")
+    s.add_argument("--outro-data")
+    s.add_argument("--outro-valor")
+    s.add_argument("--outro-pular", type=int, default=0)
+    s.add_argument("--dias", type=int, default=3, help="diferença máxima de dias entre os dois arquivos (padrão 3)")
+    s.add_argument("--filtro", action="append", help=AJUDA_FILTRO)
     s = base("clientes", "clientes, recompra e safra da primeira compra")
     s.add_argument("--id", required=True)
     s.add_argument("--data", required=True)
     s.add_argument("--valor")
-    s.add_argument("--filtro", action="append")
+    s.add_argument("--filtro", action="append", help=AJUDA_FILTRO)
     s = base("safras", "assinaturas e parcelamentos por mês de entrada")
     s.add_argument("--id", required=True)
     s.add_argument("--data", required=True)
@@ -574,7 +854,8 @@ def main():
     sub.add_parser("caixa", help="projeção de caixa semana a semana").add_argument("arquivo")
     sub.add_parser("alavancas", help="qual alavanca do funil mexe mais no resultado").add_argument("arquivo")
     a = ap.parse_args()
-    {"perfil": cmd_perfil, "somar": cmd_somar, "linhas": cmd_linhas, "clientes": cmd_clientes, "safras": cmd_safras,
+    {"perfil": cmd_perfil, "somar": cmd_somar, "linhas": cmd_linhas, "duplicados": cmd_duplicados,
+     "clientes": cmd_clientes, "safras": cmd_safras,
      "vendas": cmd_vendas, "caixa": cmd_caixa, "alavancas": cmd_alavancas}[a.cmd](a)
 
 

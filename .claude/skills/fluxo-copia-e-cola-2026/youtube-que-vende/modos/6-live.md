@@ -57,7 +57,7 @@ Aplicar o Manual da Copy e o filtro de copy na abertura.
 5. **Objeções:** as 5 do resumo, com o argumento mais forte, preparadas para responder usando as perguntas do chat.
 6. **Encerramento:** repetir o link, dizer até quando vale e o que acontece depois.
 7. **Chat:** mensagens fixadas e textos para quem chegar atrasado.
-8. **Título e descrição da live**, com as regras do modo 2.
+8. **Título e descrição da live**, com as regras do modo 3.
 
 Sem escassez falsa, sem depoimento inventado, sem resultado garantido.
 
