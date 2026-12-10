@@ -203,7 +203,6 @@ Valores de partida, ainda sem medição. Ajustar com o uso, pela regra do fim de
 | Aula que vende: escrever a copy da página da aula | 2 a 3 minutos | minutos |
 | Aula que vende: montar a página da aula em HTML | 3 a 5 minutos | minutos |
 | Aula que vende: montar o plano do funil | cerca de 90 segundos | segundos |
-
 | Mandala em volume: montar o esqueleto do mês (referências, notícias, temas e calendário) | 3 a 5 minutos | minutos |
 | Mandala em volume: escrever as legendas de uma semana do calendário | cerca de 90 segundos | segundos |
 | Mandala em volume: montar o calendário em HTML e em planilha | cerca de 15 segundos | segundos |
