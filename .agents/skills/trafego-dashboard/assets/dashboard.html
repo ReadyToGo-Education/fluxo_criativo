@@ -259,8 +259,8 @@ function indexar() {
   I.conj = new Map(D.conjuntos.map((s) => [s.id, s]));
   I.ad = new Map(D.anuncios.map((a) => [a.id, a]));
   I.conta = new Map(D.contas.map((c) => [c.id, c]));
-  I.diaCamp = new Map(); I.diaAd = new Map(); I.vendasDia = new Map();
-  D.vendas.concat(D.pendentes || []).forEach(resolverRastreio);
+  I.diaCamp = new Map(); I.diaAd = new Map(); I.vendasDia = new Map(); I.reembDia = new Map();
+  D.vendas.concat(D.pendentes || [], D.reembolsos || []).forEach(resolverRastreio);
   for (const r of D.metaDiaCamp) { if (!I.diaCamp.has(r.d)) I.diaCamp.set(r.d, []); I.diaCamp.get(r.d).push(r); }
   for (const r of D.metaDiaAd) { if (!I.diaAd.has(r.d)) I.diaAd.set(r.d, []); I.diaAd.get(r.d).push(r); }
   for (const v of D.vendas) {
@@ -268,7 +268,13 @@ function indexar() {
     if (!I.vendasDia.has(v.d)) I.vendasDia.set(v.d, []); I.vendasDia.get(v.d).push(v);
   }
   (D.pendentes || []).forEach((v) => { v._conta = v.c && I.camp.get(v.c) ? I.camp.get(v.c).conta : null; });
+  for (const r of D.reembolsos || []) {
+    r._conta = r.c && I.camp.get(r.c) ? I.camp.get(r.c).conta : null;
+    if (!I.reembDia.has(r.d)) I.reembDia.set(r.d, []); I.reembDia.get(r.d).push(r);
+  }
 }
+// Reembolsos só aparecem quando o coletor de vendas já traz esse dado (banco gravado depois da mudança).
+const temReembolsos = () => temCheckout() && Array.isArray(D.reembolsos);
 const temCheckout = () => !!(D && D.checkout);
 function moedaPrincipal() {
   const gasto = {};
@@ -315,7 +321,7 @@ const valor = (v) => (S.fat === "bruto" ? v.bru : (ok(v.liq) ? v.liq : v.bru));
 const contaOk = (c) => (S.conta === "todas" ? ((I.conta.get(c) || {}).moeda || D.moedaPrincipal) === D.moedaPrincipal : c === S.conta);
 function agg(de, ate, alvo) {
   alvo = alvo || {};
-  const m = { g: 0, i: 0, c: 0, v: 0, ic: 0, cp: 0, vp: 0, rs: 0, tipos: {}, ped: 0, pedAd: 0, fatCk: 0, bumpAny: 0, bumps: {}, up: 0, vendas: [] };
+  const m = { g: 0, i: 0, c: 0, v: 0, ic: 0, cp: 0, vp: 0, rs: 0, tipos: {}, ped: 0, pedAd: 0, fatCk: 0, bumpAny: 0, bumps: {}, up: 0, vendas: [], reN: 0, reCb: 0, reVal: 0 };
   const corte = alvo.corte;
   const fonte = alvo.ad ? I.diaAd : I.diaCamp;
   for (let d = de; d <= ate; d = somaDias(d, 1)) {
@@ -362,6 +368,18 @@ function agg(de, ate, alvo) {
           if (v.u) m.up++;
         }
       }
+      // Reembolsos e chargebacks: mesmos filtros das vendas, no dia da compra.
+      for (const r of I.reembDia.get(d) || []) {
+        if (corte && d === corte.dia && +r.t.slice(11, 13) > corte.hora) continue;
+        if (S.conta !== "todas" && r._conta !== S.conta) continue;
+        if (alvo.camp && r.c !== alvo.camp) continue;
+        if (alvo.ad && r.a !== alvo.ad) continue;
+        if (alvo.semAnuncio && !(r.o === "pago" && !r.c)) continue;
+        if (alvo.organico && r.o === "pago") continue;
+        if (!todas && !alvo.organico && r.o !== "pago") continue;
+        m.reN++; m.reVal += valor(r);
+        if (r.tipo === "chargeback") m.reCb++;
+      }
     }
   }
   m.compras = pixel ? m.cp : m.ped;
@@ -394,7 +412,7 @@ function vendasAte() {
   if (!temCheckout() || S.modo === "pixel" || !D.vendasAte) return null;
   return { dia: D.vendasAte.slice(0, 10), hora: +D.vendasAte.slice(11, 13) };
 }
-const CAMPOS_VENDA = ["fat", "lucro", "roas", "cpa", "compras", "ticket", "conv", "convCk", "taxaBump", "taxaUp", "ped", "pedAd", "up", "bumpAny", "bumps", "vendas", "fatCk"];
+const CAMPOS_VENDA = ["fat", "lucro", "roas", "cpa", "compras", "ticket", "conv", "convCk", "taxaBump", "taxaUp", "ped", "pedAd", "up", "bumpAny", "bumps", "vendas", "fatCk", "reN", "reCb", "reVal"];
 function aggV(de, ate, alvo) {
   const m = agg(de, ate, alvo), va = vendasAte();
   if (!va || ate < va.dia || (ate === va.dia && va.hora >= 23)) return m;
@@ -536,7 +554,7 @@ function renderGeral() {
   const lucroCls = ok(m.lucro) ? (m.lucro >= 0 ? "val-pos" : "val-neg") : "";
   $("#cards-1").innerHTML =
     card("Investimento", "Valor gasto em anúncios no período.", F.moeda(m.g), "", p ? delta(m.g, p.g, null) : "") +
-    card("Faturamento", "Soma de " + escopo + ". Valor: " + fonteFat + ".", F.moeda(m.fat), subV, p && comparaV ? delta(m.fat, p.fat, true) : "") +
+    card("Faturamento", "Soma de " + escopo + ". Valor: " + fonteFat + "." + (temReembolsos() && !pixel ? " Já sem os reembolsos e chargebacks: é o faturamento líquido de reembolsos. A taxa de reembolso é o valor reembolsado ÷ o que foi vendido no período (faturamento mais reembolsos)." : ""), F.moeda(m.fat), [subV, reembolsosTxt(m)].filter(Boolean).join(". "), p && comparaV ? delta(m.fat, p.fat, true) : "") +
     card("Lucro após tráfego", "Faturamento menos investimento em anúncios. Não desconta impostos nem outros custos.", '<span class="' + lucroCls + '">' + F.moeda(m.lucro) + "</span>", subV, p && comparaV ? delta(m.lucro, p.lucro, true) : "") +
     card("ROAS", "Faturamento ÷ investimento. Acima de 1 o investimento se pagou.", F.x2(m.roas) + indRoas(m.roas), (subV ? subV + ". " : "") + (ok(m.roas) ? (m.roas >= 1 ? "Cada 1 investido voltou " + fmt2.format(m.roas) : "Abaixo do ponto de equilíbrio (1,00)") : ""), p && !m.semVendas ? delta(m.roas, p.roas, true) : "");
   let html =
@@ -552,6 +570,12 @@ function renderGeral() {
   const n = (html.match(/class="card"/g) || []).length;
   $("#cards-2").className = "cards n2" + (n > 4 ? " c" + n : "");
   $("#cards-2").innerHTML = html;
+}
+function reembolsosTxt(m) {
+  if (!temReembolsos() || S.modo === "pixel" || m.semVendas || !ok(m.fat)) return "";
+  if (!m.reN) return "Sem reembolsos no período";
+  const vendido = m.fat + m.reVal;
+  return "Líquido de reembolsos. Vendido " + F.moeda(vendido) + " · " + F.num(m.reN) + (m.reN === 1 ? " reembolso de " : " reembolsos de ") + F.moeda(m.reVal) + " (" + F.pct(vendido ? m.reVal / vendido * 100 : null) + ")" + (m.reCb ? ", " + F.num(m.reCb) + (m.reCb === 1 ? " chargeback" : " chargebacks") : "");
 }
 function pendentesTxt() {
   const pend = (D.pendentes || []).filter((x) => x.d >= S.de && x.d <= S.ate && (S.conta === "todas" || x._conta === S.conta) && (S.modo === "todas" || x.o === "pago"));
@@ -916,7 +940,9 @@ function renderNotas() {
     ["Todas as vendas", "Soma também orgânico, direto e sem rastreio nos cards do topo. Mostra quanto o período rendeu de verdade, já que o anúncio também puxa venda pela bio."],
     ["Líquido e bruto", "Líquido: o que a plataforma repassa a você. Bruto: o que a compradora pagou. O lucro só é real no líquido."],
     ["Origem das vendas", "Canal de cada venda pelo rastreio do link: bio, Direct, YouTube, WhatsApp... Sem rastreio: a venda chegou sem nenhum parâmetro (link salvo, Google, endereço digitado ou link sem marcação)."],
-    ["Reembolsos", "Venda reembolsada sai do dia em que foi feita na próxima atualização das vendas. O pixel da Meta continua contando a compra."],
+    ["Reembolsos", temReembolsos()
+      ? "Reembolsos e chargebacks vêm do checkout e ficam no dia em que a compra foi feita, com os mesmos filtros das vendas. O faturamento já vem sem eles; abaixo dele aparecem o valor vendido, a quantidade e o valor reembolsados e a taxa de reembolso (reembolsado ÷ vendido). O pixel da Meta continua contando a compra."
+      : "Venda reembolsada sai do dia em que foi feita na próxima atualização das vendas. O pixel da Meta continua contando a compra."],
   );
   if (!S.res) linhas.push(["Conversão do checkout", "Compras ÷ checkouts iniciados que a Meta atribui aos anúncios."]);
   linhas.push(
@@ -1015,6 +1041,7 @@ function gerarDemo(comCheckout, mensagens) {
   const D2 = { demo: true, moeda: "BRL", hoje: t, inicio, horaAtual: H, atualizadoEm: agora.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
     contas: [{ id: conta, nome: "Conta de demonstração" }], campanhas: C.map((c) => ({ id: c.id, conta, nome: c.nome, status: c.status, orcDia: c.orcDia })), conjuntos, anuncios: A.map((a) => ({ id: a.id, campanha: a.campanha, conjunto: a.conjunto, nome: a.nome, status: a.status })),
     metaDiaCamp: [], metaDiaAd: [], porHora: {}, comprasHora: {}, valorHora: {}, alcance: {}, vendas: [], pendentes: [], avisos: [],
+    reembolsos: comCheckout ? [] : undefined,
     checkout: comCheckout ? { plataforma: "Hotmart", bumps: [{ id: "b1", nome: "Guia de bolso" }], upsell: { nome: "Mentoria em grupo", janela_horas: 24 } } : null };
   const imp = {};
   for (let d = inicio; d <= t; d = somaDias(d, 1)) {
@@ -1076,6 +1103,14 @@ function gerarDemo(comCheckout, mensagens) {
     }
   }
   D2.vendas.sort((x, y) => x.t.localeCompare(y.t));
+  if (comCheckout) {
+    // Uma parte das vendas da demonstração vira reembolso (e uma ou outra, chargeback).
+    D2.vendas = D2.vendas.filter((v) => {
+      if (rnd() >= 0.05) return true;
+      D2.reembolsos.push({ t: v.t, rt: v.rt, bru: v.bru, liq: v.liq, tipo: rnd() < 0.15 ? "chargeback" : "reembolso", p: v.p });
+      return false;
+    });
+  }
   return D2;
 }
 
@@ -1344,8 +1379,13 @@ async function anexarVendas(D2) {
     vendas.forEach((v) => { if (!v.it) v.it = (v.i || []).map((id) => produtos[id] || id); });
     D2.vendas = vendas;
     D2.pendentes = Array.isArray(info.pendentes) ? info.pendentes : [];
+    if (info.reembolsosColetados) {
+      let reemb = [];
+      for (let n = 1; n <= (info.lotesReembolso || 0); n++) reemb = reemb.concat((docs["reembolso-" + n] || {}).reembolsos || []);
+      D2.reembolsos = reemb;
+    }
     D2.checkout = Object.assign({ plataforma: plat }, CONFIG.checkout, info.checkout || {});
-    if (diag) diag.vendas = { plataforma: D2.checkout.plataforma, pedidos: vendas.length, pendentes: D2.pendentes.length, geradoEm: info.geradoEm };
+    if (diag) diag.vendas = { plataforma: D2.checkout.plataforma, pedidos: vendas.length, pendentes: D2.pendentes.length, reembolsos: D2.reembolsos ? D2.reembolsos.length : "não coletados", geradoEm: info.geradoEm };
     D2.vendasEm = info.geradoEm || null;
     D2.vendasAte = info.geradoEmIso || null;
   } catch (e) {

@@ -2,8 +2,8 @@
 """Coletor de vendas da Hotmart para o dashboard de tráfego.
 
 Lê as credenciais no .env (HOTMART_CLIENT_ID, HOTMART_CLIENT_SECRET e, se existir,
-HOTMART_BASIC), busca as vendas aprovadas e os Pix ou boletos aguardando pagamento,
-junta produto principal, order bump e upsell da mesma compradora num pedido e grava
+HOTMART_BASIC), busca as vendas aprovadas, os reembolsos e chargebacks do período e os
+Pix ou boletos aguardando pagamento, junta produto principal, order bump e upsell da mesma compradora num pedido e grava
 a pasta banco/ que o Claude envia para o banco do artefato (ver SKILL.md, seção 6).
 
 Uso:
@@ -28,6 +28,8 @@ URL_TOKEN = "https://api-sec-vlc.hotmart.com/security/oauth/token"
 URL_API = "https://developers.hotmart.com/payments/api/v1"
 APROVADAS = ["APPROVED", "COMPLETE"]
 AGUARDANDO = ["WAITING_PAYMENT", "PRINTED_BILLET"]
+# Status da transação na Hotmart para compra devolvida, com o tipo gravado no dashboard.
+REEMBOLSOS = {"REFUNDED": "reembolso", "PARTIALLY_REFUNDED": "reembolso_parcial", "CHARGEBACK": "chargeback"}
 
 
 def credenciais():
@@ -155,7 +157,39 @@ def coletar(cfg, pasta, dias):
                 pendentes.append({"t": quando.strftime("%Y-%m-%dT%H:%M:%S"), "rt": comum.rastreio(t.get("source"), t.get("source_sck")), "bru": round(float((pu.get("price") or {}).get("value") or 0), 2)})
         except RuntimeError:
             pass
-    comum.gravar(pasta, "Hotmart", cfg, pedidos, pendentes, produtos, tz, dias)
+    comum.gravar(pasta, "Hotmart", cfg, pedidos, pendentes, produtos, tz, dias, reembolsos(ini, fim, tok, cc, tz))
+
+
+def reembolsos(ini, fim, tok, cc, tz):
+    """Compras do período que foram reembolsadas ou viraram chargeback, no dia da compra.
+
+    No reembolso parcial a consulta de vendas não informa a parte devolvida: entra o valor
+    inteiro da compra. Nada da compradora é gravado.
+    """
+    saida, vistos = [], set()
+    for st, tipo in REEMBOLSOS.items():
+        try:
+            itens = paginar("/sales/history", {"start_date": ini, "end_date": fim, "transaction_status": st}, tok)
+        except RuntimeError as e:
+            print(f"AVISO: não consegui buscar as transações {st} ({e}).", file=sys.stderr)
+            continue
+        for it in itens:
+            pu = it.get("purchase") or {}
+            tr = pu.get("transaction")
+            pid = str((it.get("product") or {}).get("id"))
+            data = pu.get("approved_date") or pu.get("order_date")
+            if not tr or tr in vistos or not data or not comum.do_funil(pid, cc):
+                continue
+            vistos.add(tr)
+            bru = float((pu.get("price") or {}).get("value") or 0)
+            liq = bru - float((pu.get("hotmart_fee") or {}).get("total") or 0)
+            t = pu.get("tracking") or {}
+            saida.append({
+                "t": datetime.fromtimestamp(data / 1000, tz).strftime("%Y-%m-%dT%H:%M:%S"),
+                "rt": comum.rastreio(t.get("source"), t.get("source_sck")),
+                "bru": round(bru, 2), "liq": round(liq, 2), "tipo": tipo, "p": comum.eh_principal(pid, cc),
+            })
+    return saida
 
 
 def main():

@@ -6,7 +6,7 @@ description: >
   com o token só no computador do aluno): visão geral com comparação ao período anterior, funil com alerta de etapa, ritmo do
   dia por hora, campanhas com anúncios e gaveta de detalhe, evolução diária e, quando o aluno
   tem as credenciais da Hotmart ou da Kiwify no .env, vendas reais com bump, upsell, valor
-  líquido e origem de cada venda. Especificação técnica usada pelo /trafego-dashboard: modelo pronto em
+  líquido, reembolsos e origem de cada venda. Especificação técnica usada pelo /trafego-dashboard: modelo pronto em
   assets/dashboard.html, scripts de montagem e de vendas, registro do link em
   meus-produtos/dashboard-trafego.md, publicação, diagnóstico, ajustes e o caminho legado.
   Use quando o aluno pedir para ver, abrir, criar, atualizar ou ajustar o dashboard de tráfego.
@@ -29,7 +29,7 @@ Para o analisador da mentoria, que não consegue abrir o painel do aluno, existe
 | Seção | Conteúdo | Aparece quando |
 |---|---|---|
 | Topo | Período (Hoje, Ontem, 7, 14 e 30 dias ou datas), conta, "Vendas contadas" (Só de anúncio, Todas as vendas, Pixel da Meta), Líquido ou Bruto, botão Atualizar dados | Conta e botões de vendas só com mais de uma conta ou com vendas do checkout |
-| Visão geral | Investimento, Faturamento, Lucro após tráfego, ROAS (com variação contra o período anterior, cortado na mesma hora quando o período inclui hoje), CPA, Ticket médio, Conversão da página, Conversão do checkout, Order bump e Upsell | Bump e upsell só com vendas do checkout |
+| Visão geral | Investimento, Faturamento (com vendas do checkout, abaixo dele o valor vendido, os reembolsos e chargebacks e a taxa de reembolso), Lucro após tráfego, ROAS (com variação contra o período anterior, cortado na mesma hora quando o período inclui hoje), CPA, Ticket médio, Conversão da página, Conversão do checkout, Order bump e Upsell | Bump e upsell só com vendas do checkout |
 | Origem das vendas | Pedidos e faturamento por canal fora dos anúncios (bio, Direct, YouTube, sem rastreio...) | Só com vendas do checkout |
 | Funil | Impressões, cliques no link, visitas, checkout iniciado, compras (e bump e upsell com vendas do checkout). Destaca a etapa com taxa mais de 25% abaixo da média dos 30 dias | Sempre |
 | Ritmo de hoje | Gasto por hora, compras na hora e tabela dos últimos 8 dias até a mesma hora | Quando o conector entrega a quebra por hora |
@@ -50,7 +50,7 @@ Sem vendas do checkout, compras e faturamento são os do pixel (janela de atribu
 |---|---|
 | `assets/dashboard.html` | Modelo. Não editar para um aluno: as escolhas dele ficam no `config.json`. |
 | `scripts/montar-dashboard.py` | Gera a página do aluno: copia o modelo e troca só o bloco `CONFIG`. `--demo` gera a versão de demonstração (dados fictícios, sem conector). `--fotografia` gera a fotografia para o analisador (seção 5.2). |
-| `scripts/hotmart-vendas.py` e `scripts/kiwify-vendas.py` | Leem as credenciais da plataforma no `.env`, buscam as vendas e gravam a pasta `banco/` que o Claude envia para o banco do artefato (seção 6.3). Sem nome, e-mail ou documento de quem comprou. |
+| `scripts/hotmart-vendas.py` e `scripts/kiwify-vendas.py` | Leem as credenciais da plataforma no `.env`, buscam as vendas, os reembolsos e chargebacks e gravam a pasta `banco/` que o Claude envia para o banco do artefato (seção 6.3). Sem nome, e-mail ou documento de quem comprou. |
 | `scripts/_vendas_comum.py` | Parte comum aos dois coletores: junta principal, bump e upsell num pedido e divide as vendas em lotes. |
 | `scripts/meta-app.py` | Dashboard com dados gravados (seção 5.1): lê o token do App no `.env`, busca na Graph API os números que a página leria pelo conector e grava a pasta `banco-meta/` que o Claude envia para o banco do artefato. Confere que o token não ficou em nenhum arquivo. |
 | `references/legado-dashboard-estatico.md` | Caminho sem artefato (fotografia em HTML). |
@@ -289,9 +289,13 @@ O link do painel não serve para o analisador da mentoria. No ao vivo, a página
 
 ### 6.1 Onde as vendas ficam
 
-A página não enxerga o computador do aluno. As vendas ficam **no banco do próprio artefato**, na coleção `vendas`: o documento `info` (quando foram buscadas, plataforma, nomes dos produtos, Pix e boletos aguardando) e os lotes `lote-1`, `lote-2`... com os pedidos (cada lote com até 200 KB). A página lê esse banco quando abre e no botão Atualizar dados. Para trazer vendas novas não é preciso publicar a página de novo: o Claude grava no banco e o aluno clica em Atualizar dados.
+A página não enxerga o computador do aluno. As vendas ficam **no banco do próprio artefato**, na coleção `vendas`: o documento `info` (quando foram buscadas, plataforma, nomes dos produtos, Pix e boletos aguardando, resumo dos reembolsos por dia), os lotes `lote-1`, `lote-2`... com os pedidos aprovados (cada lote com até 200 KB) e, quando há reembolso no período, os documentos `reembolso-1`, `reembolso-2`... com os reembolsos e chargebacks. A página lê esse banco quando abre e no botão Atualizar dados. Para trazer vendas novas não é preciso publicar a página de novo: o Claude grava no banco e o aluno clica em Atualizar dados.
 
 **Só o Claude busca vendas novas na plataforma**, porque a credencial fica no `.env` e nunca vai para a página, e não existe conector da Hotmart nem da Kiwify no Claude. Quando o aluno pedir "atualiza as vendas do dashboard", seguir a seção 6.3; para não depender disso, oferecer a atualização automática (seção 6.6).
+
+**O que os coletores trazem:** as vendas aprovadas (como sempre), os Pix e boletos aguardando dos últimos 3 dias e, à parte, as compras do período que foram reembolsadas ou viraram chargeback. Cada reembolso guarda só o horário da compra, o rastreio, o valor bruto e o líquido, o tipo (`reembolso`, `reembolso_parcial` ou `chargeback`) e se era o produto principal; o `info` guarda o resumo por dia (`reembolsosDia`: quantidade, valor bruto, valor líquido e chargebacks). Nenhum nome, e-mail, CPF ou telefone de quem comprou. Os pedidos dos lotes não mudaram de formato: quem lê só as vendas aprovadas continua funcionando igual.
+
+**Reembolsos no painel:** o card Faturamento continua mostrando as vendas aprovadas, que já vêm sem os reembolsos (é o faturamento líquido de reembolsos). Abaixo dele, discreto, aparecem o valor vendido (faturamento mais reembolsos), a quantidade e o valor reembolsados, a taxa de reembolso (reembolsado ÷ vendido) e os chargebacks, com os mesmos filtros de período, conta, "Vendas contadas" e Líquido ou Bruto. O reembolso conta no dia da compra, não no dia da devolução, porque é assim que as plataformas filtram a consulta. No modo Pixel da Meta a linha some. Banco gravado por um coletor anterior a esta mudança não tem o campo `reembolsosColetados` e o painel simplesmente não mostra a linha.
 
 **Depois da última busca, o painel não finge zero.** O topo mostra "Vendas da {plataforma} buscadas em {dia} às {hora}" ao lado do horário da Meta. Quando o período escolhido passa da última busca, faturamento, lucro, ROAS e CPA são calculados só até a hora da busca (o gasto também, para a conta fechar), com a marca "Até a última busca de vendas"; dias inteiros depois da busca aparecem como "não buscado" no dia a dia e no ritmo de hoje. Um aviso no topo explica isso e fica vermelho quando a última busca tem mais de 12 horas.
 
@@ -315,17 +319,17 @@ Verificar só os nomes das variáveis, nunca exibir valores. Se as duas platafor
    ```bash
    python3 .claude/skills/trafego-dashboard/scripts/{coletor} --config meus-produtos/_dashboard-trafego/{slug}/config.json --pasta meus-produtos/_dashboard-trafego/{slug}
    ```
-   Ele grava `banco/info.json` e `banco/lote-1.json` (e mais lotes, se houver) e informa quantos.
+   Ele grava `banco/info.json`, `banco/lote-1.json` (e mais lotes, se houver) e, se houve reembolso no período, `banco/reembolso-1.json` (e mais, se houver), e informa quantos pedidos e reembolsos trouxe.
 2. `ArtifactData` com `action: "list"`, a URL do dashboard e `collection: "vendas"`, para pegar a versão de cada documento que já existe.
-3. Avisar o aluno antes de gravar: "Vou gravar as vendas no seu painel. O Claude vai mostrar um pedido de permissão: clique em permitir." Depois, `ArtifactData` com `action: "batch"` e a URL, uma entrada por arquivo da pasta `banco/`: `{"op": "set", "collection": "vendas", "doc_id": "{nome do arquivo sem .json}", "file_path": "meus-produtos/_dashboard-trafego/{slug}/banco/{arquivo}", "if_version": {versão lida no passo 2, só quando o documento já existe}}`. Lote que existia no banco e não existe mais na pasta entra como `{"op": "delete", ..., "if_version": ...}`. Até 50 entradas por chamada.
+3. Avisar o aluno antes de gravar: "Vou gravar as vendas no seu painel. O Claude vai mostrar um pedido de permissão: clique em permitir." Depois, `ArtifactData` com `action: "batch"` e a URL, uma entrada por arquivo da pasta `banco/`: `{"op": "set", "collection": "vendas", "doc_id": "{nome do arquivo sem .json}", "file_path": "meus-produtos/_dashboard-trafego/{slug}/banco/{arquivo}", "if_version": {versão lida no passo 2, só quando o documento já existe}}`. Documento que existia no banco e não existe mais na pasta (lote ou reembolso) entra como `{"op": "delete", ..., "if_version": ...}`. Até 50 entradas por chamada.
 4. Avisar o aluno para clicar em Atualizar dados no dashboard.
 
 Saídas de erro do coletor: `ERRO_CREDENCIAIS` (faltam variáveis no `.env`), `ERRO_TOKEN` (a plataforma recusou as credenciais; na Hotmart, conferir se a credencial não é do tipo sandbox), `ERRO_VENDAS` (falha na consulta). Mostrar ao aluno em linguagem simples, sem valores do `.env`.
 
 Como cada plataforma entra no pedido:
 
-- **Hotmart:** valor líquido é a comissão de produtor (`/sales/commissions`); sem ela, preço menos a taxa da Hotmart. Bump: mesma compradora até 15 minutos depois do principal. Upsell: mesma compradora até a janela configurada.
-- **Kiwify:** valores chegam em centavos e são convertidos. Líquido é o `net_amount` da venda (com coprodução, é uma aproximação). Bump e upsell são ligados pelo `parent_order_id` quando a Kiwify informa; senão, pela mesma regra de horário da Hotmart. A consulta pede os detalhes completos da venda (`view_full_sale_details`) para trazer o rastreio.
+- **Hotmart:** valor líquido é a comissão de produtor (`/sales/commissions`); sem ela, preço menos a taxa da Hotmart. Bump: mesma compradora até 15 minutos depois do principal. Upsell: mesma compradora até a janela configurada. Reembolsos: transações com status `REFUNDED`, `PARTIALLY_REFUNDED` e `CHARGEBACK`; no reembolso parcial a consulta de vendas não informa a parte devolvida, então entra o valor inteiro da compra. O líquido do reembolso é o preço menos a taxa da Hotmart.
+- **Kiwify:** valores chegam em centavos e são convertidos. Líquido é o `net_amount` da venda (com coprodução, é uma aproximação). Bump e upsell são ligados pelo `parent_order_id` quando a Kiwify informa; senão, pela mesma regra de horário da Hotmart. A consulta pede os detalhes completos da venda (`view_full_sale_details`) para trazer o rastreio. Reembolsos: vendas com status `refunded` e `chargedback`; `refund_requested` e `pending_refund` ficam de fora até a devolução acontecer.
 
 ### 6.4 Oferta depois da entrega (aluno sem credenciais)
 
@@ -416,7 +420,7 @@ Atualize as vendas do dashboard de tráfego "{nome}" do projeto Severino.
 1. Na pasta {caminho absoluto da raiz do projeto}, rode:
    {python3 ou py -3} .claude/skills/trafego-dashboard/scripts/{coletor} --config meus-produtos/_dashboard-trafego/{slug}/config.json --pasta meus-produtos/_dashboard-trafego/{slug}
 2. Se a saída tiver ERRO_CREDENCIAIS ou ERRO_TOKEN, pare e responda só: "As vendas do dashboard não foram atualizadas: a credencial da {plataforma} precisa ser conferida no Severino."
-3. Com a ferramenta ArtifactData e a URL {url do dashboard}: action "list" na coleção "vendas" para ler a versão de cada documento; depois action "batch" com um "set" por arquivo da pasta meus-produtos/_dashboard-trafego/{slug}/banco/ (doc_id = nome do arquivo sem .json, file_path = o arquivo, if_version = a versão lida, só quando o documento já existe) e um "delete" para cada lote que está no banco e não está mais na pasta.
+3. Com a ferramenta ArtifactData e a URL {url do dashboard}: action "list" na coleção "vendas" para ler a versão de cada documento; depois action "batch" com um "set" por arquivo da pasta meus-produtos/_dashboard-trafego/{slug}/banco/ (doc_id = nome do arquivo sem .json, file_path = o arquivo, if_version = a versão lida, só quando o documento já existe) e um "delete" para cada documento (lote ou reembolso) que está no banco e não está mais na pasta.
 4. Nunca mostre valores do .env.
 5. Termine com uma linha: "Vendas do dashboard atualizadas até {hora}."
 ```
