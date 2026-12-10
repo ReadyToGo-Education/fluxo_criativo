@@ -204,6 +204,45 @@ Valores de partida, ainda sem medição. Ajustar com o uso, pela regra do fim de
 | Aula que vende: montar a página da aula em HTML | 3 a 5 minutos | minutos |
 | Aula que vende: montar o plano do funil | cerca de 90 segundos | segundos |
 
+| Mandala em volume: montar o esqueleto do mês (referências, notícias, temas e calendário) | 3 a 5 minutos | minutos |
+| Mandala em volume: escrever as legendas de uma semana do calendário | cerca de 90 segundos | segundos |
+| Mandala em volume: montar o calendário em HTML e em planilha | cerca de 15 segundos | segundos |
+| Mandala em volume: ler os números por objetivo (semana ou mês) | cerca de 60 segundos | segundos |
+| Mandala em volume: multiplicar um post em 5 ideias novas | cerca de 45 segundos | segundos |
+| Coprodução: comparar nichos em 8 fontes (3 a 5 nichos) | 4 a 6 minutos | minutos |
+| Coprodução: montar as fichas de até 4 experts (5 pilares) | 3 a 5 minutos | minutos |
+| Coprodução: montar o roteiro de aproximação de um expert | cerca de 60 segundos | segundos |
+| Coprodução: montar a pauta da sessão e o modelo de acordo | 2 a 3 minutos | minutos |
+| Coprodução: montar o plano de início da coprodução | 2 a 3 minutos | minutos |
+| Coprodução: escrever a VSL de upsell e a mensagem pós-compra | cerca de 90 segundos | segundos |
+| SDR: escrever o roteiro do SDR de agendamento (todas as mensagens) | 2 a 3 minutos | minutos |
+| Gestão do dono: mapear de onde vêm os números do negócio (primeira vez, com o aluno) | 3 a 5 minutos | minutos |
+| Gestão do dono: buscar as vendas do checkout para a gestão | cerca de 60 segundos | segundos |
+| Gestão do dono: fechar o mês com os arquivos entregues | 2 a 3 minutos | minutos |
+| Gestão do dono: conferir lançamentos do financeiro | cerca de 90 segundos | segundos |
+| Gestão do dono: projetar o caixa semana a semana | cerca de 90 segundos | segundos |
+| Gestão do dono: custo por venda por campanha (Meta e checkout) | 2 a 3 minutos | minutos |
+| Gestão do dono: clientes, recompra e safras | cerca de 60 segundos | segundos |
+| Gestão do dono: revisar ou montar o plano de contas | cerca de 90 segundos | segundos |
+| Gestão do dono: ler o resultado dos testes e sugerir os próximos | cerca de 90 segundos | segundos |
+| Gestão do dono: simular as alavancas do funil | cerca de 45 segundos | segundos |
+| Gestão do dono: apontar a próxima venda | cerca de 90 segundos | segundos |
+| Gestão do dono: avaliar uma contratação | cerca de 90 segundos | segundos |
+| Comunidade: mostrar o checklist de 18 passos e o que falta | cerca de 30 segundos | segundos |
+| Comunidade: escrever as 14 mensagens da comunidade | cerca de 90 segundos | segundos |
+| Comunidade: separar os pedidos do mês e aplicar os 4 critérios | cerca de 90 segundos | segundos |
+| Comunidade: medir a conversa do grupo e a renovação dentro e fora | cerca de 30 segundos | segundos |
+| Comunidade: cruzar clientes com os grupos e montar a lista do convite | cerca de 15 segundos | segundos |
+| Comunidade: escrever as mensagens da renovação | cerca de 60 segundos | segundos |
+| Análise de MQL: análise completa (sem contar a exportação das planilhas) | 3 a 5 minutos | minutos |
+| Análise de MQL: conferir as planilhas | cerca de 20 segundos | segundos |
+| Análise de MQL: cruzar pesquisa, leads e vendas e calcular os perfis | cerca de 45 segundos | segundos |
+| Análise de MQL: escrever a leitura dos perfis e o MQL | cerca de 90 segundos | segundos |
+| Análise de MQL: prever as vendas e o faturamento do próximo carrinho | cerca de 30 segundos | segundos |
+| Análise de MQL: escrever as mensagens de aquecimento por perfil | cerca de 90 segundos | segundos |
+| WhatsApp (todas as skills do evento): conferir as conversas de uma leva | cerca de 60 segundos | segundos |
+| WhatsApp (todas as skills do evento): enviar uma leva (2 minutos por pessoa, leva de 20) | cerca de 40 minutos | minutos |
+
 ---
 
 ## Quando atualizar este arquivo
