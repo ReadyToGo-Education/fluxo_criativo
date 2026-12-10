@@ -172,37 +172,7 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 
 ## Fluxo Copia e Cola 2026 (/fluxo-copia-e-cola-2026:*)
 
-Valores de partida, ainda sem medição. Ajustar com o uso, pela regra do fim deste arquivo.
-
-| Operação | Tempo estimado | Unidade |
-|----------|----------------|---------|
-| YouTube: pesquisar o nicho e montar as pautas da semana | 3 a 5 minutos | minutos |
-| YouTube: montar o pacote de publicação do vídeo (título, descrição e tags) | cerca de 60 segundos | segundos |
-| YouTube: criar as 3 direções de capa | cerca de 60 segundos | segundos |
-| YouTube: gerar as 3 capas via API | 4 a 6 minutos | minutos |
-| YouTube: escrever o roteiro com retenção | 2 a 3 minutos | minutos |
-| YouTube: montar a semana da aba Postagens | cerca de 90 segundos | segundos |
-| YouTube: montar o roteiro da live que vende | 3 a 5 minutos | minutos |
-| YouTube: escrever as mensagens do pós-live (3 grupos) | 2 a 3 minutos | minutos |
-| YouTube: organizar a lista do pós-live | cerca de 15 segundos | segundos |
-| YouTube: conferir as conversas de uma leva | cerca de 60 segundos | segundos |
-| YouTube: enviar uma leva no WhatsApp (2 minutos por pessoa, leva de 20) | cerca de 40 minutos | minutos |
-| Fábrica: montar as pastas e o quadro | cerca de 15 segundos | segundos |
-| Fábrica: escrever o texto-mãe | 2 a 3 minutos | minutos |
-| Fábrica: listar as peças que o texto-mãe rende | cerca de 60 segundos | segundos |
-| Fábrica: escrever um bloco de 5 peças | 3 a 5 minutos | minutos |
-| Fábrica: escrever uma peça (post direto) | cerca de 90 segundos | segundos |
-| Depoimentos: montar o formulário com presente (do começo à entrega, com o aluno) | 20 a 40 minutos | minutos |
-| Depoimentos: ler as respostas e montar o relatório do dia | cerca de 90 segundos | segundos |
-| Apresentação que fecha: escrever os textos das 9 partes | 2 a 3 minutos | minutos |
-| Apresentação que fecha: gerar o arquivo da apresentação | cerca de 30 segundos | segundos |
-| Apresentação que fecha: montar o diagnóstico da sessão (mini DRE e 3 ações) | 2 a 3 minutos | minutos |
-| Apresentação que fecha: ajustar a apresentação com as palavras do cliente | cerca de 90 segundos | segundos |
-| Aula que vende: gerar o roteiro em tópicos | 2 a 3 minutos | minutos |
-| Aula que vende: gerar o roteiro em texto completo | 5 a 10 minutos | minutos |
-| Aula que vende: escrever a copy da página da aula | 2 a 3 minutos | minutos |
-| Aula que vende: montar a página da aula em HTML | 3 a 5 minutos | minutos |
-| Aula que vende: montar o plano do funil | cerca de 90 segundos | segundos |
+Os tempos destes comandos ficam em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`, lido só por eles.
 
 ---
 

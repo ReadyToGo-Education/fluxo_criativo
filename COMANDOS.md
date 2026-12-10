@@ -144,10 +144,16 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 
 ## Fluxo Copia e Cola 2026
 
+- `/fluxo-copia-e-cola-2026:analise-mql`. Cruza pesquisa de captação, leads e vendas. Por Bruno Linguini.
 - `/fluxo-copia-e-cola-2026:apresentacao-que-fecha`. Monta a apresentação de fechamento em 9 partes da sessão estratégica (high ticket em call), com diagnóstico em PDF e as palavras do cliente. Por Rodrigo Haertel.
+- `/fluxo-copia-e-cola-2026:comunidade-que-renova`. Comunidade no WhatsApp que faz a base renovar. Por Leidianne Rocha.
+- `/fluxo-copia-e-cola-2026:coproducao`. Coprodução do zero em 6 modos. Por Guilherme Campos.
 - `/fluxo-copia-e-cola-2026:depoimentos`. Formulário de feedback com presente liberado depois da garantia. Por Lucíola Dutra.
 - `/fluxo-copia-e-cola-2026:fabrica-de-conteudo`. Transforma uma ideia num texto-mãe e, pela Mandala, em cerca de 20 peças (Reels, carrossel, estático), com quadro de acompanhamento. Por Felipe Ferreira.
+- `/fluxo-copia-e-cola-2026:gestao-do-dono`. Responde 13 perguntas de gestão (fechar o mês, caixa, custo por venda, clientes, testes, contratação, plano) com número e próxima decisão. Por Vitor.
+- `/fluxo-copia-e-cola-2026:mandala-em-volume`. Planeja o mês de conteúdo orgânico pela Mandala, com calendário, número por objetivo, leitura do mês e posts que funcionaram multiplicados. Por Luiza Donatelli.
 - `/fluxo-copia-e-cola-2026:roteiro-aula-que-vende`. Aula que Vende no lugar da VSL. Por Daniel Repsold.
+- `/fluxo-copia-e-cola-2026:sdr-agendamento-whatsapp`. Roteiro do SDR no WhatsApp que leva o lead do cadastro à call: 3 perguntas, 2 horários, confirmação, lembretes, remarcação e falta. Por Rodrigo Haertel.
 - `/fluxo-copia-e-cola-2026:youtube-que-vende`. YouTube como canal de vendas em 7 modos. Por Gabriel Vilas Boas.
 
 ## Agentes Especialistas (tarefas completas)

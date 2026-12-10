@@ -39,13 +39,13 @@ Do `resumo-produto.md`: público, produto e preço, Quadro, Furadeira, Decorados
 
    Digite o número:
    ```
-   O link recebe o rastreio no padrão `sck` (`.claude/rules/rastreio/rastreio-de-vendas.md`): `sck=youtube|{slug-da-live}|live|chat` no chat fixado e `sck=youtube|{slug-da-live}|live|descricao` na descrição.
+   O link do checkout recebe o rastreio no padrão `sck` (`.claude/rules/rastreio/rastreio-de-vendas.md`): `sck=youtube|{slug-da-live}|live|chat` no chat fixado e `sck=youtube|{slug-da-live}|live|descricao` na descrição. O WhatsApp descarta o `sck`: no WhatsApp do comercial (`wa.me`), a origem vai na mensagem que já abre escrita (`?text=`), com um texto diferente no chat e na descrição (por exemplo "vim da live {código} pelo chat" e "vim da live {código} pela descrição"), como na seção "Rastreio do link do próximo passo" de `modos/3-seo.md`. Se o aluno passar só o número, montar o `wa.me` com ele.
 5. Provas: se o `depoimentos.md` não existir ou estiver vazio, perguntar se o aluno quer colar depoimentos reais (e gravar no arquivo pela regra de depoimentos) ou seguir sem prova social na oferta.
 
 ## Como gerar
 
 ```
-🔍 Próximo passo: montar o roteiro da live com a oferta, as objeções e as mensagens do chat. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/rules/tempo-estimado.md`}.
+🔍 Próximo passo: montar o roteiro da live com a oferta, as objeções e as mensagens do chat. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 Aplicar o Manual da Copy e o filtro de copy na abertura.
@@ -57,7 +57,7 @@ Aplicar o Manual da Copy e o filtro de copy na abertura.
 5. **Objeções:** as 5 do resumo, com o argumento mais forte, preparadas para responder usando as perguntas do chat.
 6. **Encerramento:** repetir o link, dizer até quando vale e o que acontece depois.
 7. **Chat:** mensagens fixadas e textos para quem chegar atrasado.
-8. **Título e descrição da live**, com as regras do modo 2.
+8. **Título e descrição da live**, com as regras do modo 3.
 
 Sem escassez falsa, sem depoimento inventado, sem resultado garantido.
 

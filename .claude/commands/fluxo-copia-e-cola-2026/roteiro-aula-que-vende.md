@@ -194,7 +194,7 @@ Resumo do que vou criar:
 🔍 Próximo passo: escrever o roteiro da aula de {N} minutos, bloco a bloco. Tempo estimado: {tempo}.
 ```
 
-Tempo: linha "Gerar o roteiro da Aula que Vende" do formato escolhido (tópicos ou texto completo), em `.claude/rules/tempo-estimado.md`.
+Tempo: linha "Gerar o roteiro da Aula que Vende" do formato escolhido (tópicos ou texto completo), em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`.
 
 Escreva bloco a bloco pela `estrutura-do-roteiro.md`, com as citações e o início do convite destacados e o tom da Identidade do Comunicador. Da Skill VSL, use no que couber: jeito errado x jeito certo, analogia, argumento incontestável, small win (o primeiro passo do bloco 4), "instalar na cabeça" (a grande ideia com nome próprio e repetida), objeções verbalizadas e a primeira cena depois de entrar no encerramento.
 
@@ -253,7 +253,7 @@ Digite o número:
 🔍 Próximo passo: escrever a copy das seções da página da aula. Tempo estimado: {tempo}.
 ```
 
-Tempo: linha "Escrever a copy da página da aula" de `.claude/rules/tempo-estimado.md`.
+Tempo: linha "Escrever a copy da página da aula" de `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`.
 
 Escreva a copy de cada seção pela tabela "Seções e componentes" da `pagina-da-aula.md`, com o mesmo preço, garantia e condições do convite. Prova só com depoimento real autorizado. Seção sem dado real sai (menos oferta e fechamento). Aplique a auto-revisão de copy do CLAUDE.md e mostre seção por seção:
 
@@ -268,7 +268,7 @@ Escreva a copy de cada seção pela tabela "Seções e componentes" da `pagina-d
 🔍 Próximo passo: montar a página da aula em HTML, com a oferta fechada até o convite. Tempo estimado: {tempo}.
 ```
 
-Tempo: linha "Montar a página da aula em HTML" de `.claude/rules/tempo-estimado.md`.
+Tempo: linha "Montar a página da aula em HTML" de `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`.
 
 1. Visual pela `.claude/rules/design/design-system-do-produto.md` e Checklist 2 do CLAUDE.md (leia os dois arquivos de referência de design antes).
 2. Monte pela seção "Montagem do HTML" da `pagina-da-aula.md`: componentes do design system, seções de venda dentro da área fechada, script de rastreio da seção 3 de `.claude/rules/rastreio/rastreio-de-vendas.md` e o script de `trava-da-oferta.html` com o `CONFIG` preenchido (plataforma, vídeo, duração e minuto do convite em segundos, `chave` única no formato `aula-{tema-slug}-v1`, botão fixo).
@@ -306,7 +306,7 @@ Depois: `/pagina-performance` e a publicação com `/pagina-vercel` ou `/pagina-
 🔍 Próximo passo: montar o plano do funil da aula, do cadastro aos picos de venda (4 etapas). Tempo estimado: {tempo}.
 ```
 
-Tempo: linha "Montar o plano do funil da Aula que Vende" de `.claude/rules/tempo-estimado.md`.
+Tempo: linha "Montar o plano do funil da Aula que Vende" de `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`.
 
 1. Leia a `funil-da-aula.md` e o roteiro aprovado.
 2. Uma pergunta só, se o resumo não responder:

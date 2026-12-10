@@ -29,7 +29,7 @@ Tom do comunicador e Urgências Ocultas, do `resumo-produto.md`. Carrosséis já
 ## Como gerar
 
 ```
-🔍 Próximo passo: montar a semana de postagens do YouTube. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/rules/tempo-estimado.md`}.
+🔍 Próximo passo: montar a semana de postagens do YouTube. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 1. Adaptar os carrosséis escolhidos para o YouTube: sem "arrasta para o lado", sem menção ao Instagram, primeira linha com filtro de copy.
