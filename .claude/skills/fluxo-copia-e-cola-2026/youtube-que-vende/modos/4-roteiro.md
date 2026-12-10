@@ -43,7 +43,7 @@ Público e nível de conhecimento, Quadro, Furadeira, Urgências Ocultas, tom do
 ## Como gerar
 
 ```
-🔍 Próximo passo: escrever o roteiro com retenção do vídeo. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/rules/tempo-estimado.md`}.
+🔍 Próximo passo: escrever o roteiro com retenção do vídeo. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 Antes de escrever, aplicar o Manual da Copy (`.claude/skills/revisora/references/manual-copy.md`) e o filtro de copy (`.claude/skills/revisora/references/filtro-de-copy.md`).

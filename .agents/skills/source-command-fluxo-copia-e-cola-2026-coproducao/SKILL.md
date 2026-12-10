@@ -111,7 +111,7 @@ Cada arquivo de modo traz: o que já vem do projeto e do produto, as perguntas q
   1. Tudo certo, pode gerar
   2. Quero ajustar algo
   ```
-- **Anúncio:** `🔍 Próximo passo` com o tempo de `.claude/rules/tempo-estimado.md`, e `⏳ Passo X/Y` nos sub-passos.
+- **Anúncio:** `🔍 Próximo passo` com o tempo de `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`, e `⏳ Passo X/Y` nos sub-passos.
 - **Copy:** comentários, mensagens, convites, textos do grupo, mensagem da proposta, roteiro da VSL e mensagem pós-compra passam pelo Manual da Copy e pela revisora antes de aparecer (regra de auto-revisão do CLAUDE.md). Mensagem entre pessoas soa como conversa, não como anúncio.
 - **Links** de venda, grupo e página levam o rastreio `sck` (`.claude/rules/rastreio/rastreio-de-vendas.md`).
 

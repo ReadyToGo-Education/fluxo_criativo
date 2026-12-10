@@ -45,7 +45,7 @@ Do `resumo-produto.md`: público, produto e preço, Quadro, Furadeira, Decorados
 ## Como gerar
 
 ```
-🔍 Próximo passo: montar o roteiro da live com a oferta, as objeções e as mensagens do chat. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/rules/tempo-estimado.md`}.
+🔍 Próximo passo: montar o roteiro da live com a oferta, as objeções e as mensagens do chat. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 Aplicar o Manual da Copy e o filtro de copy na abertura.

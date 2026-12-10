@@ -184,7 +184,7 @@ Quando o aluno disser "pronto", rode `numeros.py perfil` e confira se as colunas
 ## Passo 4. Buscar e calcular
 
 ```
-🔍 Próximo passo: {verbo da ficha, ex.: fechar o mês de novembro} ({N} passos). Tempo estimado: {linha da ficha no tempo-estimado.md}.
+🔍 Próximo passo: {verbo da ficha, ex.: fechar o mês de novembro} ({N} passos). Tempo estimado: {linha da ficha em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 O tempo não conta a espera da exportação dos arquivos. Siga a ficha, com um `⏳ Passo X/N:` por fonte:

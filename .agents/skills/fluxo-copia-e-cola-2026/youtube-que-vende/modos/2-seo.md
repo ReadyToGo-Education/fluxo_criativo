@@ -36,7 +36,7 @@ Público, produto, tom do comunicador (`## Identidade do Comunicador`) e Urgênc
 ## Como gerar
 
 ```
-🔍 Próximo passo: montar o pacote de publicação do vídeo. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/rules/tempo-estimado.md`}.
+🔍 Próximo passo: montar o pacote de publicação do vídeo. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 1. Resumir em 2 linhas a promessa que o vídeo realmente cumpre.

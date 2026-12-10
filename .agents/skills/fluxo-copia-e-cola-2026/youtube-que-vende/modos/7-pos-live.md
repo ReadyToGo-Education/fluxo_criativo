@@ -42,7 +42,7 @@ Produto, preço, tom do comunicador e objeções, do `resumo-produto.md`. Se a l
 ## Parte A. As mensagens
 
 ```
-🔍 Próximo passo: escrever as mensagens de pós-live para os 3 grupos. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/rules/tempo-estimado.md`}.
+🔍 Próximo passo: escrever as mensagens de pós-live para os 3 grupos. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 Três grupos, de 3 a 5 mensagens curtas cada, com o momento de envio:

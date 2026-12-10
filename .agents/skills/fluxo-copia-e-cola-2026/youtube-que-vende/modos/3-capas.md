@@ -30,7 +30,7 @@ Público e Urgências Ocultas, do `resumo-produto.md`. Visual (cores, fontes, es
 ## Como gerar as direções
 
 ```
-🔍 Próximo passo: criar as 3 direções de capa do vídeo. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/rules/tempo-estimado.md`}.
+🔍 Próximo passo: criar as 3 direções de capa do vídeo. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 1. Definir a única ideia que a capa precisa comunicar em menos de 1 segundo.

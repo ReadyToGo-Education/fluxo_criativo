@@ -80,7 +80,7 @@ Cada arquivo de modo traz: o que já vem do produto, as perguntas que faltam, co
   1. Tudo certo, pode gerar
   2. Quero ajustar algo
   ```
-- **Anúncio:** `🔍 Próximo passo` com o tempo de `.claude/rules/tempo-estimado.md`, e `⏳ Passo X/Y` nos sub-passos.
+- **Anúncio:** `🔍 Próximo passo` com o tempo de `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`, e `⏳ Passo X/Y` nos sub-passos.
 - **Copy:** títulos, descrições, texto de capa, roteiros, postagens, oferta da live e mensagens de WhatsApp passam pelo Manual da Copy e pela revisora antes de aparecer (regra de auto-revisão do CLAUDE.md), com o filtro de copy no começo da peça (`.claude/skills/revisora/references/filtro-de-copy.md`).
 - **Nada inventado:** número de busca, visualização, depoimento, resultado, prazo ou bônus só quando forem reais. O que não foi verificado aparece marcado como hipótese.
 - **Links:** todo link de próximo passo leva o rastreio `sck` (`.claude/rules/rastreio/rastreio-de-vendas.md`), com fonte `youtube` (descrição, chat da live) ou `whatsapp` (pós-live).

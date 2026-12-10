@@ -25,7 +25,7 @@ Se existir `meus-produtos/{ativo}/entregas/youtube-dashboard/insights.json` (do 
 ## Como gerar
 
 ```
-🔍 Próximo passo: pesquisar o nicho no YouTube e montar a lista de pautas da semana. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/rules/tempo-estimado.md`}.
+🔍 Próximo passo: pesquisar o nicho no YouTube e montar a lista de pautas da semana. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 1. Listar as dores e os desejos do público com as palavras dele (Urgências Ocultas + respostas do aluno), nunca com as palavras do especialista.
