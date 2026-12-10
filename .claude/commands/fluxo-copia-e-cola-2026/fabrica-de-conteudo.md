@@ -14,6 +14,8 @@ Arquivos de apoio, em `.claude/skills/fluxo-copia-e-cola-2026/fabrica-de-conteud
 - `mandala-na-fabrica.md`: o sorteio de objetivo, momento de consumo e tipo, e a chamada no fim de cada peça.
 - `quadro.md`, `quadro.html` e `atualizar_quadro.py`: o quadro de acompanhamento e o script que o atualiza.
 
+O quadro também é publicado como artefato do Claude (um link na conta Claude do aluno, para acompanhar as peças de qualquer lugar), pelas regras de `.claude/skills/fluxo-copia-e-cola-2026/_comum/artefato.md`. O link mostra a foto das pastas; arrastar cards continua no `Quadro.html` do computador. Sem o conector, fica só o `Quadro.html`, como sempre.
+
 ## Usage
 
 ```
@@ -57,11 +59,17 @@ O aluno também pode falar do jeito dele: "guarda essa ideia", "faz conteúdo di
    Digite o número:
    ```
    Com a opção 2, pergunte o último número de orgânico e, depois, o último de anúncio, uma pergunta por vez, e grave em `3. Peças-filhas/numeracao.txt` (formato em `modelos.md`).
-3. Confirme em poucas linhas:
+3. Com o conector de artefatos, publique o quadro (Passo 13).
+4. Confirme em poucas linhas:
    ```
    ✅ Concluído: Fábrica de Conteúdo montada. Caminho: {caminho absoluto}\meus-produtos\{ativo}\entregas\fabrica
 
    Para acompanhar: abra o Quadro.html dessa pasta no Chrome ou no Edge, clique em "Conectar à minha Fábrica" e escolha a pasta fabrica. É só na primeira vez.
+   ```
+   Com o quadro publicado, acrescente:
+   ```
+   Para ver as peças de qualquer lugar: {URL}
+   A página é privada (só você vê) e mostra a última foto das pastas. Para arrastar os cards, use o Quadro.html.
    ```
 
 O quadro é ferramenta de trabalho, não material de venda: ele tem visual próprio e fica fora do design system do Severino e do design system do produto.
@@ -302,7 +310,9 @@ Depois de qualquer mudança, sem o aluno pedir, atualize o quadro com o comando 
 python3 ".claude/skills/fluxo-copia-e-cola-2026/fabrica-de-conteudo/atualizar_quadro.py" "meus-produtos/{ativo}/entregas/fabrica"
 ```
 
-Se o aluno disser "me mostra o quadro", atualize, abra o `Quadro.html` e mostre o caminho absoluto. Funcionamento completo em `quadro.md`.
+**Quadro publicado.** Com o conector de artefatos (`_comum/artefato.md`), rode o atualizador com `--artefato` no lugar do comando acima: ele grava também o `Quadro-artefato.html`, que é o que vai para o artefato. Publique (primeira vez) ou republique no mesmo link do registro (nome "Quadro da Fábrica", ícone `board`, sem banco). Republique uma vez no fim de cada pedido do aluno, não a cada arquivo gravado. Sem o conector, só o comando acima.
+
+Se o aluno disser "me mostra o quadro", atualize, abra o `Quadro.html`, mostre o caminho absoluto e, com o quadro publicado, o link. Funcionamento completo em `quadro.md`.
 
 ---
 

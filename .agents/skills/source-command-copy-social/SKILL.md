@@ -195,6 +195,7 @@ Entregável: 7 roteiros completos, um por categoria, prontos para gravar.
 - Distribuir nos Baldes de Conteúdo do idconsumidor (se existir)
 - Alternar formatos: carrossel, reels, stories, post estático
 - CTAs estratégicos progredindo: seguidores, leads, vendas
+- Quem vai produzir o mês inteiro em volume, com calendário por objetivo da Mandala e leitura dos números, usa o `/fluxo-copia-e-cola-2026:mandala-em-volume`. Avise isso ao aluno numa linha antes de montar a linha editorial.
 - Para cada dia: tema, urgência ou decorado de origem, formato e objetivo
 
 ### 4. Aprovação e Salvar

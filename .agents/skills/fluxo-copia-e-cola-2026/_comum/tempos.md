@@ -71,3 +71,5 @@ Valores de partida, ainda sem medição. Ajustar com o uso, pela regra do fim de
 | Análise de MQL: escrever as mensagens de aquecimento por perfil | cerca de 90 segundos | segundos |
 | WhatsApp (todas as skills do evento): conferir as conversas de uma leva | cerca de 60 segundos | segundos |
 | WhatsApp (todas as skills do evento): enviar uma leva (2 minutos por pessoa, leva de 20) | cerca de 40 minutos | minutos |
+| Artefato (todas as skills do evento): publicar ou atualizar a página na conta Claude e guardar o link | cerca de 30 segundos | segundos |
+| Medidor e análise de MQL: montar a página de números | cerca de 15 segundos | segundos |

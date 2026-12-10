@@ -10,15 +10,23 @@ Lê as seções "## Equilíbrio do mês", "## Calendário" e "## Legendas" (mode
 modelo-calendario.md) e grava, ao lado do .md, o .html (para abrir no navegador)
 e o .csv (para importar no Google Planilhas ou no Excel). Não altera o .md.
 As cores e as fontes vêm do design system do produto; sem ele, ficam as do Severino.
+
+O mesmo .html serve aberto no computador e publicado como artefato do Claude. Em
+cada card, o aluno muda o status do post. A marcação fica salva no banco do
+artefato (coleção "status", um documento por post, com data e conteúdo para o
+Claude achar a linha do .md) e, no computador, no próprio navegador. Marcação
+mais antiga que a montagem do .html perde para o status do .md.
 """
 
 import argparse
 import csv
+import hashlib
 import html
+import json
 import re
 import sys
 import unicodedata
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 COLUNAS = {
@@ -118,6 +126,18 @@ def legenda_do_post(post, todas):
     return da_data[0] if len(da_data) == 1 and post.get("formato") != "Stories" else ""
 
 
+def id_do_post(post):
+    """Identificador estável do post: data e um resumo do conteúdo e do formato."""
+    d = para_data(post.get("data", ""))
+    base = "{}|{}".format(chave(post.get("conteudo", "")), chave(post.get("formato", "")))
+    return "p{}-{}".format(d.strftime("%Y%m%d") if d else "0", hashlib.md5(base.encode("utf-8")).hexdigest()[:8])
+
+
+def opcoes_status(atual):
+    lista = STATUS if atual in STATUS else [atual] + STATUS
+    return "".join('<option{}>{}</option>'.format(" selected" if s == atual else "", html.escape(s)) for s in lista)
+
+
 def nivel_objetivo(objetivo):
     """Intensidade da cor de destaque por objetivo (a mesma cor, quatro tons)."""
     tons = {"descoberta": 100, "relacionamento": 65, "conversao": 40, "remarketing": 20}
@@ -162,15 +182,16 @@ def montar_html(info, posts, equilibrio, todas_legendas, opcoes):
             leg = legenda_do_post(p, todas_legendas)
             dia = "{} {}".format(DIAS[d.weekday()], d.strftime("%d/%m")) if d else e(p.get("data", ""))
             cards.append(
-                '<article class="post" data-objetivo="{obj}" data-status="{st}" style="--tom:{tom}%">'
+                '<article class="post" data-id="{pid}" data-data="{data}" data-objetivo="{obj}" data-status="{st}" style="--tom:{tom}%">'
                 '<header><span class="dia">{dia}</span><span class="formato">{fmt}</span></header>'
                 '<h3>{cont}</h3>'
                 '<p class="mandala"><span class="chip">{obj}</span> {tipo} · {mom}</p>'
                 '<p class="gancho">{gancho}</p>'
                 '{legenda}'
-                '<footer><span class="status">{st}</span><span class="medida">{medida}</span>'
+                '<footer><select class="status" aria-label="Status do post">{opcoes}</select><span class="medida">{medida}</span>'
                 '<span class="resultado">{res}</span><span class="peca">{peca}</span></footer>'
                 '</article>'.format(
+                    pid=id_do_post(p), data=e(p.get("data", "")), opcoes=opcoes_status(p.get("status", "")),
                     obj=e(p.get("objetivo", "")), st=e(p.get("status", "")), tom=nivel_objetivo(p.get("objetivo", "")),
                     dia=e(dia), fmt=e(p.get("formato", "")), cont=e(p.get("conteudo", "")),
                     tipo=e(p.get("tipo", "")), mom=e(p.get("momento", "")), gancho=e(p.get("gancho", "")),
@@ -191,6 +212,7 @@ def montar_html(info, posts, equilibrio, todas_legendas, opcoes):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{titulo}</title>
+<meta name="claude:search" content="Calendário mensal de conteúdo para Instagram, organizado por semana. Cada card traz a data, o formato, o objetivo da Mandala, o gancho e a legenda do post, com filtros por objetivo e por status e um seletor para marcar o andamento de cada post. Também chamado de planejamento editorial ou agenda de posts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?{fontes}&display=swap" rel="stylesheet">
@@ -246,7 +268,10 @@ details {{ font-size: 0.9rem; }}
 summary {{ cursor: pointer; font-weight: 600; color: var(--cta-color); }}
 details p {{ margin-top: 0.5rem; color: #3f3f46; }}
 .post footer {{ display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: #52525b; margin-top: auto; padding-top: 0.5rem; border-top: 1px solid var(--accent); }}
-.status {{ font-weight: 600; color: var(--ink); }}
+.status {{ font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 1px solid var(--accent);
+  border-radius: 50px; padding: 2px 8px; cursor: pointer; max-width: 100%; }}
+.status:focus-visible {{ outline: 2px solid var(--ink); outline-offset: 2px; }}
+.aviso-status {{ font-size: 0.85rem; color: #52525b; margin: -1.25rem 0 2rem; }}
 .resultado:not(:empty) {{ color: var(--cta-color); font-weight: 600; }}
 .post[data-status="Publicado"] {{ opacity: 0.85; }}
 .post[data-status="Descartado"] {{ opacity: 0.45; }}
@@ -263,25 +288,81 @@ details p {{ margin-top: 0.5rem; color: #3f3f46; }}
   {venda}
   <div class="objetivos">{cards_obj}</div>
   <div class="filtros"><button class="filtro ativo" data-campo="todos" data-valor="">Todos</button>{filtros}</div>
+  <p class="aviso-status" id="aviso-status">Mude o status de cada post na lista do card. A marcação fica salva.</p>
   {blocos}
 </div>
 <script>
+{{
+const GERADO = {gerado};
+const MES = {mes};
+let filtro = {{ campo: 'todos', valor: '' }};
+let banco = null;
+function aplicarFiltro() {{
+  document.querySelectorAll('.post').forEach(function (p) {{
+    var ok = filtro.campo === 'todos' || p.dataset[filtro.campo] === filtro.valor;
+    p.classList.toggle('oculto', !ok);
+  }});
+}}
 document.querySelectorAll('.filtro').forEach(function (b) {{
   b.addEventListener('click', function () {{
     document.querySelectorAll('.filtro').forEach(function (x) {{ x.classList.remove('ativo'); }});
     b.classList.add('ativo');
-    document.querySelectorAll('.post').forEach(function (p) {{
-      var ok = b.dataset.campo === 'todos' || p.dataset[b.dataset.campo] === b.dataset.valor;
-      p.classList.toggle('oculto', !ok);
-    }});
+    filtro = {{ campo: b.dataset.campo, valor: b.dataset.valor }};
+    aplicarFiltro();
   }});
 }});
+// Status marcado na página: vale só se for mais novo que a montagem deste arquivo.
+function maisNovo(em) {{ return !!em && Date.parse(em) > Date.parse(GERADO); }}
+function chaveLocal(id) {{ return 'calendario:' + MES + ':' + id; }}
+function marcar(card, status) {{
+  var sel = card.querySelector('select.status');
+  if (!Array.prototype.some.call(sel.options, function (o) {{ return o.value === status; }})) return;
+  sel.value = status; card.dataset.status = status;
+}}
+function aviso(txt) {{ document.getElementById('aviso-status').textContent = txt; }}
+document.querySelectorAll('.post').forEach(function (card) {{
+  try {{
+    var salvo = JSON.parse(localStorage.getItem(chaveLocal(card.dataset.id)) || 'null');
+    if (salvo && maisNovo(salvo.em)) marcar(card, salvo.status);
+  }} catch (e) {{}}
+  card.querySelector('select.status').addEventListener('change', function (ev) {{
+    var status = ev.target.value;
+    var item = {{ status: status, em: new Date().toISOString(), data: card.dataset.data,
+      conteudo: card.querySelector('h3').textContent }};
+    card.dataset.status = status;
+    aplicarFiltro();
+    try {{ localStorage.setItem(chaveLocal(card.dataset.id), JSON.stringify(item)); }} catch (e) {{}}
+    if (!banco) {{ aviso('Status salvo neste navegador.'); return; }}
+    banco.doc('status/' + card.dataset.id).set(item)
+      .then(function () {{ aviso('Status salvo na página.'); }})
+      .catch(function () {{ aviso('Não consegui salvar na página agora. A marcação ficou neste navegador.'); }});
+  }});
+}});
+aplicarFiltro();
+// Publicado como artefato do Claude, o status fica no banco da página.
+(async function () {{
+  try {{
+    banco = window.claude && window.claude.use ? await window.claude.use('db') : null;
+    if (!banco) return;
+    var snap = await banco.collection('status').limit(1000).get();
+    snap.docs.forEach(function (d) {{
+      if (!d.exists) return;
+      var item = d.data();
+      var card = document.querySelector('.post[data-id="' + String(d.id).replace(/[^a-z0-9-]/g, '') + '"]');
+      if (card && item && maisNovo(item.em)) marcar(card, String(item.status || ''));
+    }});
+    aplicarFiltro();
+  }} catch (e) {{ banco = null; }}
+}})();
+}}
 </script>
 </body>
 </html>
 """.format(titulo=e(info.get("titulo", "")), fontes=fontes, acento=opcoes.acento, cta=opcoes.cta,
            fonte_titulo=opcoes.fonte_titulo, fonte_texto=opcoes.fonte_texto, detalhes=detalhes,
-           venda=venda, cards_obj=cards_obj, filtros=filtros, blocos="".join(blocos))
+           venda=venda, cards_obj=cards_obj, filtros=filtros, blocos="".join(blocos),
+           gerado=json.dumps(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
+           mes=json.dumps(re.sub(r"[^0-9a-z-]", "", chave(info.get("mes", "")))))
 
 
 def gravar_csv(caminho, posts, todas_legendas):

@@ -12,8 +12,11 @@ Três números mostram se a comunidade está segurando a cliente. Medir uma vez 
 
 - **Relatório do trimestre** em `meus-produtos/{ativo}/entregas/comunidade/medidor/medicao-{AAAA-MM-DD}.md`: os três números, a comparação com a medição anterior e de 1 a 3 próximos passos ligados ao checklist.
 - **Histórico** em `meus-produtos/{ativo}/entregas/comunidade/medidor/historico.csv`, uma linha por medição (abre em qualquer planilha). O script acrescenta a linha sozinho.
+- **Página do medidor** em `meus-produtos/{ativo}/entregas/comunidade/medidor/painel-medidor.html`, montada a partir do relatório e publicada como artefato do Claude (seção "Página do medidor").
 
-Nenhum dos dois traz nome, telefone ou mensagem de membro: só contagens.
+Nenhum deles traz nome, telefone ou mensagem de membro: só contagens.
+
+No relatório, termine com a seção `## Histórico`: uma tabela com uma linha por medição do `historico.csv` (data, período, mensagens, sua parte, respondidas por membro, renovação no grupo e fora), com os nomes das colunas em português.
 
 ## O que o aluno exporta
 
@@ -45,6 +48,20 @@ python3 .claude/skills/fluxo-copia-e-cola-2026/comunidade-que-renova/scripts/com
 
 - `NOME_NAO_ENCONTRADO`: perguntar ao aluno como o nome dele aparece nas mensagens dele na conversa exportada (é o nome do perfil dele no WhatsApp) e rodar de novo.
 - Quem tem equipe respondendo no grupo passa um `--seu-nome` para cada pessoa da equipe: a parte "sua" é a do negócio.
+
+## Página do medidor
+
+Depois de salvar o relatório aprovado:
+
+```
+python3 .claude/skills/fluxo-copia-e-cola-2026/_comum/montar_painel.py --titulo "Medidor do grupo" \
+  --rotulo "Comunidade que renova" --entrada "<pasta>/medicao-{AAAA-MM-DD}.md" \
+  --saida "<pasta>/painel-medidor.html" [--acento "{cor}" --cta "{cor}" --fonte-titulo "{fonte}" --fonte-texto "{fonte}"]
+```
+
+Cores e fontes pelo `.claude/rules/design/design-system-do-produto.md`; sem design system, rode sem essas opções. Com `ERRO_DADO_PESSOAL`, tire o dado do relatório e rode de novo (seção 6 de `../_comum/artefato.md`).
+
+Com o conector de artefatos, publique a página (ou republique no mesmo link a cada medição), com o nome "Medidor do grupo", ícone `chart` e sem banco, pelas regras de `../_comum/artefato.md`. Sem o conector, entregue o caminho absoluto do `painel-medidor.html`. Antes de o aluno compartilhar o link, lembre em uma linha: quem abrir vê os números da comunidade.
 
 ## Como ler
 

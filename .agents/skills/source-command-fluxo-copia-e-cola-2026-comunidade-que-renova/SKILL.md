@@ -27,7 +27,7 @@ Para quem tem assinatura, turma com renovação, mentoria ou comunidade paga. A 
 /fluxo-copia-e-cola-2026:comunidade-que-renova renovacao   sequência de renovação
 ```
 
-Arquivos de apoio, em `.claude/skills/fluxo-copia-e-cola-2026/comunidade-que-renova/`: `checklist-18-passos.md`, `modelos-de-mensagem.md`, `pedidos-do-mes.md`, `medidor.md`, `renovacao.md`, `envio-seguro.md` e `scripts/comunidade-whatsapp.py`. O envio em si usa o script comum `.claude/skills/fluxo-copia-e-cola-2026/_comum/whatsapp/envio_seguro.py`, com as regras de `_comum/whatsapp/envio-seguro.md`.
+Arquivos de apoio, em `.claude/skills/fluxo-copia-e-cola-2026/comunidade-que-renova/`: `checklist-18-passos.md`, `modelos-de-mensagem.md`, `pedidos-do-mes.md`, `medidor.md`, `renovacao.md`, `envio-seguro.md` e `scripts/comunidade-whatsapp.py`. O envio em si usa o script comum `.claude/skills/fluxo-copia-e-cola-2026/_comum/whatsapp/envio_seguro.py`, com as regras de `_comum/whatsapp/envio-seguro.md`. A página do medidor é montada por `.claude/skills/fluxo-copia-e-cola-2026/_comum/montar_painel.py` e publicada pelas regras de `.claude/skills/fluxo-copia-e-cola-2026/_comum/artefato.md`.
 
 Tudo é salvo em `meus-produtos/{ativo}/entregas/comunidade/`.
 
@@ -173,8 +173,9 @@ Digite o número:
 ```
 
 3. Rode o comando `medir`. Com `NOME_NAO_ENCONTRADO`, pergunte como o nome do aluno aparece na conversa e rode de novo.
-4. Escreva o relatório (números, comparação com a medição anterior do `historico.csv`, de 1 a 3 próximos passos). Aprovação e salve em `entregas/comunidade/medidor/medicao-{AAAA-MM-DD}.md`.
-5. Sugira repetir a cada trimestre. Se a renovação fora do grupo for menor, sugira o modo 5.
+4. Escreva o relatório (números, comparação com a medição anterior do `historico.csv`, de 1 a 3 próximos passos e a tabela do histórico). Aprovação e salve em `entregas/comunidade/medidor/medicao-{AAAA-MM-DD}.md`.
+5. Monte a página do medidor e publique como artefato do Claude, pela seção "Página do medidor" de `medidor.md` e pelas regras de `_comum/artefato.md` (só números, nenhum nome ou telefone). Na entrega, com o artefato, mostre o link; sem o conector, o caminho absoluto do `painel-medidor.html`.
+6. Sugira repetir a cada trimestre. Se a renovação fora do grupo for menor, sugira o modo 5.
 
 ## Modo 5. Convidar quem está fora
 

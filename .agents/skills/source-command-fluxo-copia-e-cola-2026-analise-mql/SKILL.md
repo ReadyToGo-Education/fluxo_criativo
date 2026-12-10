@@ -22,7 +22,7 @@ Cruza as respostas da pesquisa de captação com os leads e as vendas das campan
 /fluxo-copia-e-cola-2026:analise-mql prever   só a previsão da captação em andamento
 ```
 
-Arquivos de apoio, em `.claude/skills/fluxo-copia-e-cola-2026/analise-mql/`: `como-exportar.md`, `leitura-dos-perfis.md`, `mensagens-por-perfil.md` e `scripts/analise-mql.py`.
+Arquivos de apoio, em `.claude/skills/fluxo-copia-e-cola-2026/analise-mql/`: `como-exportar.md`, `leitura-dos-perfis.md`, `mensagens-por-perfil.md` e `scripts/analise-mql.py`. O painel dos números é montado por `.claude/skills/fluxo-copia-e-cola-2026/_comum/montar_painel.py` e publicado como artefato do Claude pelas regras de `.claude/skills/fluxo-copia-e-cola-2026/_comum/artefato.md`.
 
 Pasta de trabalho: `meus-produtos/{ativo}/entregas/trafego/mql/` (chamada de `{mql}` abaixo).
 
@@ -155,6 +155,32 @@ Mostre a leitura inteira e peça aprovação:
 
 Salve em `{mql}/analise-mql-{data}.md` e mostre o caminho absoluto dele e do `numeros-{data}.md`.
 
+### 4.1 Painel dos números
+
+Com a leitura aprovada, ofereça o painel. Com o conector de artefatos:
+
+```
+Quer os números da análise num painel na sua conta Claude? A página é
+privada e só traz números somados, sem nome, e-mail ou telefone.
+
+1. Sim, publicar o painel
+2. Não, só os arquivos
+
+Digite o número:
+```
+
+Sem o conector, a mesma pergunta com "1. Sim, montar o painel para abrir no navegador".
+
+Com 1, monte o painel só com arquivos sem dado pessoal (nunca nada de `dados/`, `captacao-atual/` ou `listas/`):
+
+```
+python3 .claude/skills/fluxo-copia-e-cola-2026/_comum/montar_painel.py --titulo "Análise de MQL" --rotulo "Quem compra de verdade" \
+  --destaque "{MQL em uma frase}" --entrada "{mql}/numeros-{data}.md" [--entrada "{mql}/previsao-{data}.md"] \
+  --saida "{mql}/painel-mql-{data}.html" [--acento "{cor}" --cta "{cor}" --fonte-titulo "{fonte}" --fonte-texto "{fonte}"]
+```
+
+Cores e fontes pelo `.claude/rules/design/design-system-do-produto.md`; sem design system, rode sem essas opções. Com `ERRO_DADO_PESSOAL`, não publique: siga a seção 6 de `_comum/artefato.md`. Publique (ou republique no mesmo link do registro, nome "Painel de MQL", ícone `chart`, sem banco) e mostre o link; sem o conector, mostre o caminho absoluto do HTML. Depois de uma previsão (Passo 5) com o painel já publicado, monte de novo com o `previsao-{data}.md` e republique no mesmo link.
+
 ## Passo 5. Previsão do próximo carrinho
 
 Fora do modo `prever`:
@@ -243,6 +269,6 @@ Com "sim", acrescente ao `idconsumidor.md` uma seção `## Lead que mais compra 
 ✅ Concluído: análise de MQL com {n} perfis{e a previsão do próximo carrinho}. Caminho: meus-produtos/{ativo}/entregas/trafego/mql/analise-mql-{data}.md.
 ```
 
-Mostre o caminho absoluto de cada arquivo criado: `analise-mql-{data}.md`, `numeros-{data}.md`, `previsao-{data}.md` (se houve), `mensagens-por-perfil-{data}.md` (se houve) e a pasta `listas/`, com a observação de que as listas têm dados pessoais e não devem ser compartilhadas.
+Mostre o caminho absoluto de cada arquivo criado: `analise-mql-{data}.md`, `numeros-{data}.md`, `previsao-{data}.md` (se houve), `mensagens-por-perfil-{data}.md` (se houve), `painel-mql-{data}.html` e o link do painel (se houve) e a pasta `listas/`, com a observação de que as listas têm dados pessoais e não devem ser compartilhadas.
 
 Próximo passo sugerido: rodar `/fluxo-copia-e-cola-2026:analise-mql prever` a cada poucos dias da próxima captação, e repetir a análise completa depois de cada carrinho, com a campanha nova somada às anteriores.
