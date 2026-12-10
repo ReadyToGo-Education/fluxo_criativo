@@ -77,7 +77,8 @@ SITUACOES = [
     ("devolvida: chargeback", r"charge ?back|chargedback|contestad"),
     ("em andamento (não é venda)", r"iniciad|started|aguardando|waiting|boleto gerado|billet|printed|em analise|under_anal|pending|processando"),
     ("não concluída (não é venda)", r"cancelad|cancelled|canceled|expirad|expired|atrasad|vencid|overdue|delayed|recusad|refused|no_funds|bloquead|blocked"),
-    ("paga: completa (liberada)", r"complet"),
+    # Completa quer dizer só que a garantia acabou; o dinheiro é liberado pelo prazo do meio de pagamento.
+    ("paga: completa (garantia encerrada)", r"complet"),
     ("paga: aprovada (na garantia) ou pago", r"aprovad|approved|\bpag[oa]\b|\bpaid\b"),
 ]
 ENTRA_NA_BRUTA = ("paga:", "em risco:", "devolvida:")
@@ -644,6 +645,7 @@ def projetar(pr, inicio, n, com_prazo=True):
     """Entradas e saídas por semana. Venda com "data_venda" entra no dia em que a plataforma libera o dinheiro."""
     ent, sai = [0.0] * n, [0.0] * n
     padrao = int(pr.get("libera_em_dias", 30))
+    fim = inicio + timedelta(days=7 * n - 1)
     fora = [0, 0.0]
 
     def no_dia(alvo, d, v):
@@ -654,9 +656,31 @@ def projetar(pr, inicio, n, com_prazo=True):
             alvo[semana_de(d, inicio)] += v
 
     def espalhar(item, alvo):
-        v = float(item["valor"])
+        v = float(item.get("valor") or 0)
         rec = item.get("recorrente")
-        if rec == "semanal":
+        if item.get("liquido_por_dia") is not None or item.get("liquido_por_semana") is not None:
+            # Venda recorrente (perpétuo): espalhada dia a dia e deslocada pelo prazo de liberação.
+            v_dia = (float(item["liquido_por_dia"]) if item.get("liquido_por_dia") is not None
+                     else float(item["liquido_por_semana"]) / 7)
+            d = data(item.get("de")) or inicio
+            d1 = data(item.get("ate")) if item.get("ate") else fim
+            dias = int(item.get("libera_em_dias", padrao))
+            retido = v_dia * float(item.get("retencao_pct", 0)) / 100
+            while d <= d1:
+                if not com_prazo and d >= inicio:
+                    no_dia(alvo, d, v_dia)
+                else:
+                    no_dia(alvo, d + timedelta(days=dias), v_dia - retido)
+                    if retido and item.get("retencao_dias") is not None:
+                        no_dia(alvo, d + timedelta(days=int(item["retencao_dias"])), retido)
+                d += timedelta(days=1)
+        elif rec == "diario":
+            d = max(data(item.get("de")) or inicio, inicio)
+            d1 = min(data(item.get("ate")) or fim, fim)
+            while d <= d1:
+                no_dia(alvo, d, v)
+                d += timedelta(days=1)
+        elif rec == "semanal":
             for i in range(n):
                 alvo[i] += v
         elif rec == "mensal":
@@ -710,6 +734,11 @@ def rodar_caixa(pr, inicio, n, com_prazo=True):
     return corpo, menor, sem_menor, primeira_neg, fora
 
 
+def recorrentes(pr):
+    return [it for it in pr.get("entradas") or []
+            if it.get("liquido_por_dia") is not None or it.get("liquido_por_semana") is not None]
+
+
 def cmd_caixa(a):
     pr = json.loads(Path(a.arquivo).read_text(encoding="utf-8"))
     inicio = data(pr["inicio"])
@@ -717,7 +746,8 @@ def cmd_caixa(a):
         n = max(1, -(-((data(pr["ate"]) - inicio).days + 1) // 7))
     else:
         n = int(pr.get("semanas") or 8)
-    # A janela vai até o dinheiro da última venda prevista ser liberado.
+    # A janela vai até o dinheiro da última venda pontual prevista (um pico, por exemplo) ser liberado.
+    # Venda recorrente (liquido_por_dia ou liquido_por_semana) não estende a janela: ela nunca acaba.
     padrao = int(pr.get("libera_em_dias", 30))
     ultima = None
     for it in pr.get("entradas") or []:
@@ -733,10 +763,17 @@ def cmd_caixa(a):
     corpo, menor, sem_menor, primeira_neg, fora = rodar_caixa(pr, inicio, n)
     print(f"SALDO INICIAL: {moeda(float(pr['saldo_inicial']))} em {inicio:%d/%m/%Y} (a projeção começa no dia do saldo)")
     print(f"PRAZO DE LIBERAÇÃO PADRÃO: {padrao} dias corridos depois da venda")
+    for it in recorrentes(pr):
+        v_dia = (float(it["liquido_por_dia"]) if it.get("liquido_por_dia") is not None
+                 else float(it["liquido_por_semana"]) / 7)
+        de = data(it.get("de")) or inicio
+        ate = f"{data(it['ate']):%d/%m/%Y}" if it.get("ate") else "o fim da janela"
+        print(f"VENDA RECORRENTE: {it.get('descricao', 'sem descrição')}, {moeda(v_dia)} líquidos por dia de {de:%d/%m/%Y} "
+              f"até {ate}, liberados {int(it.get('libera_em_dias', padrao))} dias depois de cada venda (não estende a janela)")
     tabela(["semana", "entra", "sai", "saldo no fim"], corpo)
     print(f"MENOR SALDO: {moeda(menor)} na semana {sem_menor}")
     print(f"PRIMEIRA SEMANA NEGATIVA: {primeira_neg}" if primeira_neg else "PRIMEIRA SEMANA NEGATIVA: nenhuma no período")
-    if any(it.get("data_venda") for it in pr.get("entradas") or []):
+    if any(it.get("data_venda") for it in pr.get("entradas") or []) or recorrentes(pr):
         _, menor0, sem0, _, _ = rodar_caixa(pr, inicio, n, com_prazo=False)
         if round(menor0, 2) > round(menor, 2):
             print(f"EFEITO DO PRAZO: com o prazo de liberação, o menor saldo cai de {moeda(menor0)} para {moeda(menor)} "

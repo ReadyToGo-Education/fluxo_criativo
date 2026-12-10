@@ -27,13 +27,15 @@ Se existir `meus-produtos/{ativo}/entregas/youtube-dashboard/insights.json` (do 
    Pode digitar mais de um número.
 
    1. Live ou aula ao vivo
-   2. Grupo de WhatsApp
-   3. Lista de e-mail
-   4. Página de vendas
-   5. Nenhum ainda
+   2. Conversa no WhatsApp
+   3. Grupo de WhatsApp ou comunidade
+   4. Reunião com o comercial
+   5. Lista de e-mail
+   6. Página de vendas
 
-   Digite os números:
+   Digite os números (ou "nenhum", se ainda não tem):
    ```
+   É a mesma lista de destinos do modo 2 e do modo 3.
 
 ## Como gerar
 
@@ -51,7 +53,7 @@ Se existir `meus-produtos/{ativo}/entregas/youtube-dashboard/insights.json` (do 
 
    **Web sem o número:** o autocompletar mostra o que as pessoas digitam, mas não quantas; o WebSearch quase nunca traz visualização nem tamanho de canal. Quando faltar volume de busca ou visualização, a pauta entra mesmo assim, com a coluna "Sinal" marcada como hipótese, e o aluno recebe uma linha de explicação: "Estas pautas vieram do que o público digita na busca, mas a pesquisa não mostrou quantas pessoas buscam nem quanto os vídeos parecidos tiveram de visualização. Confira na busca do YouTube antes de gravar, como está em PARA VOCÊ CONFERIR."
 3. Agrupar em temas e gerar de 10 a 15 pautas.
-4. Para cada pauta: a dor que resolve, o pilar (Crescimento, Retenção ou Vendas, de `estrategia-do-canal.md`), o tipo (busca, tendência ou permanente), o ângulo diferente do que já existe, o sinal que a sustenta (o que foi visto na pesquisa ou "hipótese") e o próximo passo que ela aquece. O próximo passo usa só os caminhos que o aluno tem (resposta da pergunta 3 ou resumo). Com "Nenhum ainda", o próximo passo é o vídeo seguinte do canal, e as 3 primeiras pautas ganham, cada uma, uma linha sugerindo o caminho mais simples de criar para o produto (página pelo `/lt-pagina` no low ticket ou pelo `/pagina-de-vendas` nos outros, ou um grupo de WhatsApp).
+4. Para cada pauta: a dor que resolve, o pilar (Crescimento, Retenção ou Vendas, de `estrategia-do-canal.md`), o tipo (busca, tendência ou permanente), o ângulo diferente do que já existe, o sinal que a sustenta (o que foi visto na pesquisa ou "hipótese") e o próximo passo que ela aquece. O próximo passo usa só os caminhos que o aluno tem (resposta da pergunta 3 ou resumo). Com "nenhum", o próximo passo é o vídeo seguinte do canal, e as 3 primeiras pautas ganham, cada uma, uma linha sugerindo o caminho mais simples de criar para o produto (página pelo `/lt-pagina` no low ticket ou pelo `/pagina-de-vendas` nos outros, ou um grupo de WhatsApp).
 5. Priorizar as 3 primeiras: maior dor, mais perto da venda, mais fácil de gravar.
 
 **Nada de número inventado.** Volume de busca e visualização só quando foram vistos na pesquisa. O resto entra marcado como hipótese.

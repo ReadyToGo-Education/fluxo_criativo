@@ -52,7 +52,7 @@ Três grupos, de 3 a 5 mensagens curtas cada, com o momento de envio:
 - **Comprou:** boas-vindas, primeiro passo, pedido de retorno (o retorno que chegar vai para o `depoimentos.md`, pela regra de depoimentos).
 
 Regras das mensagens:
-- Cada mensagem termina com uma pergunta ou um único link. Link com rastreio `sck=whatsapp|{slug-da-live}|pos-live|msg-{n}`, barra codificada como `%7C` (`.claude/rules/rastreio/rastreio-de-vendas.md`).
+- Cada mensagem termina com uma pergunta ou um único link. Link de página ou checkout com rastreio `sck=whatsapp|{slug-da-live}|pos-live|msg-{n}`, barra codificada como `%7C` (`.claude/rules/rastreio/rastreio-de-vendas.md`). Link para conversa no WhatsApp (`wa.me`) ou para grupo (`chat.whatsapp.com`) não leva o `sck`, porque o WhatsApp descarta o parâmetro: seguir a seção "Rastreio do link do próximo passo" de `modos/3-seo.md` (origem na mensagem que já abre escrita, ou link do meio do caminho para o grupo).
 - Começa com `{primeiro_nome}` quando fizer sentido; o envio troca pelo nome da pessoa.
 - Prazo e bônus só se forem reais. Nada de urgência inventada.
 - A última mensagem de cada grupo diz como parar de receber ("se não quiser mais receber, é só responder SAIR").

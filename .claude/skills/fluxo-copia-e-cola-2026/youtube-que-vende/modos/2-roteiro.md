@@ -22,7 +22,20 @@ Público e nível de conhecimento, Quadro, Furadeira, Urgências Ocultas, tom do
    Ao terminar o vídeo, o que a pessoa precisa saber ou conseguir fazer?
    (ex: "montar a primeira planilha de gastos da semana")
    ```
-3. O próximo passo (pular se veio da pauta): mesmas opções do modo 3 (live, WhatsApp, grupo, reunião, página).
+3. O próximo passo (pular se veio da pauta):
+   ```
+   Para onde esse vídeo precisa levar a pessoa?
+
+   1. Live ou aula ao vivo
+   2. Conversa no WhatsApp
+   3. Grupo de WhatsApp ou comunidade
+   4. Reunião com o comercial
+   5. Lista de e-mail
+   6. Página de vendas
+
+   Digite o número:
+   ```
+   É a mesma lista de destinos do modo 1 e do modo 3.
 4. Duração e estilo:
    ```
    Duração e formato do vídeo:
@@ -76,4 +89,4 @@ SUGESTÕES DE CORTE PARA SHORTS (2 a 3 trechos, com o começo e o fim de cada um
 
 ## Próximo passo sugerido
 
-Gravar. Depois, modo 3 (pacote de publicação) com o roteiro já salvo, e modo 4 (capas). Para editar com legenda e corte de silêncios: `/video-editar`.
+Gravar. Depois, modo 3 (pacote de publicação) com a transcrição do vídeo gravado, e modo 4 (capas). Quem quiser o pacote antes de gravar usa o modo 3 com o roteiro já salvo, e o pacote sai marcado para conferir depois da gravação. Para editar com legenda e corte de silêncios: `/video-editar`.

@@ -55,28 +55,34 @@ Regras:
   "libera_em_dias": 30,
   "entradas": [
     {"descricao": "vendas já feitas, ainda a liberar", "valor": 0, "data_venda": "AAAA-MM-DD"},
-    {"descricao": "vendas esperadas do perpétuo", "valor": 0, "data_venda": "AAAA-MM-DD"},
-    {"descricao": "pico de vendas (estimativa do aluno)", "valor": 0, "data_venda": "AAAA-MM-DD"},
+    {"descricao": "perpétuo (vendas por dia × ticket líquido)", "liquido_por_dia": 0,
+     "de": "AAAA-MM-DD", "ate": "AAAA-MM-DD", "libera_em_dias": 30},
+    {"descricao": "pico de vendas, um dia (estimativa do aluno)", "valor": 0, "data_venda": "AAAA-MM-DD"},
     {"descricao": "cartão com prazo de 14 dias e 10% retido", "valor": 0, "data_venda": "AAAA-MM-DD",
      "libera_em_dias": 14, "retencao_pct": 10, "retencao_dias": 30},
-    {"descricao": "saque do saldo já liberado na plataforma", "valor": 0, "data": "AAAA-MM-DD"},
+    {"descricao": "saldo disponível na Carteira da plataforma", "valor": 0, "data": "AAAA-MM-DD"},
     {"descricao": "parcelas a receber", "valor": 0, "data": "AAAA-MM-DD"}
   ],
   "saidas": [
     {"descricao": "equipe", "valor": 0, "recorrente": "mensal", "dia": 5},
     {"descricao": "anúncios", "valor": 0, "recorrente": "semanal"},
+    {"descricao": "anúncios extras do pico, por dia", "valor": 0, "recorrente": "diario",
+     "de": "AAAA-MM-DD", "ate": "AAAA-MM-DD"},
     {"descricao": "compra pontual", "valor": 0, "data": "AAAA-MM-DD"}
   ]
 }
 ```
 
 - **`inicio` é o dia do saldo informado** (normalmente hoje), não a segunda-feira. Começar antes contaria duas vezes o que entrou e saiu entre a segunda e hoje. Lançamento com data anterior ao `inicio` fica fora (o script avisa), porque já está no saldo.
-- **`ate`** é a data final (ou `semanas`, se o aluno preferir contar em semanas). A janela vai até o dinheiro da ação planejada entrar de fato: se alguma venda só é liberada depois do `ate`, o script estende a janela sozinho e avisa.
-- **Venda entra pela `data_venda`, nunca pelo dia em que o aluno "espera o dinheiro".** O script põe o valor no dia em que a plataforma libera: `data_venda` + `libera_em_dias` (o padrão do arquivo, ou o do próprio item). `retencao_pct` e `retencao_dias` separam a parte retida, que entra depois. Prazos de cada plataforma: `situacao-das-vendas.md`, parte "Quando o dinheiro entra no caixa". Perguntar ao aluno o prazo da conta dele (aparece na Carteira da plataforma); se ele não souber, usar 30 dias para tudo e dizer que é a hipótese mais segura.
-- **Venda Aprovada ainda na garantia é dinheiro a liberar,** não saldo: entra com a `data_venda`. Venda Completa já está liberada na plataforma: entra como saque, com `data`, no dia em que o aluno vai sacar.
-- **Valor da venda no caixa é o líquido** (depois da taxa da plataforma). Para as vendas já feitas, `somar {relatório} --valor {líquido} --filtro "{situação}=aprovad|complet|pago|paid" --mensal` ou por período curto.
-- Entradas e saídas recorrentes saem da média dos últimos 3 meses do extrato (`somar --por Categoria --mensal`); as pontuais, do que o aluno contar. Uma ação nova (pico de vendas, contratação) entra com a data da venda e o valor que o aluno espera, e a resposta mostra também o cenário com metade das vendas esperadas.
-- **Efeito do prazo:** quando há `data_venda`, o script mostra a linha "EFEITO DO PRAZO", que compara com as vendas a partir de hoje entrando no dia da venda. Mostrar essa linha ao aluno, em uma frase: "Com o prazo de liberação, o menor saldo cai de X para Y na semana Z".
+- **`ate`** é a data final (ou `semanas`, se o aluno preferir contar em semanas). A janela vai até o dinheiro da ação planejada entrar de fato: se uma venda pontual (com `data_venda`, como um pico) só é liberada depois do `ate`, o script estende a janela sozinho e avisa. Venda recorrente nunca estende a janela.
+- **Venda entra pela `data_venda`, nunca pelo dia em que o aluno "espera o dinheiro".** O script põe o valor no dia em que a plataforma libera: `data_venda` + `libera_em_dias` (o padrão do arquivo, ou o do próprio item). `retencao_pct` e `retencao_dias` separam a parte retida, que entra depois. Prazos de cada plataforma: `situacao-das-vendas.md`, parte "Quando o dinheiro entra no caixa". Perguntar ao aluno o prazo da conta dele (aparece na Carteira da plataforma); se ele não souber, usar o maior entre a garantia do produto e o prazo do meio de pagamento (cartão em reais: 30 dias) e dizer que é a hipótese mais segura.
+- **A situação da venda não decide a liberação** (regra completa em `situacao-das-vendas.md`, parte "Quando o dinheiro entra no caixa"). Toda venda paga, Aprovada ou Completa, cujo dinheiro cai de hoje em diante (data da venda + prazo) entra com a `data_venda`. O saldo que o aluno vê como disponível na Carteira entra uma vez, com `data` (o dia em que ele vai sacar), e as vendas já liberadas estão dentro dele: nunca lançar de novo.
+- **Valor da venda no caixa é o líquido** (depois da taxa da plataforma). Para as vendas já feitas: `somar {relatório} --valor {líquido} --data {data da venda} --de {hoje menos o prazo} --ate {ontem} --filtro "{situação}=aprovad|complet|pago|paid"`, uma vez por meio de pagamento (o prazo do cartão e o do Pix são diferentes), e uma entrada por semana de venda, contando as semanas a partir de {hoje menos o prazo} (assim cada semana de venda cai inteira numa semana da projeção).
+- **Venda recorrente (perpétuo, assinatura nova) entra num item só,** com `liquido_por_dia` ou `liquido_por_semana`, `de` (primeiro dia de venda) e, se houver, `ate` (último dia; sem `ate`, vai até o fim da janela). O script espalha o valor dia a dia e desloca cada dia pelo prazo (`libera_em_dias` do item ou o padrão; `retencao_pct` e `retencao_dias` também valem). Valor = vendas por dia (ou por semana) × ticket líquido. Nunca lançar o perpétuo como uma venda por semana com `data_venda`: o dinheiro da semana inteira cairia num dia só, o buraco sai menor (no teste da skill, 39% menor) e a janela se estende atrás do próprio perpétuo, com uma queda falsa no fim.
+- **Venda pontual (pico de vendas, lançamento) entra com `data_venda`,** um item por dia de venda, e é ela que estende a janela.
+- **Saída diária com começo e fim** (anúncio extra durante um pico): `"recorrente": "diario"` com `de` e `ate`.
+- Saídas recorrentes saem da média dos últimos 3 meses do extrato (`somar --por Categoria --mensal`); com menos meses, usar os que houver e perguntar ao aluno se foram meses normais. O ritmo do perpétuo sai do relatório de vendas (média dos últimos 30 dias sem pico, só o produto principal para contar vendas, o líquido de todas as linhas para o ticket) e o aluno confirma ou ajusta. Imposto: o valor que o contador informou para cada mês (a skill não calcula imposto). As pontuais saem do que o aluno contar. Uma ação nova (pico de vendas, contratação) entra com a data da venda e o valor que o aluno espera, e a resposta mostra também o cenário com metade das vendas esperadas.
+- **Efeito do prazo:** quando há `data_venda` ou venda recorrente, o script mostra a linha "EFEITO DO PRAZO", que compara com as vendas a partir de hoje entrando no dia da venda. Mostrar essa linha ao aluno, em uma frase: "Com o prazo de liberação, o menor saldo cai de X para Y na semana Z".
 
 ## 3. Premissas das alavancas (`numeros.py alavancas`)
 
@@ -97,7 +103,7 @@ Regras:
 }
 ```
 
-- `conversao_pct`: vendas sobre visitas da página (não sobre cliques no anúncio).
+- `conversao_pct`: vendas sobre visitas da página (não sobre cliques no anúncio). Vendas e `ticket` são só do produto principal; order bump e upsell entram nos campos próprios (regra em `situacao-das-vendas.md`, "Regras das contas").
 - `custo_variavel_pct`: taxa da plataforma, impostos pagos e comissões, como percentual da receita (do fechamento do mês).
 - `midia_acompanha_visitas`: mais visitas custam mais mídia na mesma proporção. Deixar `true`, salvo se o aluno tiver tráfego orgânico.
 - Leitura que quase sempre aparece: conversão e ticket mexem mais que volume de visitas, porque visita a mais traz mídia a mais. Um plano que aumenta visitas e derruba a conversão pode deixar o resultado igual ou pior.

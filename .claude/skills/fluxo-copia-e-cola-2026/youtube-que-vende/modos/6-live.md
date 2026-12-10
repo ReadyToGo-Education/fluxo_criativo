@@ -39,7 +39,7 @@ Do `resumo-produto.md`: público, produto e preço, Quadro, Furadeira, Decorados
 
    Digite o número:
    ```
-   O link recebe o rastreio no padrão `sck` (`.claude/rules/rastreio/rastreio-de-vendas.md`): `sck=youtube|{slug-da-live}|live|chat` no chat fixado e `sck=youtube|{slug-da-live}|live|descricao` na descrição.
+   O link do checkout recebe o rastreio no padrão `sck` (`.claude/rules/rastreio/rastreio-de-vendas.md`): `sck=youtube|{slug-da-live}|live|chat` no chat fixado e `sck=youtube|{slug-da-live}|live|descricao` na descrição. O WhatsApp descarta o `sck`: no WhatsApp do comercial (`wa.me`), a origem vai na mensagem que já abre escrita (`?text=`), com um texto diferente no chat e na descrição (por exemplo "vim da live {código} pelo chat" e "vim da live {código} pela descrição"), como na seção "Rastreio do link do próximo passo" de `modos/3-seo.md`. Se o aluno passar só o número, montar o `wa.me` com ele.
 5. Provas: se o `depoimentos.md` não existir ou estiver vazio, perguntar se o aluno quer colar depoimentos reais (e gravar no arquivo pela regra de depoimentos) ou seguir sem prova social na oferta.
 
 ## Como gerar
