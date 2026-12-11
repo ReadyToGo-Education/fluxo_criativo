@@ -75,6 +75,7 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 - `/dados-instagram`. Analisar um perfil do Instagram coletando dados públicos (bio, últimos posts, engajamento, temas recorrentes, horários).
 - `/dashboard-concorrente-remover`. Remover um concorrente analisado anteriormente em /dashboard-social.
 - `/enviar-relatorio-ads`. Busca as métricas do Facebook Ads e envia o relatório pelo Telegram ou WhatsApp.
+- `/instagram-robo`. Robô próprio de respostas no Instagram, parecido com o ManyChat.
 - `/workshop-office`. Liga a Sala dos Agentes (live-office).
 - `dashboard-social`. Porta de entrada unificada para configurar e atualizar os dashboards de métricas do Instagram, TikTok, YouTube e LinkedIn.
 - `instagram-dashboard`. Configura dashboard HTML de métricas do Instagram via Apify.

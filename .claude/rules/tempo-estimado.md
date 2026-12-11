@@ -100,6 +100,16 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 
 ---
 
+## Robô do Instagram (/instagram-robo)
+
+| Operação | Tempo estimado | Unidade |
+|----------|----------------|---------|
+| Criar o App da Meta e gerar o token do Instagram | 8 a 12 minutos | minutos |
+| Publicar o robô na Vercel (com as chaves) | cerca de 60 segundos | segundos |
+| Renovar o token e publicar de novo | cerca de 45 segundos | segundos |
+
+---
+
 ## Painel e Scripts
 
 | Operação | Tempo estimado | Unidade |
