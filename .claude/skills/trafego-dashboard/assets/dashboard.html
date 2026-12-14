@@ -478,7 +478,7 @@ function renderTopo() {
   else if (D.gravado) $("#selo-demo").textContent = "Dados gravados";
   const partes = [];
   if (D.atualizadoEm) partes.push((FOTO ? "Números da Meta de " : D.gravado ? "Números da Meta buscados em " : "Meta atualizada em ") + D.atualizadoEm);
-  if (D.checkout && D.vendasEm) partes.push("Vendas da " + D.checkout.plataforma + " buscadas em " + D.vendasEm);
+  if (D.checkout && D.vendasEm) partes.push((temReembolsos() ? "Vendas e reembolsos da " + D.checkout.plataforma + " buscados em " : "Vendas da " + D.checkout.plataforma + " buscadas em ") + D.vendasEm);
   $("#ultima").textContent = partes.join(" · ");
   // Na fotografia, "hoje" é o dia em que ela foi tirada: os atalhos mostram a data.
   const rotulo = (k, r) => (FOTO && k === "hoje" ? diaCurto(hoje()) : FOTO && k === "ontem" ? diaCurto(somaDias(hoje(), -1)) : r);
@@ -573,9 +573,10 @@ function renderGeral() {
 }
 function reembolsosTxt(m) {
   if (!temReembolsos() || S.modo === "pixel" || m.semVendas || !ok(m.fat)) return "";
-  if (!m.reN) return "Sem reembolsos no período";
+  const quando = D.vendasEm ? " · atualizado em " + D.vendasEm : "";
+  if (!m.reN) return "Sem reembolsos no período" + quando;
   const vendido = m.fat + m.reVal;
-  return "Líquido de reembolsos. Vendido " + F.moeda(vendido) + " · " + F.num(m.reN) + (m.reN === 1 ? " reembolso de " : " reembolsos de ") + F.moeda(m.reVal) + " (" + F.pct(vendido ? m.reVal / vendido * 100 : null) + ")" + (m.reCb ? ", " + F.num(m.reCb) + (m.reCb === 1 ? " chargeback" : " chargebacks") : "");
+  return "Líquido de reembolsos. Vendido " + F.moeda(vendido) + " · " + F.num(m.reN) + (m.reN === 1 ? " reembolso de " : " reembolsos de ") + F.moeda(m.reVal) + " (" + F.pct(vendido ? m.reVal / vendido * 100 : null) + ")" + (m.reCb ? ", " + F.num(m.reCb) + (m.reCb === 1 ? " chargeback" : " chargebacks") : "") + quando;
 }
 function pendentesTxt() {
   const pend = (D.pendentes || []).filter((x) => x.d >= S.de && x.d <= S.ate && (S.conta === "todas" || x._conta === S.conta) && (S.modo === "todas" || x.o === "pago"));
