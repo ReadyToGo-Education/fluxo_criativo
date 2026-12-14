@@ -2,6 +2,8 @@
 
 Toda peça-filha nasce de três escolhas da Mandala da Criatividade: **objetivo**, **momento de consumo** e **tipo**. O aluno não escolhe nenhuma das três. O sorteio tira essa decisão das costas dele e varia os ângulos sozinho. O texto-mãe é a única peça que não passa pela Mandala: ele é a base de onde os ângulos saem.
 
+**Peça que vem do calendário do mês** (`/fluxo-copia-e-cola-2026:mandala-em-volume`): o objetivo, o momento e o tipo já vêm escolhidos no calendário, para o mês ficar equilibrado. Use os três como vieram e não sorteie nada. Só sorteie o que o calendário deixou em branco.
+
 Fontes oficiais (não copie as listas para cá, leia de lá):
 - Tipos e CTA por objetivo: `.claude/skills/mandala-de-anuncios/SKILL.md` (seções "Os 21 tipos de anúncio" e "CTA por fase do funil"). São 18 tipos principais e 3 extras (Pesquisa Científica, Atualidades e Atualidades Trend). Use os nomes exatamente como estão lá.
 - Momentos de consumo e combinação com o objetivo: `.claude/skills/anuncios/SKILL.md` (seções "Momentos de Consumo" e "Combinação Objetivo × Momento").

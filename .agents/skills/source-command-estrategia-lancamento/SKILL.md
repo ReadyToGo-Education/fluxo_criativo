@@ -47,6 +47,8 @@ Próximo: Data
 ---
 ```
 
+Se o aluno escolher a opção 2 e quiser o roteiro da aula escrito, indique o `/fluxo-copia-e-cola-2026:roteiro-aula-que-vende` para essa parte. Ele também serve para trocar a VSL por uma aula no funil perpétuo.
+
 **Bloco 2/4. Data:**
 ```
 Qual a data planejada para o evento?

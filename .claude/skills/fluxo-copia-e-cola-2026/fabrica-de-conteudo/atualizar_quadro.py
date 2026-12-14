@@ -3,12 +3,16 @@
 Uso:
   python3 atualizar_quadro.py "<caminho da Fábrica>"            atualiza o quadro
   python3 atualizar_quadro.py "<caminho da Fábrica>" --criar    cria as pastas na primeira vez e atualiza
+  python3 atualizar_quadro.py "<caminho da Fábrica>" --artefato atualiza e grava também o Quadro-artefato.html
 (no Windows, se python3 não existir:  py -3 atualizar_quadro.py "<caminho>")
 
 A Fábrica fica em meus-produtos/{ativo}/entregas/fabrica/. O script lê
 3. Peças-filhas (A fazer, Prontos, Publicados) e 1. Matéria-prima, monta a foto
 dos dados e troca só o bloco <script id="dados"> do Quadro.html. Se o
 Quadro.html não existir, copia o modelo que fica ao lado deste script.
+Com --artefato, grava também o Quadro-artefato.html: o modelo com a mesma foto,
+marcado para ser publicado como artefato do Claude (só mostra, sem conectar às
+pastas). Regras da publicação em _comum/artefato.md.
 Usa só a biblioteca padrão do Python.
 """
 import json
@@ -97,7 +101,7 @@ def main():
             saida.reconfigure(encoding="utf-8")
         except (AttributeError, ValueError):
             pass
-    args = [a for a in sys.argv[1:] if a != "--criar"]
+    args = [a for a in sys.argv[1:] if a not in ("--criar", "--artefato")]
     if not args:
         sys.exit("Informe o caminho da Fábrica de Conteúdo.")
     raiz = Path(args[0]).expanduser()
@@ -138,6 +142,11 @@ def main():
         sys.exit("O Quadro.html não tem o bloco de dados. Apague o Quadro.html e rode de novo para receber o modelo.")
     html = padrao.sub(lambda m: m.group(1) + "\n" + bloco + "\n" + m.group(3), html, count=1)
     quadro.write_text(html, encoding="utf-8")
+    if "--artefato" in sys.argv:
+        modelo = MODELO.read_text(encoding="utf-8").replace('<html lang="pt-BR">', '<html lang="pt-BR" data-modo="artefato">', 1)
+        modelo = padrao.sub(lambda m: m.group(1) + "\n" + bloco + "\n" + m.group(3), modelo, count=1)
+        (raiz / "Quadro-artefato.html").write_text(modelo, encoding="utf-8")
+        print(f"Página para o artefato: {(raiz / 'Quadro-artefato.html').resolve()}")
     por_coluna = {c: sum(1 for p in posts if p["coluna"] == c) for c in COLUNAS}
     print(f"Quadro atualizado. Peças: {len(posts)} ({', '.join(f'{k}: {v}' for k, v in por_coluna.items())}). Ideias na matéria-prima: {len(ideias)}.")
 

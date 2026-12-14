@@ -2,6 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quadro da Fábrica</title>
+<meta name="claude:search" content="Quadro de acompanhamento de peças de conteúdo em três colunas: a fazer, prontos e publicados. Cada card mostra o número da peça, o formato, o gancho, o ângulo da Mandala e o roteiro e a legenda. Também chamado de quadro kanban de conteúdo.">
 <style>
 :root{--fundo:#efefef;--cartao:#fff;--texto:#1a1a1a;--suave:#666;--verde:#18e2ac;--amarelo:#ecf08d;--borda:#1a1a1a;--coluna:#e2e2e2}
 *{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.4 system-ui,-apple-system,sans-serif;padding:24px 16px}
@@ -65,6 +66,8 @@ let arrastado = null; // post sendo arrastado
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const hoje = () => new Date().toLocaleDateString("pt-BR");
+// Publicado como artefato do Claude, o quadro é a foto das pastas: não conecta nem arrasta.
+const ARTEFATO = document.documentElement.dataset.modo === "artefato";
 
 /* ---------- guardar a ligação com a pasta (para não pedir toda vez) ---------- */
 function banco() {
@@ -267,6 +270,11 @@ window.addEventListener("focus", recarregar);
 (async () => {
   // Começa pela última foto gravada pela skill.
   try { desenhar(JSON.parse($("dados").textContent)); } catch (e) { desenhar({ atualizado: "", posts: [], ideias: [] }); }
+  if (ARTEFATO) {
+    $("conectar").hidden = true;
+    status("Foto das pastas da sua Fábrica. Para arrastar os cards, abra o Quadro.html da pasta fabrica no seu computador.");
+    return;
+  }
   if (!window.showDirectoryPicker) {
     $("conectar").hidden = true;
     status("Para arrastar os cards e ver tudo ao vivo, abra este quadro no Google Chrome ou no Microsoft Edge.");

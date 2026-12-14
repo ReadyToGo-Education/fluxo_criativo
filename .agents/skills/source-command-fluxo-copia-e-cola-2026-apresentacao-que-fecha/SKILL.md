@@ -28,6 +28,8 @@ Arquivos de apoio, em `.claude/skills/fluxo-copia-e-cola-2026/apresentacao-que-f
 
 Os dois modelos são exceção ao design system de páginas do Severino: o visual é o do modelo, só as cores mudam. Não aplique o Checklist 2 neles.
 
+A apresentação e o diagnóstico também viram artefato do Claude (um link privado na conta Claude do aluno), pelas regras de `.claude/skills/fluxo-copia-e-cola-2026/_comum/artefato.md`. O arquivo local continua sendo a fonte: é por ele que se imprime o PDF, porque imprimir não funciona dentro do artefato. Sem o conector, fica só o arquivo, como sempre.
+
 ---
 
 ## Passo 0. Contexto
@@ -166,9 +168,10 @@ Mostre em dois blocos (partes 1 a 5, depois 6 a 9). No fim:
 1. Pasta: `meus-produtos/{ativo}/entregas/comercial/apresentacao-que-fecha/`. Se já houver apresentação ali, pergunte antes de substituir.
 2. Copie `modelo/apresentacao-que-fecha.html` para `apresentacao-que-fecha.html` nessa pasta. Na cópia, troque a linha `var DADOS_INICIAIS = null;` inteira pelos dados (com `cliente.nome` vazio). É a única alteração permitida no arquivo.
 3. Grave o mesmo JSON em `dados-da-apresentacao.json`, na mesma pasta.
-4. Feche com uma mensagem só:
+4. Com o conector de artefatos, publique `apresentacao-que-fecha.html` (ou republique no mesmo link, se a base já foi publicada), com o nome "Apresentação (base)" e o ícone `slides` (`_comum/artefato.md`).
+5. Feche com uma mensagem só:
    - o que ficou de fora por falta de informação, um item por linha, e o que o aluno precisa mandar para completar;
-   - `✅ Concluído: base da apresentação salva. Caminho: {caminho absoluto do .html}`;
+   - `✅ Concluído: base da apresentação salva. Caminho: {caminho absoluto do .html}` e, com o artefato, `Link (privado, só você vê): {URL}`;
    - "Dê dois cliques no arquivo: ele abre no navegador (de preferência o Chrome) já com os seus dados. Clique em **Apresentar**. A seta para a direita avança e a tecla Esc volta para a sala de comando.";
    - a sugestão de ensaio: passar a apresentação inteira em voz alta uma vez, com cronômetro, antes da primeira chamada, e parar de verdade nas duas perguntas;
    - a pergunta: "Quer preparar agora a sessão de um cliente? 1. Sim 2. Depois".
@@ -247,6 +250,29 @@ Aplique a auto-revisão de copy. Mostre as duas partes, com o trecho do material
 Com a aprovação: copie a `apresentacao-que-fecha.html` da base para `clientes/{slug-do-cliente}/apresentacao-{slug-do-cliente}.html`, troque a linha `var DADOS_INICIAIS = ...;` inteira pelos dados deste cliente e grave o mesmo JSON em `dados-da-apresentacao.json` na pasta do cliente. A base não muda.
 
 ### B4. Entrega
+
+Com o conector de artefatos, pergunte uma vez por cliente, antes da entrega:
+
+```
+Quer que eu publique o diagnóstico e a apresentação de {nome do cliente}
+na sua conta Claude? Os dois ficam privados: só você vê, e você decide
+se manda o link para o cliente.
+
+1. Sim, publicar os dois
+2. Não, só os arquivos no computador
+
+Digite o número:
+```
+
+Com 1, publique os dois arquivos do cliente (nomes "Diagnóstico {nome do cliente}", ícone `report`, e "Apresentação {nome do cliente}", ícone `slides`), sem telefone, e-mail ou documento do cliente, e acrescente à entrega abaixo, antes de "Na sessão:":
+
+```
+Links (privados, só você vê):
+Diagnóstico: {URL}
+Apresentação: {URL}
+Para mandar ao cliente, abra o link e use o botão Compartilhar. O PDF
+sai do arquivo no seu computador: dentro do link, imprimir não funciona.
+```
 
 Uma mensagem só:
 

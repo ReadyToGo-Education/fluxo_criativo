@@ -1,4 +1,4 @@
-# Modo 4. Roteiro com retenção
+# Modo 2. Roteiro com retenção
 
 Escreve ou revisa o roteiro de um vídeo longo para segurar quem clicou e fazer voltar. Título e capa trazem a pessoa; o roteiro faz ela ficar.
 
@@ -22,7 +22,20 @@ Público e nível de conhecimento, Quadro, Furadeira, Urgências Ocultas, tom do
    Ao terminar o vídeo, o que a pessoa precisa saber ou conseguir fazer?
    (ex: "montar a primeira planilha de gastos da semana")
    ```
-3. O próximo passo (pular se veio da pauta): mesmas opções do modo 2 (live, WhatsApp, grupo, reunião, página).
+3. O próximo passo (pular se veio da pauta):
+   ```
+   Para onde esse vídeo precisa levar a pessoa?
+
+   1. Live ou aula ao vivo
+   2. Conversa no WhatsApp
+   3. Grupo de WhatsApp ou comunidade
+   4. Reunião com o comercial
+   5. Lista de e-mail
+   6. Página de vendas
+
+   Digite o número:
+   ```
+   É a mesma lista de destinos do modo 1 e do modo 3.
 4. Duração e estilo:
    ```
    Duração e formato do vídeo:
@@ -43,12 +56,12 @@ Público e nível de conhecimento, Quadro, Furadeira, Urgências Ocultas, tom do
 ## Como gerar
 
 ```
-🔍 Próximo passo: escrever o roteiro com retenção do vídeo. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/rules/tempo-estimado.md`}.
+🔍 Próximo passo: escrever o roteiro com retenção do vídeo. Tempo estimado: {faixa da linha "YouTube" correspondente em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`}.
 ```
 
 Antes de escrever, aplicar o Manual da Copy (`.claude/skills/revisora/references/manual-copy.md`) e o filtro de copy (`.claude/skills/revisora/references/filtro-de-copy.md`).
 
-1. **Gancho dos primeiros 30 segundos:** confirma a promessa do título e da capa, mostra o que vem e por que ficar até o fim. Afirmação, paradoxo ou revelação, nunca pergunta. Filtro de copy nos 3 primeiros segundos: ambiente, objetos, palavras ou frases que só o público reconhece. O produto não aparece no gancho.
+1. **Gancho dos primeiros 30 segundos:** confirma a promessa do título e da capa, mostra o que vem e por que ficar até o fim. Afirmação, paradoxo ou revelação, nunca pergunta. Filtro de copy nos 3 primeiros segundos: ambiente, objetos, palavras ou frases que só o público reconhece. O produto não aparece no gancho. Se o tom do comunicador pedir abertura com pergunta, vale o Light Copy no gancho, e a pergunta pode vir depois dele, no primeiro bloco.
 2. **Sem introdução:** nada de "fala, pessoal, antes de começar".
 3. **Blocos curtos:** cada bloco abre uma questão e responde. Copy com tese: explica por que o problema existe, não só descreve.
 4. **Virada a cada 60 a 90 segundos:** exemplo, história, demonstração, mudança de plano. Histórias e números só se forem reais (do resumo, do `depoimentos.md` com uso autorizado, ou ditos pelo aluno); sem eles, o roteiro marca `[sua história aqui: ...]` para o aluno preencher.
@@ -76,4 +89,4 @@ SUGESTÕES DE CORTE PARA SHORTS (2 a 3 trechos, com o começo e o fim de cada um
 
 ## Próximo passo sugerido
 
-Gravar. Depois, modo 2 (pacote de publicação) com o roteiro já salvo, e modo 3 (capas). Para editar com legenda e corte de silêncios: `/video-editar`.
+Gravar. Depois, modo 3 (pacote de publicação) com a transcrição do vídeo gravado, e modo 4 (capas). Quem quiser o pacote antes de gravar usa o modo 3 com o roteiro já salvo, e o pacote sai marcado para conferir depois da gravação. Para editar com legenda e corte de silêncios: `/video-editar`.

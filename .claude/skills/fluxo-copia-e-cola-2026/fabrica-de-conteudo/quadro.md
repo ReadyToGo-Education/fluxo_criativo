@@ -25,6 +25,8 @@ python3 ".claude/skills/fluxo-copia-e-cola-2026/fabrica-de-conteudo/atualizar_qu
 
 Na primeira vez, acrescente `--criar`: o script cria as pastas, o `numeracao.txt` (`ORG 000` e `ADS 000`) e o `Quadro.html`.
 
+Para publicar como artefato do Claude, acrescente `--artefato`: o script grava também o `Quadro-artefato.html`, feito do modelo desta pasta com a mesma foto e marcado com `data-modo="artefato"`. Nesse modo, o quadro esconde o botão de conectar e avisa que arrastar é no `Quadro.html` do computador (a página publicada não alcança as pastas). Publicação e registro do link em `../_comum/artefato.md`.
+
 Ele lê as pastas do mesmo jeito que o quadro conectado e troca **só o conteúdo do bloco** `<script id="dados" type="application/json">...</script>` do `Quadro.html`, que é a foto para quem não está conectado. Se o Python não estiver disponível, troque o bloco à mão seguindo o formato abaixo.
 
 ```json

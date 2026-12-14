@@ -89,6 +89,12 @@ CREDITOS = {
     "fluxo-copia-e-cola-2026:depoimentos": "Lucíola Dutra",
     "fluxo-copia-e-cola-2026:apresentacao-que-fecha": "Rodrigo Haertel",
     "fluxo-copia-e-cola-2026:roteiro-aula-que-vende": "Daniel Repsold",
+    "fluxo-copia-e-cola-2026:mandala-em-volume": "Luiza Donatelli",
+    "fluxo-copia-e-cola-2026:coproducao": "Guilherme Campos",
+    "fluxo-copia-e-cola-2026:sdr-agendamento-whatsapp": "Rodrigo Haertel",
+    "fluxo-copia-e-cola-2026:gestao-do-dono": "Vitor",
+    "fluxo-copia-e-cola-2026:comunidade-que-renova": "Leidianne Rocha",
+    "fluxo-copia-e-cola-2026:analise-mql": "Bruno Linguini",
 }
 
 
