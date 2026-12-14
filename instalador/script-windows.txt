@@ -71,7 +71,7 @@ begin
     RunStep('Baixando o Workshop IA... (passo 5 de 7)',
       PathRefresh +
       InstallDir +
-      'if (Test-Path ($p+''\.git'')) { Set-Location $p; git pull } else { git clone -b main https://github.com/engdailyapp-rlv/workshop_inteligente.git $p }',
+      'if (Test-Path ($p+''\.git'')) { Set-Location $p; git pull } else { git clone -b main https://github.com/ReadyToGo-Education/fluxo_criativo.git $p }',
       5, 7);
 
     RunStep('Instalando dependencias do painel... (passo 6 de 7)',
