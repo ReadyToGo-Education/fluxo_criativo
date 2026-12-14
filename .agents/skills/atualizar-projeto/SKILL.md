@@ -79,22 +79,15 @@ Siga exatamente este passo a passo, sem pular nenhuma etapa e sem pedir confirma
 12. RESOLUÇÃO GUIADA DE CONFLITO (apenas se o passo 11 listou arquivos).
     O conflito acontece quando o usuário mexeu num arquivo do sistema (uma skill, um script, um arquivo de configuração) e a atualização também mexeu no mesmo arquivo. Os arquivos pessoais do usuário (a pasta dos produtos dele e o arquivo de credenciais) nunca entram aqui, estão sempre protegidos.
 
-    Comece avisando, em tom calmo:
-    "A atualização chegou, só que um ou outro arquivo seu coincidiu com uma mudança nova. Nada foi perdido. Vou te mostrar cada caso e você só me diz qual versão prefere manter."
+    Toda mensagem deste passo segue a seção "Como explicar o conflito ao aluno", no fim deste arquivo. O aluno não é programador: ele precisa entender o que cada arquivo faz no dia a dia dele e o que muda na prática com cada escolha, nunca como o arquivo funciona por dentro.
 
-    Para CADA arquivo listado no passo 11, faça o seguinte:
+    Antes de falar com o aluno, para CADA arquivo listado no passo 11:
     a) Abra o arquivo e localize os trechos em conflito (marcados internamente pelo git). O trecho entre o marcador de topo e o marcador do meio é a VERSÃO ATUALIZADA do projeto. O trecho entre o marcador do meio e o marcador de baixo é a VERSÃO DO USUÁRIO.
-    b) Mostre ao usuário, em linguagem simples, sem jargão técnico e sem mostrar os marcadores do git:
-       "No arquivo '{nome amigável do arquivo}':
-        - Na versão atualizada do projeto, esse trecho está assim:
-          {conteúdo da versão atualizada, resumido se for longo}
-        - Na sua versão atual, está assim:
-          {conteúdo da versão do usuário, resumido se for longo}
-        Qual você quer manter?
-        1. A versão atualizada do projeto
-        2. A minha versão"
-    c) Aguarde a resposta do usuário. Se ele tiver dúvida, explique a diferença prática entre as duas em frases curtas. Não decida por ele.
-    d) Aplique a escolha editando o arquivo: deixe somente o conteúdo escolhido e remova todos os marcadores de conflito do git. O arquivo final precisa ficar limpo, sem nenhum marcador.
+    b) Entenda, para você, o que cada lado faz e decida qual é a recomendação: ficar com a versão nova, ficar com a do aluno ou juntar as duas. Juntar só é recomendação quando os dois lados não brigam entre si e o arquivo continua funcionando depois (por exemplo, se a versão do aluno usa algo que precisa existir no resto do arquivo, confira que existe antes de recomendar).
+
+    Depois mostre tudo ao aluno numa mensagem só, no modelo da seção "Como explicar o conflito ao aluno", e espere a resposta:
+    c) Se ele tiver dúvida, explique de novo em frases curtas, sempre pelo efeito prático. Não decida por ele: a recomendação é só a primeira opção da lista.
+    d) Aplique a escolha editando o arquivo: deixe somente o conteúdo escolhido (ou os dois lados juntos, quando essa foi a escolha) e remova todos os marcadores de conflito do git. O arquivo final precisa ficar limpo, sem nenhum marcador.
     e) Marque o arquivo como resolvido:
        `git add "<caminho do arquivo>"`
     f) Repita para o próximo arquivo da lista.
@@ -110,8 +103,10 @@ Siga exatamente este passo a passo, sem pular nenhuma etapa e sem pedir confirma
     O que chegou de novo nesta atualização:
     {lista das mensagens de commit em linguagem natural, uma por linha começando com hífen}
     Tudo certo pra continuar usando."
-    - Se o passo 12 foi executado (houve conflito resolvido), acrescente ao final:
-      "Também ajustei junto com você os arquivos que tinham mudanças dos dois lados, então está tudo conciliado."
+    - Se o passo 12 foi executado (houve conflito resolvido), acrescente ao final como ficou cada arquivo, uma linha por arquivo, no mesmo nome de uso que você usou na pergunta e dizendo o efeito prático. Exemplo:
+      "Sobre os arquivos que tinham mudança dos dois lados:
+      - A lista do que fica só no seu computador: ficou com a regra nova e com a sua, as mensagens do radar continuam só com você.
+      - O arquivo que monta a sua página de vendas: ficou com a versão nova e continua colocando os eventos do seu Pixel no fim da página."
 
 14. Mensagem de erro genérica (se algum passo crítico falhar):
     "Tive um problema ao atualizar. Tenta fechar e abrir o aplicativo de novo. Se continuar, me chama."
@@ -124,7 +119,89 @@ Siga exatamente este passo a passo, sem pular nenhuma etapa e sem pedir confirma
 - Para resolver conflito, nunca escolha o lado sozinho. Sempre mostre as duas versões ao usuário e deixe ele decidir.
 - Resolva conflito editando o arquivo direto (escolhendo o conteúdo e limpando os marcadores). Não use `git checkout --ours` nem `git checkout --theirs`.
 - Não mostre comandos git crus, marcadores de conflito nem hashes ao usuário final. Fale como um assistente, não como um terminal.
+- Quando houver arquivo com mudança dos dois lados, siga a seção "Como explicar o conflito ao aluno": nada de nome de função, código, "trecho A/B" ou caminho técnico no corpo da mensagem.
 - Responda sempre em português do Brasil, com acentuação correta.
+
+## Como explicar o conflito ao aluno
+
+Vale para toda mensagem do passo 12 e para o fechamento do passo 13. Só a forma de falar muda: a lógica segura dos passos (buscar, guardar as alterações, atualizar, devolver, resolver editando o arquivo) continua igual.
+
+### O que a mensagem precisa ter, nesta ordem
+
+1. **O que aconteceu, em uma ou duas frases.** Ex.: "O Severino ganhou uma versão nova, e você tinha mexido em alguns arquivos que essa versão também mudou."
+2. **Que nada se perdeu.** Ex.: "Nada do que você fez se perdeu. Seus ajustes estão guardados e só voltam para o lugar quando você escolher."
+3. **Um bloco por arquivo**, com três linhas curtas:
+   - **Para que serve**, em palavras de uso: "o arquivo que monta a sua página de vendas", "a lista do que fica só no seu computador e não vai para a internet", "as instruções do comando /copy-pagina".
+   - **O que a versão nova mudou**, pelo efeito: "a página fica certinha no celular em mais tipos de layout".
+   - **O que você tinha feito**, pelo efeito: "você tinha feito a página colocar os eventos do seu Pixel no fim".
+4. **As opções numeradas, com a recomendação como opção 1.** A opção 1 traz o motivo em uma frase. Cada opção diz o efeito prático ("sua página continua montando igual", "você perde o ajuste que fez em X"). Sempre deixe uma opção para decidir arquivo por arquivo quando houver mais de um.
+5. **No rodapé, pequeno e opcional:** os caminhos dos arquivos, numa linha só, para o caso de o aluno precisar mandar ao suporte. Ex.: "Se precisar falar com o suporte, os arquivos são: .gitignore e scripts/montar-pagina-copias.py."
+
+### O que nunca aparece no corpo da mensagem
+
+- Nome de função, variável ou trecho de código (`_split_top_level`, `{pixel_events}`, `:is(a, b)`, `@media`).
+- Caminho de pasta ou nome técnico de arquivo como título do bloco (`.gitignore`, `scripts/...`). O caminho só vai no rodapé.
+- "Trecho A", "Trecho B", "trecho C": se um arquivo tem vários pontos em conflito, explique o arquivo inteiro como uma coisa só e conte o efeito de cada ponto em palavras.
+- Palavras de programação ou do git: stash, merge, commit, branch, conflito de merge, "bolso temporário", seletor, função, implementação, placeholder, referência, CSS, HTML.
+- Negrito com asterisco solto, travessão ou ponto de exclamação.
+
+Se não der para explicar um ponto sem termo técnico, diga só o efeito ("uma parte do jeito de montar a página que ficou mais completa na versão nova") e siga.
+
+### Exemplo: antes e depois
+
+Caso real: o aluno tinha acrescentado uma regra para a pasta do radar de WhatsApp na lista do que não vai para a internet, e a versão nova acrescentou outra regra no mesmo lugar. No arquivo que monta a página de vendas, a versão nova melhorou o ajuste para celular e mudou o fim da página, e o aluno tinha feito o fim da página colocar os eventos do Pixel.
+
+**Antes (não fazer):**
+
+```
+Juntei tudo, e sobraram dois arquivos seus (os que estavam guardados) que coincidem com a atualização. Nada se perdeu: o que você guardou continua seguro no bolso temporário até a gente resolver.
+
+1. .gitignore (lista do que não vai pro GitHub)
+- Atualização do projeto: regras novas para a pasta .codex/.
+- Sua versão: uma regra para a pasta whatsapp-radar/dados/.
+
+2. scripts/montar-pagina-copias.py (montagem da página de vendas)
+- Trecho A e B, o ajuste do CSS por seção: a atualização usa as funções _split_top_level e _AT_RULES_ANINHADAS, que tratam seletores com parênteses, como :is(a, b), e a primeira regra dentro de um @media. Sua versão usa a função _scope_selector_list.
+- Trecho C, o final do HTML da página: a atualização acrescenta o espaço {body_end_extra}. Sua versão acrescenta {pixel_events}. Dá para manter os dois, mas só se a sua versão do script ainda definir pixel_events no resto do arquivo.
+
+Como você quer fazer?
+1. Seguir a minha recomendação
+2. Ficar com a versão atualizada do projeto em tudo
+3. Ficar com a minha versão em tudo
+4. Decidir arquivo por arquivo
+```
+
+**Depois (fazer assim):**
+
+```
+O Severino ganhou uma versão nova, e você tinha mexido em dois arquivos que essa versão também mudou. Nada do que você fez se perdeu: seus ajustes estão guardados e só voltam quando você escolher.
+
+1. A lista do que fica só no seu computador
+- O que mudou na versão nova: entrou uma regra nova nessa lista.
+- O que você tinha feito: colocou as mensagens do radar de WhatsApp nessa lista, para elas não saírem do seu computador.
+- As duas mudanças convivem sem problema.
+
+2. O arquivo que monta a sua página de vendas
+- O que mudou na versão nova: a página fica certinha no celular em mais tipos de layout, e o fim da página ganhou um espaço para coisas extras.
+- O que você tinha feito: o fim da página passou a colocar os eventos do seu Pixel.
+- Dá para ficar com a melhoria nova e manter os seus eventos do Pixel.
+
+Como você quer fazer?
+1. Ficar com as melhorias novas e manter os seus ajustes nos dois arquivos (recomendado: você ganha a correção do celular e não perde nem o radar nem o Pixel)
+2. Ficar só com a versão nova nos dois (as mensagens do radar podem ir para a internet junto com o projeto e a página deixa de colocar os eventos do Pixel)
+3. Ficar só com a sua versão nos dois (a página continua montando como hoje, sem a correção do celular)
+4. Decidir arquivo por arquivo
+
+Se precisar falar com o suporte, os arquivos são: .gitignore e scripts/montar-pagina-copias.py.
+```
+
+**Fechamento depois de resolvido (passo 13):**
+
+```
+Sobre os arquivos que tinham mudança dos dois lados:
+- A lista do que fica só no seu computador: ficou com a regra nova e com a sua. As mensagens do radar continuam só com você.
+- O arquivo que monta a sua página de vendas: ficou com a correção do celular e continua colocando os eventos do seu Pixel no fim da página.
+```
 
 ## Nota técnica de execução
 
