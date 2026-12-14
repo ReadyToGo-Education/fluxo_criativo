@@ -1028,7 +1028,7 @@ condicoes_de_handoff_para_escala:
     pelo_menos_um_criativo_saudavel: true
     nao_e_remarketing: true                      # toda conta: remarketing nunca é candidato a escala (trafego-escalar, Passo 0.8)
   prerequisitos_operacionais:
-    ultima_edicao_horas: ">=48"
+    ultima_edicao_horas: ">=48"                  # conta que já vende (momento_conta: ja_vende), perpétuo: ">=72" (3 dias)
     historico_minimo_da_trilha_cumprido: true
     sem_evento_sazonal_perturbador: true
   backup:
