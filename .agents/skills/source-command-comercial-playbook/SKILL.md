@@ -1,6 +1,6 @@
 ---
 name: "source-command-comercial-playbook"
-description: "Gerar o playbook comercial completo de venda 1:1 por WhatsApp (middle e low ticket) do produto ativo. Cobre moldura DEF (Descoberta, Encantamento, Fechamento), abordagem ativa, abordagem receptiva, SPIN, recuperação de carrinho, follow-up, quebra de objeções pelo Framework dos 7 Argumentos e dicionário do comercial. Entrega em HTML único, pronto para leitura e exportação em PDF."
+description: "Gerar o playbook comercial completo de venda 1:1 por WhatsApp (middle e low ticket) do produto ativo. Cobre moldura DEF (Descoberta, Encantamento, Fechamento), abordagem ativa, abordagem receptiva, SPIN, recuperação de carrinho, cartão recusado e pagamento por Pix ou boleto, follow-up, quebra de objeções pelo Framework dos 7 Argumentos e dicionário do comercial. Entrega em HTML único, pronto para leitura e exportação em PDF."
 ---
 
 # source-command-comercial-playbook
@@ -13,7 +13,7 @@ Use esta skill quando o usuário pedir o comando `/comercial-playbook` do worksh
 
 # Playbook Comercial. Venda 1:1 por WhatsApp (Middle e Low Ticket)
 
-Gera o **playbook comercial completo** de venda 1:1 por WhatsApp do produto ativo, usando toda a identidade do produto, do consumidor e do comunicador já cadastrada. **Escopo:** abordagem ativa (outbound), abordagem receptiva (inbound) e recuperação de carrinho. Produtos middle ou low ticket.
+Gera o **playbook comercial completo** de venda 1:1 por WhatsApp do produto ativo, usando toda a identidade do produto, do consumidor e do comunicador já cadastrada. **Escopo:** abordagem ativa (outbound), abordagem receptiva (inbound), recuperação de carrinho e de pagamento (cartão recusado, Pix e boleto). Produtos middle ou low ticket.
 
 **Fora de escopo:** call de venda presencial ou por vídeo, venda high ticket (C10X), pitch de palco, proposta formal de consultoria. Para esses, ver `/ht-*`.
 
@@ -131,7 +131,7 @@ Se `py -3` não estiver disponível no Windows (raro), use `python` no lugar.
 `playbook-montar.py`:
 1. Preenche automaticamente as seções 1 (Capa), 2 (Identidade do Produto), 3 (Metodologia DEF), 8 (Fechamento) e 12 (Dicionário).
 2. Delega a seção 9 (Quebra de objeções) para `scripts/playbook-extrair-objecoes.py`.
-3. Renderiza a estrutura HTML completa das seções 4, 5, 6, 7, 10 e 11 com **93 marcadores `{{N.chave}}`** nos lugares onde entra texto.
+3. Renderiza a estrutura HTML completa das seções 4, 5, 6, 7, 10 e 11 com **101 marcadores `{{N.chave}}`** nos lugares onde entra texto.
 4. Escreve o HTML em `meus-produtos/{produto-escolhido}/entregas/comercial/playbook-{slug}.html` e imprime o caminho.
 
 Se algum script falhar por falta de arquivo, oriente o usuário a rodar `/produto-concepcao` e pare.
@@ -158,7 +158,7 @@ Anuncie: `🔍 Próximo passo: gerar as 6 seções criativas (Outbound, Inbound,
 | 2 | 5. Inbound | 18 | Lead que chegou, dor consciente |
 | 3 | 6. SPIN | 16 | 12 perguntas de diagnóstico |
 | 4 | 7. Apresentação + Preço | 16 | Ponte, descrição, prova, preço em 4 tempos |
-| 5 | 10. Recuperação | 10 | 5 toques pós-abandono |
+| 5 | 10. Recuperação | 18 | 5 toques pós-abandono, cartão recusado, Pix e boleto |
 | 6 | 11. Follow-up + Up/Down/Bump | 12 | 3 follow-ups + 3 ofertas extras |
 
 **Prompt padrão (mesmo para todos os 6 Agents, troca só `{secao_titulo}` e `{schema_json}`):**
@@ -271,7 +271,7 @@ Schema literal:
 
 ---
 
-**Agente 5. Seção 10 Recuperação de Carrinho (10 chaves).** `{secao_titulo}` = `Seção 10. Recuperação de Carrinho`.
+**Agente 5. Seção 10 Recuperação de Carrinho, Cartão Recusado e Pix (18 chaves).** `{secao_titulo}` = `Seção 10. Recuperação de Carrinho, Cartão Recusado e Pix`.
 
 5 toques (t1 a t5) × 2 variações (a = leve, b = direta).
 - t1 = 15 min após abandono (tom de ajuda).
@@ -280,9 +280,23 @@ Schema literal:
 - t4 = D+3 (última chamada educada, foco na consequência de adiar).
 - t5 = D+7 (encerramento respeitoso + oferta de downsell se houver).
 
+Cartão recusado (a = leve, b = direta). A pessoa já decidiu comprar; o tom é de ajuda, nunca de cobrança:
+- recusado.t1 = minutos depois da recusa: acontece com frequência (limite, banco bloqueando compra online, dado digitado errado) e aqui está o link para tentar de novo.
+- recusado.t2 = sem resposta: oferece outra forma de pagar (Pix, boleto ou outro cartão), com o link do checkout.
+- Nunca pedir número, validade ou código do cartão na conversa. Sempre o link do checkout.
+
+Pix e boleto:
+- pix.a e pix.b = oferecer Pix ou boleto a quem prefere não usar cartão (leve e direta).
+- boleto.lembrete = Pix ou boleto gerado e não pago, antes de vencer: lembrete curto com o link.
+- pago = confirmação do pagamento e o próximo passo de acesso (onde chega o login, primeira aula ou primeira entrega).
+
 Schema literal:
 ```json
 {
+  "10.recusado.t1.a": "...", "10.recusado.t1.b": "...",
+  "10.recusado.t2.a": "...", "10.recusado.t2.b": "...",
+  "10.pix.a": "...", "10.pix.b": "...",
+  "10.boleto.lembrete": "...", "10.pago": "...",
   "10.t1.a": "...", "10.t1.b": "...",
   "10.t2.a": "...", "10.t2.b": "...",
   "10.t3.a": "...", "10.t3.b": "...",
@@ -324,9 +338,9 @@ Schema literal:
    - `scripts/.tmp-criativas-10.json` (output do Agente 5, Seção 10 Recuperação, 10 chaves)
    - `scripts/.tmp-criativas-11.json` (output do Agente 6, Seção 11 Follow-up + Up/Down/Bump, 12 chaves)
 
-   Cada arquivo é um JSON plano com as chaves e textos do schema do seu Agente (ex: `{"4.b1.a": "texto...", "4.b1.b": "texto...", ...}`). Total combinado: 93 chaves.
+   Cada arquivo é um JSON plano com as chaves e textos do schema do seu Agente (ex: `{"4.b1.a": "texto...", "4.b1.b": "texto...", ...}`). Total combinado: 101 chaves.
 
-2. Rode o aplicador que substitui os 93 marcadores `{{N.chave}}` em uma passada, escapando HTML, aplicando limpeza determinística (travessões, exclamação) e devolvendo avisos para vícios não auto-corrigíveis. A flag `--cleanup` apaga os 6 JSONs temporários após aplicar (dispensa `rm`, que é bash-only):
+2. Rode o aplicador que substitui os 101 marcadores `{{N.chave}}` em uma passada, escapando HTML, aplicando limpeza determinística (travessões, exclamação) e devolvendo avisos para vícios não auto-corrigíveis. A flag `--cleanup` apaga os 6 JSONs temporários após aplicar (dispensa `rm`, que é bash-only):
 
 - Windows:
 ```
@@ -348,7 +362,7 @@ O script:
 5. Reescreve o HTML final.
 6. Se sobrar algum marcador `{{N.chave}}` não preenchido, emite aviso (mas não falha). Se alguma chave do JSON não achar marcador no HTML, também emite aviso.
 
-Anuncie ao final: `✅ 93 textos aplicados nas 6 seções criativas. Caminho: {caminho}.`
+Anuncie ao final: `✅ 101 textos aplicados nas 6 seções criativas. Caminho: {caminho}.`
 
 **Regra obrigatória do Painel de Entregas (aplicada via `painel_template.py`):**
 
@@ -498,6 +512,12 @@ Sequência temporizada em **5 toques**, cada toque com **2 variações** (mais l
 4. **D+3** (última chamada educada, foco na consequência de adiar)
 5. **D+7** (encerramento respeitoso mais oferta de downsell se houver)
 
+Depois dos 5 toques, a seção traz a **recuperação de pagamento**:
+
+- **Cartão recusado:** 2 toques com 2 variações. Minutos depois da recusa (acontece, link para tentar de novo) e, sem resposta, outra forma de pagar (Pix, boleto ou outro cartão). Nunca pedir dados do cartão pela conversa.
+- **Pix e boleto:** a oferta para quem prefere não usar cartão, o lembrete de Pix ou boleto gerado e não pago e a confirmação do pagamento com o próximo passo de acesso.
+- **Low ticket:** a seção avisa que essas mensagens entram como recuperação automática, sem vendedor.
+
 Todos os toques em formato de mensagem de WhatsApp, respeitando os 7 princípios e a voz do comunicador.
 
 **11. Follow-up de quem não comprou mais Upsell, Downsell, Order Bump:**
@@ -532,13 +552,14 @@ Glossário dos termos que o time comercial vai ouvir no dia a dia. Cada termo em
 - **Upsell:** oferta complementar enviada a quem já comprou.
 - **Downsell:** oferta de menor valor para quem não aceitou a principal.
 - **Order bump:** item adicional oferecido dentro do checkout, com 1 clique, preço baixo.
+- **Cartão recusado:** compra em que o banco não aprovou o cartão. A pessoa já quis comprar; recuperar com o link do checkout ou outra forma de pagamento.
 
 ### 4. Aprovação (antes de rodar o script)
 
 Apresente um **resumo em texto** no chat: lista das 12 seções do HTML (marcando quais são automáticas e quais o modelo escreve), confirmação do produto e preço, tom do comunicador aplicado e escopo "venda 1:1 por WhatsApp: ativa, receptiva e recuperação de carrinho". Depois pergunte:
 
 ```
-1. Aprovar e gerar (briefing compacto + script monta HTML em ~10s com 93 marcadores, 6 subagentes Haiku paralelos (1 por seção) escrevem os textos em JSON em ~3min, aplicador com limpeza determinística cola tudo em ~2s, registro no Painel em ~5s. Total estimado ~5 min)
+1. Aprovar e gerar (briefing compacto + script monta HTML em ~10s com 101 marcadores, 6 subagentes Haiku paralelos (1 por seção) escrevem os textos em JSON em ~3min, aplicador com limpeza determinística cola tudo em ~2s, registro no Painel em ~5s. Total estimado ~5 min)
 2. Quero ajustar algo
 ```
 
@@ -548,8 +569,8 @@ Se o usuário pedir ajuste, refaça só o trecho pedido e volte à aprovação. 
 
 - Caminho único: `meus-produtos/{produto-escolhido}/entregas/comercial/playbook-{slug}.html`
 - `{slug}`: nome da pasta do produto em kebab-case (ex: `mentoria-marketing-digital`).
-- O script `playbook-montar.py` escreve o HTML completo em uma passada, já com as 5 seções estáticas preenchidas, a seção 9 com accordion de objeções gerada por `playbook-extrair-objecoes.py` e as 6 seções criativas já com toda a estrutura HTML (bolha-grupos, cards, badges, notas) e 93 marcadores `{{N.chave}}` nos lugares onde entra texto.
-- Os 6 subagentes Haiku paralelos (1 por seção) devolvem cada um um JSON plano `{"N.chave": "texto..."}` com os textos da sua seção (sem HTML). O script `scripts/playbook-aplicar-criativas.py` lê os 6 JSONs, aplica limpeza determinística (travessões → vírgula, exclamação → ponto), substitui os 93 marcadores de uma vez com `html.escape` em ~2 segundos e emite avisos para os vícios que dependem de revisão humana. **Proibido** fazer Edits manuais sequenciais (reintroduz a latência que a paralelização eliminou).
+- O script `playbook-montar.py` escreve o HTML completo em uma passada, já com as 5 seções estáticas preenchidas, a seção 9 com accordion de objeções gerada por `playbook-extrair-objecoes.py` e as 6 seções criativas já com toda a estrutura HTML (bolha-grupos, cards, badges, notas) e 101 marcadores `{{N.chave}}` nos lugares onde entra texto.
+- Os 6 subagentes Haiku paralelos (1 por seção) devolvem cada um um JSON plano `{"N.chave": "texto..."}` com os textos da sua seção (sem HTML). O script `scripts/playbook-aplicar-criativas.py` lê os 6 JSONs, aplica limpeza determinística (travessões → vírgula, exclamação → ponto), substitui os 101 marcadores de uma vez com `html.escape` em ~2 segundos e emite avisos para os vícios que dependem de revisão humana. **Proibido** fazer Edits manuais sequenciais (reintroduz a latência que a paralelização eliminou).
 - Aplicar checklist da skill `playbook-comercial` (arquivo único, CSS embutido, `lang="pt-BR"`, `@media print`, capa, índice clicável no topo, 12 seções, tabelas, accordions de objeções com sub-accordion de argumentos, bolhas de mensagem, timeline de recuperação, rodapé com instrução de PDF). O template já entrega 100% desse checklist, exceto o conteúdo das 6 criativas.
 
 **Para o usuário:** não colar o código HTML no chat. Após `playbook-montar.py` rodar, informar o caminho do shell e que os 6 subagentes Haiku paralelos foram disparados. Ao terminar o `playbook-aplicar-criativas.py` (e o `painel-incremental.py` da Etapa 4), informar o caminho final do HTML e, em uma linha, como gerar PDF (abrir no navegador, Ctrl+P, Salvar como PDF, retrato).
