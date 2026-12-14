@@ -185,8 +185,10 @@ Para vender consultoria com proposta comercial:
 → /ht-proposta               Documento formal com diagnóstico, escopo,
                               entregáveis, prazo e investimento.
 
-→ /ht-apresentacao-proposta  Script da call onde você percorre a proposta,
-                              quebra objeções e fecha ao final.
+→ /fluxo-copia-e-cola-2026:apresentacao-que-fecha
+                              Diagnóstico da sessão em PDF e apresentação
+                              de fechamento em 9 partes, com as palavras
+                              do cliente.
 
 Antes disso, rode /ht-diagnostico para ter a escuta que alimenta a proposta.
 

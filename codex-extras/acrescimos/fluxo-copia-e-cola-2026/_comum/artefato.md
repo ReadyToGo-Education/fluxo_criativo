@@ -1,0 +1,1 @@
+> **No Codex, não existe artefato do Claude.** Siga sempre o caminho sem conector (seção 5): salve o HTML local e entregue o caminho absoluto, sem procurar a ferramenta e sem a linha sobre o app do Claude. As regras de dado pessoal (seção 6) continuam valendo para o HTML local.

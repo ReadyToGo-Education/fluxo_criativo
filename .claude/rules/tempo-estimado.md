@@ -173,6 +173,12 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 
 ---
 
+## Fluxo Copia e Cola 2026 (/fluxo-copia-e-cola-2026:*)
+
+Os tempos destes comandos ficam em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`, lido só por eles.
+
+---
+
 ## Quando atualizar este arquivo
 
 Atualize a faixa de tempo sempre que observar que uma operação demorou consistentemente fora da faixa registrada. Regra: se a operação demorou mais de 50% acima do limite superior, ajuste a faixa para cima. Se ficou abaixo do limite inferior em 3 execuções seguidas, ajuste para baixo.
