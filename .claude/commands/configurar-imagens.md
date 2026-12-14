@@ -1,6 +1,6 @@
 ---
 name: workshop-marketing:configurar-imagens
-description: Guia para conectar uma API de geração de imagens (OpenRouter) ao projeto. Salva OPENROUTER_API_KEY no .env, usado pela skill /criativo-estatico.
+description: Escolhe como o Severino gera as imagens (pelo plano do ChatGPT via Codex, pela API do OpenRouter ou com o prompt para colar) e grava a escolha em IMAGEM_MODO no .env. No caminho OpenRouter, conecta a chave OPENROUTER_API_KEY. Usado pelo /criativo-estatico, pelo carrossel e pela imagem da Furadeira.
 categoria: Configurações
 allowed-tools: Read, Edit, Bash
 model: sonnet
@@ -33,6 +33,43 @@ O OpenRouter e um "portal" que da acesso a dezenas de modelos de geracao de imag
 - 1 imagem final (Flux Pro) = ~US$ 0,05
 - Se voce gera 20 imagens por mes = ~US$ 1,00
 - Voce carrega creditos (minimo US$ 5) e vai usando conforme precisa
+
+---
+
+## Passo inicial. Escolher como gerar as imagens
+
+Leia o modo atual sem abrir o `.env`: `grep "^IMAGEM_MODO=" .env | cut -d= -f2-`. Se já houver um modo, diga qual é e pergunte se quer trocar. Depois pergunte:
+
+```
+Como você quer que as imagens sejam geradas daqui pra frente?
+
+1. Pelo seu plano do ChatGPT, aqui mesmo (recomendado)
+   Precisa do ChatGPT Plus ou superior. Eu peço a imagem ao Codex e salvo
+   na pasta da entrega. Sem custo além do plano que você já paga.
+
+2. Pela API do OpenRouter (paga por imagem)
+   Centavos por imagem, cobrados nos créditos do OpenRouter.
+
+3. Eu colo o prompt no ChatGPT ou no Gemini
+   Grátis. Eu te entrego o prompt pronto e você gera lá.
+
+Digite o número:
+```
+
+**Se escolher 1:** siga os Passos 1 a 3 da skill `gerar-imagens-gpt` (Codex instalado e logado). Com o login confirmado, grave o modo e encerre:
+
+```bash
+touch .env && sed -i '/^IMAGEM_MODO=/d' .env && { [ -z "$(tail -c1 .env)" ] || echo >> .env; } && printf 'IMAGEM_MODO=%s
+' "codex" >> .env
+```
+
+No Mac, troque `sed -i` por `sed -i ''`. Se a instalação ou o login não der certo, ofereça as opções 2 ou 3.
+
+**Se escolher 2:** grave `IMAGEM_MODO=openrouter` com o mesmo comando e siga para o Passo 0 abaixo.
+
+**Se escolher 3:** grave `IMAGEM_MODO=manual` com o mesmo comando e encerre.
+
+Confirme em uma linha qual modo ficou salvo e que dá para trocar a qualquer momento rodando `/configurar-imagens` de novo.
 
 ---
 

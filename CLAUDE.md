@@ -422,11 +422,16 @@ Para todo outro HTML (páginas de vendas, captura, obrigado, low ticket), execut
 2. `.claude/skills/paginas/references/design-referencia-vtsd.md`
 
 **Passo 2 — Verificar antes de gerar:**
+- [ ] Conferi o design system do produto (`.claude/rules/design/design-system-do-produto.md`): se o produto tem um, as cores, fontes e marca dele entram como valores das CSS variables
 - [ ] Estou usando as CSS variables do design system (não inventei cores nem espaçamentos)
 - [ ] Estou usando componentes que existem nos arquivos de referência
 - [ ] Não há CSS inventado do zero
 
 Proibido criar CSS ou componentes que não estejam nos arquivos de referência.
+
+**Material com design fora do HTML e imagens (regras lidas sob demanda):**
+- Antes de gerar criativo, carrossel, banner, imagem da Furadeira, apresentação ou material didático, leia `.claude/rules/design/design-system-do-produto.md` e siga a ordem dele.
+- Antes de perguntar como gerar uma imagem (ou de entregar um prompt para colar), leia `.claude/rules/imagem/modo-de-imagem.md` e o `IMAGEM_MODO` do `.env`.
 
 ---
 
