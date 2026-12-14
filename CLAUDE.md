@@ -196,13 +196,13 @@ Substituir o valor real por `***TOKEN_MASCARADO***`. Quando útil pro debug, mos
    ```bash
    grep "^META_AUTH_MODO=" .env | cut -d= -f2-
    ```
-   Vale para `META_AUTH_MODO`, `FB_AD_ACCOUNT_ID`, `FB_PAGE_ID`, IDs de pixel, Página e Instagram, `FB_APP_ID` e `EXPORT_TEMA`.
+   Vale para `META_AUTH_MODO`, `FB_AD_ACCOUNT_ID`, `FB_PAGE_ID`, IDs de pixel, Página e Instagram, `FB_APP_ID`, `EXPORT_TEMA`, `META_MOMENTO_CONTA` e `META_MOMENTO_CONTA_EM`.
 3. **Usar valor sensível dentro do `curl`, por substituição na própria chamada:**
    ```bash
    curl -s "https://graph.facebook.com/v25.0/me?access_token=$(grep ^FB_ACCESS_TOKEN_PERMANENTE= .env | cut -d= -f2-)"
    ```
    O valor entra na chamada na hora de executar e nunca fica numa variável visível nem num comando separado.
-4. **Gravar no `.env` sem abrir o arquivo.** Para atualizar ou acrescentar uma variável que não é segredo (`META_AUTH_MODO`, `FB_AD_ACCOUNT_ID`, `FB_AD_ACCOUNT_IDS`, `FB_PAGE_ID`, `FB_INSTAGRAM_USER_ID`, `META_PIXEL_ID`, `EXPORT_TEMA` e outros IDs), usar uma chamada `Bash` que apaga a linha antiga (inclusive a vazia, vinda do `.env.example`) e acrescenta a nova, sem imprimir nada:
+4. **Gravar no `.env` sem abrir o arquivo.** Para atualizar ou acrescentar uma variável que não é segredo (`META_AUTH_MODO`, `FB_AD_ACCOUNT_ID`, `FB_AD_ACCOUNT_IDS`, `FB_PAGE_ID`, `FB_INSTAGRAM_USER_ID`, `META_PIXEL_ID`, `EXPORT_TEMA`, `META_MOMENTO_CONTA`, `META_MOMENTO_CONTA_EM` e outros IDs), usar uma chamada `Bash` que apaga a linha antiga (inclusive a vazia, vinda do `.env.example`) e acrescenta a nova, sem imprimir nada:
    ```bash
    touch .env && sed -i '/^FB_PAGE_ID=/d' .env && { [ -z "$(tail -c1 .env)" ] || echo >> .env; } && printf 'FB_PAGE_ID=%s\n' "<valor>" >> .env
    ```
