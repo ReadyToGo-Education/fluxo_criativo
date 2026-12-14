@@ -48,14 +48,7 @@ Verifique se já existe configuração de checkout salva em `meus-produtos/{ativ
 
 Valide que começa com `https://`. Se não, avise e peça de novo.
 
-**Pergunta 4. Quer rastrear origem com UTM?**
-1. Sim (vou anexar utm_source, utm_medium, utm_campaign automaticamente)
-2. Não, link puro
-
-Se sim, pergunte:
-- `utm_source` (ex: `meta`, `google`, `organic`)
-- `utm_medium` (ex: `cpc`, `social`, `email`)
-- `utm_campaign` (ex: `lancamento-julho`)
+**Rastreio da origem (sem pergunta, sempre).** A página leva até o checkout a origem com que a visita chegou (`sck` e UTMs), pelo trecho da seção 3 de `.claude/rules/rastreio/rastreio-de-vendas.md`. Não perguntar nem pedir UTM ao aluno: quem define a origem é o link que traz a pessoa (anúncio, bio, WhatsApp, e-mail).
 
 **Pergunta 5. Tem order bump?**
 1. Não
@@ -82,7 +75,10 @@ Procure por:
 Liste o que encontrou. Se nada óbvio, mostre os primeiros 3 candidatos e pergunte qual é o CTA principal.
 
 **3.2. Substituir o `href`**
-Para cada CTA identificado, substitua o `href` pelo link de checkout, com UTMs apensas se aplicável. Use `target="_blank"` e `rel="noopener"`.
+Para cada CTA identificado, substitua o `href` pelo link de checkout puro. Use `target="_blank"` e `rel="noopener"`.
+
+**3.2b. Rastreio até o checkout**
+Insira antes do `</body>`, uma vez só, o trecho da seção 3 de `.claude/rules/rastreio/rastreio-de-vendas.md`. Se a página já tem o trecho, não duplique. Botão que abre o checkout por script passa o link por `linkComOrigem(...)`. Depois de salvar, faça o teste da regra (abrir com `?sck=teste`, clicar e conferir o endereço do checkout) e mostre o resultado no resumo.
 
 **3.3. Order bump (se houver)**
 
@@ -135,9 +131,7 @@ Salve em `meus-produtos/{ativo}/entregas/.checkout`:
 ```
 plataforma={...}
 link={...}
-utm_source={...}
-utm_medium={...}
-utm_campaign={...}
+rastreio=sck
 order_bump={sim/nao}
 order_bump_link={...}
 ```
@@ -149,7 +143,8 @@ Pronto. Checkout conectado.
 
 Página:       meus-produtos/{ativo}/entregas/paginas/{nome}.html
 Plataforma:   {nome}
-Link:         {link com UTMs}
+Link:         {link do checkout}
+Rastreio:     a página leva o sck da visita até o checkout (teste: {ok / falhou})
 CTAs alterados: {n}
 Order bump:   {nao / sim, R$ XX}
 Pixel event:  {sim / nao}

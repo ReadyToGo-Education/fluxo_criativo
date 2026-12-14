@@ -958,25 +958,32 @@ function liga() {
   addEventListener("resize", () => { clearTimeout(tempo); tempo = setTimeout(() => { if (D && Math.abs(innerWidth - largura) > 40) { largura = innerWidth; renderRitmo(); renderDias(); renderGaveta(); } }, 250); });
 }
 // ============================================================ rastreio das vendas
-// Cada venda traz o texto do rastreio do link (src ou sck). Se ele contém o id de um anúncio
-// ou de uma campanha da conta, a venda é ligada a ele. Senão vira venda orgânica pelo canal.
-const CANAIS = [[/bio|link.?na.?bio|linktree/i, "Bio do Instagram"], [/direct|dm\b/i, "Direct"], [/stor(y|ies)/i, "Stories"], [/you.?tube|\byt\b/i, "YouTube"], [/whats|wpp|zap/i, "WhatsApp"], [/e-?mail|newsletter/i, "E-mail"], [/tik.?tok/i, "TikTok"], [/google|gads|search/i, "Google"], [/telegram/i, "Telegram"], [/podcast/i, "Podcast"]];
+// Cada venda traz o texto do rastreio do link (sck no formato fonte|campanha|meio|anuncio, ou o src antigo).
+// Se ele contém o id de um anúncio ou de uma campanha da conta, a venda é ligada a ele (o anúncio vence).
+// Senão vira venda orgânica pelo canal, lido primeiro no meio, depois na fonte.
+const CANAIS = [[/comercial|vendedor|closer/i, "Comercial"], [/bio|link.?na.?bio|linktree/i, "Bio do Instagram"], [/direct|dm\b/i, "Direct"], [/stor(y|ies)/i, "Stories"], [/you.?tube|\byt\b/i, "YouTube"], [/whats|wpp|zap/i, "WhatsApp"], [/e-?mail|newsletter/i, "E-mail"], [/tik.?tok/i, "TikTok"], [/google|gads|search/i, "Google"], [/telegram/i, "Telegram"], [/podcast/i, "Podcast"]];
 // "ig" e "insta" ficam de fora: costumam marcar o link orgânico do Instagram.
 const PAGO = /^(fb|meta|face|ads?|anuncio|pago|paid|cpc)/i;
 function resolverRastreio(v) {
   if (!v.d && v.t) v.d = v.t.slice(0, 10);
   if (v.rt === undefined) return; // venda que já chegou com origem, campanha e anúncio definidos
-  const rt = String(v.rt || "").trim();
+  let rt = String(v.rt || "").trim();
+  try { rt = decodeURIComponent(rt); } catch (e) {}
   v.a = null; v.c = null; v.ol = null;
   if (!rt) { v.o = "sem_rastreio"; v.ol = "Sem rastreio"; return; }
-  for (const id of rt.match(/\d{6,}/g) || []) {
+  const ids = rt.match(/\d{6,}/g) || [];
+  for (const id of ids) {
     const ad = I.ad.get(id);
     if (ad) { v.a = id; v.c = ad.campanha || null; v.o = "pago"; return; }
-    if (I.camp.has(id)) { v.c = id; v.o = "pago"; return; }
   }
+  for (const id of ids) if (I.camp.has(id)) { v.c = id; v.o = "pago"; return; }
   if (PAGO.test(rt)) { v.o = "pago"; v.c = null; return; }
   v.o = "organico";
-  const canal = CANAIS.find(([re]) => re.test(rt));
+  const partes = rt.split("|").map((p) => p.trim());
+  // O comercial vence pela fonte (ele vende pelo WhatsApp, mas a venda é dele); os demais, pelo meio.
+  const onde = partes.length > 1 ? (/^(comercial|vendedor|closer)/i.test(partes[0]) ? [partes[0]] : [partes[2] || "", partes[0], rt]) : [rt];
+  let canal = null;
+  for (const t of onde) { canal = t ? CANAIS.find(([re]) => re.test(t)) : null; if (canal) break; }
   v.ol = canal ? canal[1] : rt.split(/[_|\-\s]/)[0].slice(0, 30) || "Outro orgânico";
 }
 

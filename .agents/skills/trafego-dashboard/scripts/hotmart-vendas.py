@@ -137,7 +137,7 @@ def coletar(cfg, pasta, dias):
         compras.append({
             "id": tr, "pai": None, "pid": pid, "nome": produtos[pid], "bru": round(bru, 2), "liq": round(liq, 2),
             "quando": datetime.fromtimestamp((pu.get("approved_date") or pu.get("order_date")) / 1000, tz),
-            "rt": comum.rastreio(t.get("source"), t.get("source_sck")),
+            "rt": comum.rastreio(t.get("source_sck"), t.get("source")),
             "quem": (compradora.get("ucode") or compradora.get("email") or tr).lower(),
         })
     pedidos = comum.agrupar(compras, cc)
@@ -152,7 +152,7 @@ def coletar(cfg, pasta, dias):
                 if (cc["principais"] and pid not in cc["principais"]) or quando < datetime.now(tz) - timedelta(days=3):
                     continue  # Pix e boleto antigos já venceram
                 t = pu.get("tracking") or {}
-                pendentes.append({"t": quando.strftime("%Y-%m-%dT%H:%M:%S"), "rt": comum.rastreio(t.get("source"), t.get("source_sck")), "bru": round(float((pu.get("price") or {}).get("value") or 0), 2)})
+                pendentes.append({"t": quando.strftime("%Y-%m-%dT%H:%M:%S"), "rt": comum.rastreio(t.get("source_sck"), t.get("source")), "bru": round(float((pu.get("price") or {}).get("value") or 0), 2)})
         except RuntimeError:
             pass
     comum.gravar(pasta, "Hotmart", cfg, pedidos, pendentes, produtos, tz, dias)

@@ -49,11 +49,11 @@ def fuso(nome):
 
 
 def rastreio(*valores):
-    """Primeiro valor de rastreio preenchido, ignorando os padrões da própria plataforma."""
+    """Primeiro valor de rastreio preenchido, ignorando os padrões da própria plataforma. Sem corte: o sck traz fonte|campanha|meio|anuncio inteiro."""
     for v in valores:
         v = (v or "").strip()
         if v and not re.match(r"^(HOTMART|KIWIFY)", v, re.I):
-            return v[:120]
+            return v
     return ""
 
 

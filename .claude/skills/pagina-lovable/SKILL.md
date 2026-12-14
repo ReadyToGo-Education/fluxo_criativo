@@ -121,7 +121,7 @@ Regras:
 
 ### 4. Conferir antes de publicar
 
-Chame `get_project` com o `project_id`. Ele devolve uma imagem da tela atual. Compare com o HTML local: seções na ordem, headline e textos principais iguais, botões de compra presentes. Se algo faltou, peça a correção com `send_message`, uma vez, citando exatamente o que mudar.
+Chame `get_project` com o `project_id`. Ele devolve uma imagem da tela atual. Compare com o HTML local: seções na ordem, headline e textos principais iguais, botões de compra presentes. O pedido ao Lovable inclui sempre a frase de rastreio da seção 3 de `.claude/rules/rastreio/rastreio-de-vendas.md` (o botão de compra leva o `sck` e as UTMs da visita até o checkout); depois de publicar, peça ao aluno o teste da regra (abrir com `?sck=teste`, clicar no botão de compra e conferir o endereço do checkout). Se algo faltou, peça a correção com `send_message`, uma vez, citando exatamente o que mudar.
 
 Mostre ao aluno o resultado da conferência e o link do projeto no Lovable para ele olhar, e pergunte:
 ```
@@ -138,7 +138,7 @@ Chame `deploy_project` com o `project_id` e `name` = nome escolhido. Ele devolve
 
 ### 6. Caminho sem conector: prompt pronto
 
-1. Monte o mesmo pedido do passo 3, colocando, logo depois das regras, o conteúdo da página em texto: a ordem das seções e, em cada seção, os textos literais, os botões com os links, as cores (variáveis do CSS) e as fontes. Não cole o HTML inteiro: o prompt precisa caber em 50.000 caracteres.
+1. Monte o mesmo pedido do passo 3 (com a frase de rastreio da seção 3 de `.claude/rules/rastreio/rastreio-de-vendas.md`), colocando, logo depois das regras, o conteúdo da página em texto: a ordem das seções e, em cada seção, os textos literais, os botões com os links, as cores (variáveis do CSS) e as fontes. Não cole o HTML inteiro: o prompt precisa caber em 50.000 caracteres.
 2. Se a página já está publicada num endereço público (ex: pelo `/pagina-vercel`), acrescente no prompt "Use como referência visual a página {url}" e gere também o link `https://lovable.dev/#prompt={prompt codificado para URL}&html={url codificada}`, que abre o Lovable com tudo preenchido. Use o link só se ele tiver menos de 50.000 caracteres; se passar, entregue só o prompt.
 3. Salve em `meus-produtos/{ativo}/entregas/paginas/{nome}-prompt-lovable.md`.
 4. Instrua:
