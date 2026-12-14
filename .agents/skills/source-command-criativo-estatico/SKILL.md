@@ -102,8 +102,9 @@ Qual formato de criativo você quer criar?
    Ideal quando você quer rapidez e simplicidade.
 
 2. Caixinha de Perguntas
-   Simula a caixinha nativa do Instagram. 15 ideias de pergunta + resposta,
-   você escolhe a melhor. Ideal pra anúncio que pareça conteúdo orgânico.
+   Simula a caixinha nativa do Instagram. 15 ideias de pergunta + resposta
+   ou as perguntas reais que você já recebeu, você escolhe a melhor.
+   Ideal pra anúncio que pareça conteúdo orgânico.
 
 3. Criativo Surreal
    Forte impacto visual fora do mundo normal (escalas impossíveis, metáforas
@@ -224,6 +225,10 @@ ChatGPT (grátis) ou direto pela API (tem custo, salva o arquivo automático).
 
 Digite o número:
 ```
+
+**Design system do produto:** em qualquer sub-skill, antes de montar o prompt da imagem, leia `.claude/rules/design/design-system-do-produto.md` e acrescente as cores e o estilo do produto à descrição visual, se ele tiver um.
+
+**Modo de imagem:** em qualquer sub-skill, antes do passo "Como você quer gerar a imagem?", leia o `IMAGEM_MODO` e siga `.claude/rules/imagem/modo-de-imagem.md`. Com o modo definido, a pergunta não aparece e a imagem sai pelo caminho escolhido.
 
 ### 3. Roteamento
 

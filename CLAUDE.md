@@ -118,6 +118,8 @@ Antes de chamar `Edit` ou `Write` em qualquer arquivo do projeto:
 
 Linha de exemplo em documentação (CLAUDE.md, SKILL.md, README) com placeholder claramente marcado: `EAA...`, `<TOKEN>`, `<seu_token>`, `EAA<sua_chave>`. **Nunca** o valor real.
 
+**App que roda fora do computador do aluno** (ex.: o formulário de depoimentos publicado no Lovable): as credenciais ficam nos segredos da própria plataforma (Secrets do Lovable), colados pelo aluno na tela dela. Continuam fora de qualquer arquivo do projeto e nunca aparecem no chat.
+
 ### O que fazer se descobrir token vazado em arquivo
 
 1. Avisar o usuário **imediatamente**.
@@ -415,6 +417,8 @@ Nível 2 (progresso interno, sub-passos):
 
 **Exceção:** o arquivo `painel-entregas.html` (gerado incrementalmente pelos hooks de `/produto-novo` e `/produto-concepcao`) NÃO segue este checklist. O design do painel vive em `scripts/painel_template.py` (shell HTML + CSS + renderers por seção) e é montado pelo script `scripts/painel-incremental.py`. Não edite o HTML do painel diretamente, nem reescreva o design no command: ajuste o template Python quando precisar mudar a aparência. Para o painel, pule os passos abaixo.
 
+Também não seguem este checklist o quadro da Fábrica de conteúdo e a apresentação e o diagnóstico da Apresentação que fecha: são ferramentas de trabalho com modelo próprio, e só as cores vêm do design system do produto.
+
 Para todo outro HTML (páginas de vendas, captura, obrigado, low ticket), execute os dois passos abaixo:
 
 **Passo 1 — Ler obrigatoriamente:**
@@ -422,11 +426,16 @@ Para todo outro HTML (páginas de vendas, captura, obrigado, low ticket), execut
 2. `.claude/skills/paginas/references/design-referencia-vtsd.md`
 
 **Passo 2 — Verificar antes de gerar:**
+- [ ] Conferi o design system do produto (`.claude/rules/design/design-system-do-produto.md`): se o produto tem um, as cores, fontes e marca dele entram como valores das CSS variables
 - [ ] Estou usando as CSS variables do design system (não inventei cores nem espaçamentos)
 - [ ] Estou usando componentes que existem nos arquivos de referência
 - [ ] Não há CSS inventado do zero
 
 Proibido criar CSS ou componentes que não estejam nos arquivos de referência.
+
+**Material com design fora do HTML e imagens (regras lidas sob demanda):**
+- Antes de gerar criativo, carrossel, banner, imagem da Furadeira, apresentação ou material didático, leia `.claude/rules/design/design-system-do-produto.md` e siga a ordem dele.
+- Antes de perguntar como gerar uma imagem (ou de entregar um prompt para colar), leia `.claude/rules/imagem/modo-de-imagem.md` e o `IMAGEM_MODO` do `.env`.
 
 ---
 
@@ -688,6 +697,8 @@ O resumo nunca fica desatualizado: quando o `perfil.md`, o `idconsumidor.md` ou 
 **Exceção:** quem escreve, revisa ou gera a concepção (`/produto-concepcao`, `/gerar-furadeira`, `/furadeira-visual`, `/produto-zerar`, revisores, geradores e pesquisa de mercado) e os scripts do painel continuam lendo os arquivos originais.
 
 O perfil (`perfil.md`) contém: Quadro, Furadeira, Decorados, 3 Identidades, Urgências Ocultas (7 categorias com 10 itens cada), Argumentos Incontestáveis, nicho, público-alvo, preço e diferenciais.
+Os depoimentos reais aprovados pelo aluno ficam em `depoimentos.md`, na raiz do produto, e as páginas usam esse arquivo antes de criar provisórios. A regra é lida sob demanda: leia `.claude/rules/copy/depoimentos-do-produto.md` sempre que o aluno colar um depoimento real (em qualquer skill ou fora delas) e antes de escrever a seção de depoimentos de uma página.
+
 O arquivo de identidade do consumidor (`idconsumidor.md`) contém: perfil do comprador detalhado, paliativos, objeções de compra, frases que o público diria e tom de comunicação. (Não chamar esse artefato de "persona"; "persona" nos prompts refere-se ao papel do assistente.)
 
 ## Onde Salvar Cada Entrega
@@ -702,9 +713,14 @@ Cada produto tem sua pasta em `meus-produtos/{ativo}/`. Os arquivos de **context
 | Anúncios (Meta, Google) | `meus-produtos/{ativo}/entregas/anuncios/` | `.md` |
 | Conteúdo para redes sociais | `meus-produtos/{ativo}/entregas/conteudo-social/` | `.md` |
 | Criativos e prompts de imagem | `meus-produtos/{ativo}/entregas/criativos/` | `.md` |
-| Scripts comerciais | `meus-produtos/{ativo}/entregas/comercial/` | `.html` (playbook comercial; PDF via navegador) |
+| Scripts comerciais | `meus-produtos/{ativo}/entregas/comercial/` | `.html` (playbook comercial, apresentação de fechamento e diagnóstico da sessão; PDF via navegador) |
 | Vídeos (HeyGen, Remotion) | `meus-produtos/{ativo}/entregas/videos/` | `.mp4` + `.md` |
 | Tráfego pago (relatórios, diagnósticos, testes, painéis) | `meus-produtos/{ativo}/entregas/trafego/` | `.md`, `.html`, `.yaml` |
+| YouTube (pautas, títulos, capas, roteiros, live e pós-live) | `meus-produtos/{ativo}/entregas/youtube/` | `.md`, `.png`, `.csv` |
+| Fábrica de conteúdo (ideias, textos-mãe, peças e quadro) | `meus-produtos/{ativo}/entregas/fabrica/` | `.md`, `.html` |
+| Formulário de depoimentos (configuração, que vale para todos os produtos) | `meus-produtos/_depoimentos/` | `.md` |
+| Depoimentos (medição de reembolso) | `meus-produtos/{ativo}/entregas/depoimentos/` | `.md`, `.csv` |
+| Demais skills do Fluxo Copia e Cola 2026 (`/fluxo-copia-e-cola-2026:*`) | Cada comando diz onde salva | `.md`, `.html`, `.csv` |
 
 ## Padrão de Qualidade para Páginas HTML
 
@@ -723,6 +739,7 @@ Esta regra vale para execução direta E para delegação a agentes — ao deleg
 - **Estrutura 8D**: Seguir as 11 seções padrão definidas na Metodologia Base quando for página de vendas
 - **Pronto para usar**: Abre no navegador e está profissional imediatamente
 - **Placeholder de imagens**: Divs com instrução "[Sua foto aqui]" onde o aluno coloca suas imagens
+- **Rastreio até o checkout**: página com botão de compra leva o `sck` e as UTMs da visita até o checkout, pelo trecho de `.claude/rules/rastreio/rastreio-de-vendas.md` (seção 3). Essa regra é lida sob demanda: leia o arquivo antes de criar ou publicar página com botão de compra, antes de montar o link de um anúncio e antes de gerar link rastreado. Vale para página publicada na Vercel, na Cloudflare ou no Lovable
 
 ### Fluxo oficial de página de vendas. Cópias isoladas + montagem (padrão obrigatório)
 

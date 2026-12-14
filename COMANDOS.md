@@ -114,6 +114,7 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 - `/pagina-precheckout`. Criar uma página de pré-checkout leve que captura nome, email e WhatsApp antes de enviar o lead pro checkout real.
 - `/pagina-vercel`. Publicar uma página HTML do projeto direto na Vercel via API e devolver o link público.
 - `/pagina-visual`. Criar página de vendas a partir de prints de referência do aluno + copy aprovada.
+- `/rastreamento-servidor`. Montar o rastreamento de vendas pelo servidor.
 
 ## Feedback
 
@@ -136,11 +137,25 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 - `/configurar-apify`. Guia para criar conta no Apify, gerar o Personal API Token e salvar no .env como APIFY_API_TOKEN.
 - `/configurar-heygen`. Guia para conectar uma conta do HeyGen ao projeto (vídeos com avatar IA).
 - `/configurar-higgsfield`. Guia para conectar o Higgsfield ao Claude via conector personalizado (MCP), permitindo animar criativos direto pelo chat.
-- `/configurar-imagens`. Guia para conectar uma API de geração de imagens (OpenRouter) ao projeto.
+- `/configurar-imagens`. Escolhe como o Severino gera as imagens (pelo plano do ChatGPT via Codex, pela API do OpenRouter ou com o prompt para colar) e grava a escolha em IMAGEM_MODO no .env.
 - `/configurar-replicate`. Guia para criar conta no Replicate (via GitHub), gerar o API Token e salvar no .env como REPLICATE_API_TOKEN.
 - `/configurar-telegram`. Guia para criar um bot no Telegram via BotFather, obter o Chat ID e conectar ao Workshop para envio de relatórios e automações.
 - `/configurar-zapi`. Guia para criar conta na Z-API, configurar uma instância e conectar o WhatsApp para envio de mensagens automatizadas.
 - `/tutorial-ferramentas`. Gera a Trilha de Ferramentas do workshop em HTML.
+
+## Fluxo Copia e Cola 2026
+
+- `/fluxo-copia-e-cola-2026:analise-mql`. Cruza pesquisa de captação, leads e vendas. Por Bruno Linguini.
+- `/fluxo-copia-e-cola-2026:apresentacao-que-fecha`. Monta a apresentação de fechamento em 9 partes da sessão estratégica (high ticket em call), com diagnóstico em PDF e as palavras do cliente. Por Rodrigo Haertel.
+- `/fluxo-copia-e-cola-2026:comunidade-que-renova`. Comunidade no WhatsApp que faz a base renovar. Por Leidianne Rocha.
+- `/fluxo-copia-e-cola-2026:coproducao`. Coprodução do zero em 6 modos. Por Guilherme Campos.
+- `/fluxo-copia-e-cola-2026:depoimentos`. Formulário de feedback com presente liberado depois da garantia. Por Lucíola Dutra.
+- `/fluxo-copia-e-cola-2026:fabrica-de-conteudo`. Transforma uma ideia num texto-mãe e, pela Mandala, em cerca de 20 peças (Reels, carrossel, estático), com quadro de acompanhamento. Por Felipe Ferreira.
+- `/fluxo-copia-e-cola-2026:gestao-do-dono`. Responde 13 perguntas de gestão (fechar o mês, caixa, custo por venda, clientes, testes, contratação, plano) com número e próxima decisão. Por Vitor.
+- `/fluxo-copia-e-cola-2026:mandala-em-volume`. Planeja o mês de conteúdo orgânico pela Mandala, com calendário, número por objetivo, leitura do mês e posts que funcionaram multiplicados. Por Luiza Donatelli.
+- `/fluxo-copia-e-cola-2026:roteiro-aula-que-vende`. Aula que Vende no lugar da VSL. Por Daniel Repsold.
+- `/fluxo-copia-e-cola-2026:sdr-agendamento-whatsapp`. Roteiro do SDR no WhatsApp que leva o lead do cadastro à call: 3 perguntas, 2 horários, confirmação, lembretes, remarcação e falta. Por Rodrigo Haertel.
+- `/fluxo-copia-e-cola-2026:youtube-que-vende`. YouTube como canal de vendas em 7 modos. Por Gabriel Vilas Boas.
 
 ## Agentes Especialistas (tarefas completas)
 

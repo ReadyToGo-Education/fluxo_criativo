@@ -75,12 +75,15 @@ Para cada pergunta, classifique internamente em A/B/C/D conforme a tabela abaixo
 
 ### Budget de Palavras por Ticket
 
-| Ticket | Hook (B1-3) | Narrativa (B4-6) | Prova/Desejo (B7-8) | Oferta/Close (B9-12) | Total |
-|--------|-------------|------------------|---------------------|----------------------|-------|
-| A — Baixo | 180-220 | 220-260 | 180-220 | 280-340 | ~1.200 |
-| B — Médio | 200-250 | 260-300 | 200-250 | 320-400 | ~1.200 |
-| C — Alto | 230-280 | 280-340 | 220-270 | 380-480 | ~1.200 |
-| D — Premium | 250-300 | 300-380 | 250-300 | 420-520 | ~1.200 |
+O total de palavras sai da seção "Duração pelo preço" do `SKILL.md` (cerca de 140 palavras por minuto falado). A tabela abaixo divide esse total entre os blocos conforme a duração.
+
+| Duração | Hook (B1-3) | Narrativa e conteúdo (B4-6) | Prova/Desejo (B7-8) | Oferta/Close (B9-12) |
+|---------|-------------|-----------------------------|---------------------|----------------------|
+| Até 10 minutos | 20% | 25% | 20% | 35% |
+| 15 a 30 minutos | 10% | 40% | 25% | 25% |
+| 30 minutos a 1h20 | até 2 minutos | 45% | 30% | 20% |
+
+Nos blocos que têm budget fixo em `blocos-vsl.md`, esses números valem para o vídeo curto. No vídeo longo, o bloco de conteúdo e o de prova crescem até fechar a porcentagem da tabela.
 
 ---
 
@@ -160,7 +163,7 @@ Antes de entregar o script final, verificar:
 - [ ] Todos os 12 blocos presentes (mesmo que comprimidos)
 - [ ] CTA único e explícito no bloco 12 (mínimo 2 repetições)
 - [ ] Objeção dominante respondida antes do CTA
-- [ ] Total entre 900 e 1.500 palavras
+- [ ] Total de palavras dentro da faixa do preço (seção "Duração pelo preço" do SKILL.md)
 - [ ] Se proof_mode = logic_only: nenhum texto tipo depoimento
 - [ ] Mecanismo tem nome próprio no bloco 5
 - [ ] Garantia mencionada no bloco 12

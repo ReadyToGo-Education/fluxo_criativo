@@ -97,6 +97,9 @@ Nomes da tabela: os campos de vídeo, `spend`, `impressions`, `inline_link_click
 - Complementa o Pixel (dados server-side)
 - Mais precisa que Pixel sozinho
 - Configurar via plataforma (Hotmart, Kiwify fazem automaticamente)
+- Rastreamento completo no servidor, com a origem de cada venda: `/rastreamento-servidor` (precisa de domínio próprio e conta na Cloudflare)
+
+**Vendas do checkout contra compras da Meta:** antes de pausar, reduzir ou escalar por custo, as skills de tráfego conferem as vendas que entraram na Hotmart ou na Kiwify. Regra completa (fontes, corte de 80%, Pix e boleto pendentes): `references/conferir-vendas-checkout.md`.
 
 ## Segurança em Tráfego Pago
 
