@@ -419,7 +419,7 @@ Se não bater além da tolerância, **não diagnosticar**: avisar a divergência
 
 **4. Descoberta de campos.** Antes de montar a consulta de insights, confirmar quais campos a conta expõe (ver §3.5). Nunca pedir um campo sem saber se existe; nunca cair em campo substituto sem avisar.
 
-**5. Vendas no checkout (só campanha de venda, antes de recomendar pausar, desligar ou reduzir por custo).** Siga `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`: compare as compras da Meta com as vendas que entraram na Hotmart ou na Kiwify (pelo `.env`, pelo Claude in Chrome ou perguntando ao aluno). Cobertura abaixo de 80%: a Meta conta menos, e a decisão por custo usa o custo real do checkout. Acima de 120%: conferir Pix ou boleto pendentes e deduplicação antes de confiar no custo da Meta. Sem conferência possível, seguir com o aviso no topo.
+**5. Vendas no checkout (só campanha de venda, antes de recomendar pausar, desligar ou reduzir por custo).** Siga `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`: compare as compras da Meta com as vendas que entraram na Hotmart ou na Kiwify (pelo `.env`, pelo Claude in Chrome ou perguntando ao aluno). Cobertura abaixo de 80%: a Meta conta menos, e a decisão por custo usa o custo real do checkout. Acima de 120%: conferir Pix ou boleto pendentes e deduplicação antes de confiar no custo da Meta. Sem conferência possível, seguir com o aviso no topo. Na conta `ja_vende`, esta conferência roda sempre em campanha de venda, mesmo sem pausa à vista, porque é a base do teto de sinal (§5.2, item 0); não criar outra conferência para isso.
 
 **Saída deste passo:** um bloco `confiabilidade_do_dado` (ver YAML §13) com `nivel: alta | media | baixa` e os motivos. Se `media` ou `baixa`, a skill diagnostica mesmo assim, mas **rebaixa CPA/CPL a secundário** e decide por ROAS + métricas leading, deixando o aviso explícito no topo da narrativa.
 
@@ -687,9 +687,18 @@ A skill **sempre** roda os dois antes de propor ação.
 
 ### 5.2 Diagnóstico de gargalo (onde está o problema?)
 
-A skill sobe pela cadeia de causa, da entrega até a conversão final, usando as métricas derivadas:
+A skill sobe pela cadeia de causa, da entrega até a conversão final, usando as métricas derivadas. Na conta `ja_vende` entram dois itens a mais (0 e 4b, marcados abaixo); na conta `iniciante`, eles não existem e a árvore começa no item 1, como sempre. **Ordem de prioridade na conta `ja_vende`:** o teto de sinal (item 0) vem antes de todos os outros, com ou sem a métrica-norte acima da meta, porque com o sinal quebrado nenhum outro número é confiável.
 
 ```
+[só ja_vende, perpétuo] 0. Cobertura do checkout abaixo de 80%
+│     (Passo 0.8, item 5: compras na Meta ÷ vendas no checkout)?
+│     → TETO DE SINAL: a Meta enxerga menos vendas do que entraram.
+│       Venda que a Meta não vê é venda que o algoritmo não aprende.
+│       Ex: a Meta registra 16 compras e o checkout tem 100 (cobertura de 16%).
+│     → Ação: arrumar o rastreio primeiro (/trafego-pixel e /rastreamento-servidor),
+│       antes de mexer em criativo, oferta ou verba. NÃO pausar nem reduzir
+│       pelo custo da Meta (o custo que decide é o do checkout).  [FORA DO META]
+│
 Métrica-norte (CPA/CPL) acima do target?
 │
 ├─ 1. CTR único no link baixo (< saudável)?
@@ -715,6 +724,16 @@ Métrica-norte (CPA/CPL) acima do target?
 │     → CHECKOUT (atrito, pagamento, frete, confiança)
 │     → Ação: ALERTAR aluno. Mesma lógica do item 3.  [FORA DO META]
 │
+├─ 4b. [só ja_vende] Criativo, sinal e oferta saudáveis (itens 0 a 4 ok, criativos
+│     novos já testados) e o CPA subindo mesmo assim, com a frequência subindo e o
+│     alcance novo caindo (`reach` menor de uma janela para outra com gasto parecido)?
+│     → TETO DE DEMANDA: o público disponível para esta oferta ficou pequeno.
+│       Não é leilão (item 5) nem saturação de um público (item 6): trocar
+│       criativo ou subir verba não abre gente nova.
+│     → Ação: abrir distribuição (conteúdo orgânico, UGC, parcerias com
+│       influenciadores, cortes de vídeo, YouTube, outras plataformas de anúncio).
+│       NÃO trocar criativo de novo nem subir verba.  [FORA DO META]
+│
 ├─ 5. Todas as taxas ok, mas CPM > 40% acima do histórico?
 │     → LEILÃO / AUDIÊNCIA (sazonalidade, concorrência, saturação)
 │     → Ação: refresh de audiência ou reduzir -20% temporariamente.  [DENTRO DO META]
@@ -724,7 +743,7 @@ Métrica-norte (CPA/CPL) acima do target?
       → Ação: refresh criativo (novo ângulo) ou expandir audiência.  [DENTRO DO META]
 ```
 
-**Regra crítica. Gargalo fora do Meta:** itens 2, 3 e 4 acima identificam problemas que **não estão na campanha**. Pausar nesses casos destrói aprendizado sem resolver o problema. A skill alerta, identifica a etapa quebrada e, se o gasto continuar improdutivo, aplica contenção via redução de -20%. Mas mantém a estrutura viva para quando o problema externo for resolvido.
+**Regra crítica. Gargalo fora do Meta:** itens 2, 3 e 4 acima (e, na conta `ja_vende`, os itens 0 e 4b) identificam problemas que **não estão na campanha**. Pausar nesses casos destrói aprendizado sem resolver o problema. A skill alerta, identifica a etapa quebrada e, se o gasto continuar improdutivo, aplica contenção via redução de -20%. Mas mantém a estrutura viva para quando o problema externo for resolvido.
 
 **Encaminhamento do gargalo fora do Meta (diagnóstico antes da correção):**
 
@@ -734,6 +753,8 @@ Métrica-norte (CPA/CPL) acima do target?
    - **Checkout** (atrito, meio de pagamento, link quebrado): `/pagina-checkout`. Só para o gargalo do item 4 ou para botão de compra quebrado. Início de checkout baixo (item 3) vai para a correção da página e da oferta.
    - **Técnico** (velocidade, redirect, página fora do ar): `/pagina-performance`.
    - **Pixel sem disparar na página:** `/pagina-pixel` (instalação) e `/trafego-pixel` (diagnóstico do evento).
+   - **Teto de sinal (item 0, só `ja_vende`):** `/trafego-pixel` (diagnóstico do evento e da deduplicação) e `/rastreamento-servidor` (envio das vendas pelo servidor). Sem o diagnóstico da oferta antes: o rastreio vem primeiro.
+   - **Teto de demanda (item 4b, só `ja_vende`):** abrir distribuição fora da campanha. Conteúdo orgânico e cortes em `/fluxo-copia-e-cola-2026:fabrica-de-conteudo`, YouTube em `/fluxo-copia-e-cola-2026:youtube-que-vende`; UGC, parcerias com influenciadores e outras plataformas de anúncio são combinados com o aluno.
 
 Se o aluno preferir não rodar o diagnóstico, ir direto para a skill de correção da etapa identificada.
 
@@ -1156,6 +1177,8 @@ Imprimir o bloco abaixo em markdown. Substituir os `{placeholders}` pelos valore
 | `pagina` | "página de vendas / oferta" |
 | `checkout` | "atrito no checkout" |
 | `leilao_audiencia` | "leilão / audiência" |
+| `teto_sinal` | "teto de sinal: a Meta não enxerga parte das vendas" |
+| `teto_demanda` | "teto de demanda: o público disponível ficou pequeno" |
 | `nenhum` | "nenhum gargalo identificado" |
 
 Se o plano trouxer briefing de criativo novo com texto de anúncio (gancho, headline, CTA), esse texto segue a regra "AUTO-REVISÃO OBRIGATÓRIA DE COPY" do CLAUDE.md antes de aparecer ao aluno. O caminho preferido é encaminhar a produção para `/copy-anuncio`, que já faz isso.
@@ -1183,7 +1206,7 @@ meta_cpa:                                  # Passo 0.7, Perguntas 1 e 1b
   lucro_desejado_brl: ...                  # só quando calculado
 
 diagnostico_tendencia: estavel_performando | esfriando_ou_ruido | recuperando | saturacao | ruim_estrutural | entrega_limitada
-diagnostico_gargalo: criativo | tecnico | pagina | checkout | leilao_audiencia | saturacao | nenhum
+diagnostico_gargalo: criativo | tecnico | pagina | checkout | leilao_audiencia | saturacao | teto_sinal | teto_demanda | nenhum   # teto_* só com ja_vende (§5.2, itens 0 e 4b)
 gargalo_dentro_do_meta: true | false | null
 
 confiabilidade_do_dado:                # ver Passo 0.8, preencher SEMPRE
@@ -1193,6 +1216,14 @@ confiabilidade_do_dado:                # ver Passo 0.8, preencher SEMPRE
   pixel_evento_norte: ok | subnotificando | sem_disparo | inferido_pelo_fluxo_de_vendas   # último = tool de dataset indisponível
   conciliacao_conta: bate | nao_bate | nao_aplicavel   # nao_aplicavel quando escopo é recorte (subconjunto da conta)
   conciliacao_delta_pct: ...
+  checkout:                            # Passo 0.8, item 5 (campos de conferir-vendas-checkout.md); base do teto de sinal na conta ja_vende
+    fonte: env | chrome | aluno | nao_conferido
+    base: origem_anuncio | total
+    vendas_meta: ...
+    vendas_checkout: ...
+    pendentes: ...
+    cobertura: ...                     # compras na Meta ÷ vendas no checkout; abaixo de 0.80 = teto de sinal (ja_vende)
+    leitura: ok | meta_conta_menos | meta_conta_mais
   motivos: [ ... ]                     # presente quando nivel != alta
 
 metricas_atuais:
@@ -1248,6 +1279,7 @@ acoes_recomendadas:
     #   cortar_posicionamento → metodo (soft_opt_out|manual), posicionamento  [reset: SIM]
     #   instalar_guardrail    → trigger, acao_regra (PAUSE|CHANGE_BUDGET|NOTIFICATION), threshold, gasto_minimo_brl, via: trafego_regras (no MCP, criação guiada no Gerenciador)
     #   alertar (fora do Meta) → handoff (/trafego-oferta-funil | /feedback-pagina | /feedback-low-ticket | /pagina-checkout | /pagina-performance | /pagina-pixel)
+    #                            teto_sinal → /trafego-pixel | /rastreamento-servidor; teto_demanda → abrir distribuição (§5.2)
     #   refresh_criativo      → handoff (/copy-anuncio | /criativo-estatico | /mandala-de-anuncios | /trafego-testes)
     reset_aprendizado: true | false           # true em definir_cost_cap e cortar_posicionamento
     tool_call:
@@ -1344,6 +1376,7 @@ TODA tabela markdown impressa para o aluno deve usar cabeçalhos em português b
 21. **Realocação e limites são neutros: nunca aumentam o gasto total.** A skill segura o freio (reduzir/pausar/reativar) e otimiza a distribuição (realocar do queimador pro vencedor §6.3, pôr piso/teto por conjunto em CBO §6.4), mas **subir o gasto total é escala (`/trafego-escalar`), nunca aqui.** Na realocação, teto de 20% nos **dois** lados pra não resetar aprendizado. Limites de conjunto só em CBO com 2+ conjuntos.
 22. **Ação que reseta aprendizado pede conta de custo + confirmação reforçada.** `definir_cost_cap` (§6.5) e `cortar_posicionamento` (§7.4) disparam reset: antes de propor, rodar a conta da §11 (≈ 50 × CPA target) e mostrar o custo no gate. No posicionamento, tentar **soft opt-out** antes do manual, e no manual sempre **ler, modificar e regravar** o `targeting` completo. No cost cap, em CBO a estratégia de lance vai na **campanha** e o valor do teto em **cada conjunto ativo**; em ABO, os dois vão no conjunto; sempre com leitura da config antes de gravar. O **guardrail (§18)** não reseta e vai sempre para a `/trafego-regras` (sub-fluxo [1]): no MCP, ela guia a criação no Gerenciador, porque o conector não cria regra automática; no APP, cria pela API com gate próprio.
 23. **Gate 🛡️ antes de toda escrita, DELETE nunca.** Um "sim" por lote no mesmo fluxo; atalho composto só com "aprovar tudo" explícito; esta skill não apaga entidade (pausa ou arquiva). Token nunca aparece no chat.
+24. **Conta que já vende tem duas regras a mais; a iniciante, nenhuma.** Com `momento_conta: ja_vende` (lido do `.env`, régua única da seção 1.3 da `trafego-criar-campanha`), a meta pode vir do CPA máximo calculado (Pergunta 1b) e o diagnóstico ganha o teto de sinal (primeiro de todos) e o teto de demanda (§5.2, itens 0 e 4b). Com `iniciante`, a skill segue exatamente como antes.
 
 ---
 

@@ -126,11 +126,12 @@ Margem de contribuição: {margem}% | ROAS de ponto de equilíbrio: {1÷margem}
 
 🔍 Próximo passo: validar a fonte dos números antes de qualquer interpretação (4 passos). Tempo estimado: cerca de 30 segundos.
 
-Rodar as 4 checagens da SKILL Passo 0.8:
+Rodar as 5 checagens da SKILL Passo 0.8:
 1. **Janela e atribuição.** Carimbar em todo número. Se `attribution_setting` derruba a chamada multi-campo, assumir padrão omni e declarar.
 2. **Saúde do pixel.** Acionar `/trafego-pixel` ou inferir pelo fluxo de compras. Plano B se o dataset estiver em liberação gradual.
 3. **Conciliação.** Em `escopo: conta_completa`, a soma das campanhas tem que bater com o total da conta (±5%). Em recorte, marcar `nao_aplicavel` e seguir.
 4. **Descoberta de campos.** Confirmar quais campos a conta expõe antes de pedir.
+5. **Vendas do checkout.** Comparar as compras da Meta com as vendas da Hotmart ou da Kiwify (SKILL Passo 0.8, item 5). Na conta que já vende, roda sempre em campanha de venda e alimenta o teto de sinal.
 
 Imprimir o bloco `Confiabilidade do dado` ao aluno (Parte 1 do output, SKILL §13).
 
@@ -202,10 +203,12 @@ diagnóstico parcial sabendo que a confiabilidade é baixa.
 - `entrega_limitada`
 
 ### 5.2 Gargalo (§5.2 da SKILL): bottom-up
+- `teto_sinal` (**só `ja_vende`, checado antes de todos**: a Meta enxerga menos de 80% das vendas do checkout, pela conferência do Passo 0.8, item 5 da SKILL; ex: 16 compras na Meta e 100 no checkout). Venda que a Meta não vê é venda que o algoritmo não aprende: arrumar o rastreio primeiro (`/trafego-pixel` e `/rastreamento-servidor`), antes de criativo, oferta ou verba [FORA do Meta]
 - `criativo` (CTR baixo) [DENTRO do Meta]
 - `tecnico` (Connect Rate < 70%) [FORA do Meta]
 - `pagina` (conversão da página crítica com início de checkout baixo: oferta e página primeiro, nunca o checkout, régua da §3.6 da `/trafego-oferta-funil`) [FORA do Meta]
 - `checkout` (só com início de checkout ok: Carrinho → Compra crítico, ou Checkout → Compra abaixo da metade do piso da faixa do ticket, tabela da §3.5 da `/trafego-oferta-funil`) [FORA do Meta]
+- `teto_demanda` (**só `ja_vende`**: criativo, sinal e oferta saudáveis, criativos novos já testados, e o CPA subindo com a frequência subindo e o alcance novo caindo; checado antes de leilão e saturação). Abrir distribuição (conteúdo orgânico, UGC, parcerias com influenciadores, cortes de vídeo, YouTube, outras plataformas de anúncio), sem trocar criativo nem subir verba [FORA do Meta]
 - `leilao_audiencia` (CPM alto)
 - `saturacao` (Frequência > 3,5)
 - `nenhum` (tudo saudável: avaliar prontidão pra escala)
