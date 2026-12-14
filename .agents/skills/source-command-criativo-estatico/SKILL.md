@@ -102,8 +102,9 @@ Qual formato de criativo você quer criar?
    Ideal quando você quer rapidez e simplicidade.
 
 2. Caixinha de Perguntas
-   Simula a caixinha nativa do Instagram. 15 ideias de pergunta + resposta,
-   você escolhe a melhor. Ideal pra anúncio que pareça conteúdo orgânico.
+   Simula a caixinha nativa do Instagram. 15 ideias de pergunta + resposta
+   ou as perguntas reais que você já recebeu, você escolhe a melhor.
+   Ideal pra anúncio que pareça conteúdo orgânico.
 
 3. Criativo Surreal
    Forte impacto visual fora do mundo normal (escalas impossíveis, metáforas
