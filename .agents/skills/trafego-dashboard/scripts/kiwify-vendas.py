@@ -2,7 +2,8 @@
 """Coletor de vendas da Kiwify para o dashboard de tráfego.
 
 Lê as credenciais no .env (KIWIFY_CLIENT_ID, KIWIFY_CLIENT_SECRET e KIWIFY_ACCOUNT_ID),
-busca as vendas pagas e os Pix ou boletos aguardando pagamento, junta produto principal,
+busca as vendas pagas, os reembolsos e chargebacks do período e os Pix ou boletos
+aguardando pagamento, junta produto principal,
 order bump e upsell da mesma compradora num pedido e grava a pasta banco/ que o Claude
 envia para o banco do artefato (ver SKILL.md, seção 6).
 
@@ -29,6 +30,9 @@ import _vendas_comum as comum  # noqa: E402
 URL = "https://public-api.kiwify.com/v1"
 PAGAS = {"paid", "approved"}
 AGUARDANDO = {"waiting_payment"}
+# Status da venda na Kiwify para compra devolvida. "refund_requested" e "pending_refund"
+# ainda não foram devolvidos e ficam de fora até virarem "refunded".
+REEMBOLSOS = {"refunded": "reembolso", "chargedback": "chargeback"}
 POR_PAGINA = 100
 
 
@@ -127,7 +131,7 @@ def coletar(cfg, pasta, dias):
     cc = comum.config_checkout(cfg)
     tz = comum.fuso(cfg.get("fuso") or "America/Sao_Paulo")
     agora = datetime.now(tz)
-    compras, pendentes, produtos = [], [], {}
+    compras, pendentes, produtos, devolvidas = [], [], {}, []
     for v in vendas(dias, tok, conta):
         pr = v.get("product") or {}
         pid = str(pr.get("id"))
@@ -139,6 +143,17 @@ def coletar(cfg, pasta, dias):
             criado = quando(v.get("created_at"), tz)
             if criado and criado >= agora - timedelta(days=3) and (not cc["principais"] or pid in cc["principais"]):
                 pendentes.append({"t": criado.strftime("%Y-%m-%dT%H:%M:%S"), "rt": rastreio(v), "bru": centavos(pg.get("charge_amount") or pg.get("product_base_price"))})
+            continue
+        if status in REEMBOLSOS:
+            # Fica no dia da compra, como as vendas. Nada da compradora é gravado.
+            momento = quando(v.get("approved_date") or v.get("created_at"), tz)
+            if momento:
+                devolvidas.append({
+                    "t": momento.strftime("%Y-%m-%dT%H:%M:%S"), "rt": rastreio(v),
+                    "bru": centavos(pg.get("charge_amount") or pg.get("product_base_price")),
+                    "liq": centavos(pg.get("net_amount") if pg.get("net_amount") is not None else v.get("net_amount")),
+                    "tipo": REEMBOLSOS[status], "p": comum.eh_principal(pid, cc),
+                })
             continue
         if status not in PAGAS:
             continue
@@ -154,7 +169,7 @@ def coletar(cfg, pasta, dias):
             "rt": rastreio(v),
             "quem": str(cliente.get("id") or cliente.get("email") or v.get("id")).lower(),
         })
-    comum.gravar(pasta, "Kiwify", cfg, comum.agrupar(compras, cc), pendentes, produtos, tz, dias)
+    comum.gravar(pasta, "Kiwify", cfg, comum.agrupar(compras, cc), pendentes, produtos, tz, dias, devolvidas)
 
 
 def main():
