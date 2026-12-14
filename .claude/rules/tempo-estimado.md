@@ -50,6 +50,7 @@
 | Página low ticket, Etapa 3 (prompt do Lovable) | 2 a 3 minutos | minutos |
 | Levar a página para o Lovable pelo conector (criar, conferir e publicar) | 3 a 5 minutos | minutos |
 | Montar o prompt pronto do Lovable para uma página (sem conector) | cerca de 90 segundos | segundos |
+| Montar o rastreamento no servidor (/rastreamento-servidor, sem contar as esperas do aluno) | 15 a 25 minutos | minutos |
 | Gerar copy de anúncio (18 tipos, Mandala) | 2 a 3 minutos | minutos |
 | Gerar sequência de emails (5 a 7 emails) | 2 a 3 minutos | minutos |
 | Gerar carrossel (10 slides) | cerca de 60 segundos | segundos |

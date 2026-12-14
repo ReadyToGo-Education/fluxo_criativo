@@ -97,6 +97,7 @@ Nomes da tabela: os campos de vídeo, `spend`, `impressions`, `inline_link_click
 - Complementa o Pixel (dados server-side)
 - Mais precisa que Pixel sozinho
 - Configurar via plataforma (Hotmart, Kiwify fazem automaticamente)
+- Rastreamento completo no servidor, com a origem de cada venda: `/rastreamento-servidor` (precisa de domínio próprio e conta na Cloudflare)
 
 ## Segurança em Tráfego Pago
 

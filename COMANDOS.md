@@ -114,6 +114,7 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 - `/pagina-precheckout`. Criar uma página de pré-checkout leve que captura nome, email e WhatsApp antes de enviar o lead pro checkout real.
 - `/pagina-vercel`. Publicar uma página HTML do projeto direto na Vercel via API e devolver o link público.
 - `/pagina-visual`. Criar página de vendas a partir de prints de referência do aluno + copy aprovada.
+- `/rastreamento-servidor`. Montar o rastreamento de vendas pelo servidor.
 
 ## Feedback
 
