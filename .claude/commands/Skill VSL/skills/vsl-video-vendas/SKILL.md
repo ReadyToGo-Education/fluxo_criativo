@@ -34,6 +34,24 @@ Se o usuário já entregou parte disso no pedido, não pergunte de novo. Só pe�
 
 Os outros elementos da metodologia (benefícios, urgências ocultas, provas) você **deduz ou propõe** a partir desses 6 inputs. Não os transforme em perguntas extras pro usuário. Se você inventar algo (ex: sugerir benefícios a partir da promessa), deixe explícito na entrega que aquilo é uma proposta e ele pode trocar.
 
+## Duração pelo preço
+
+A duração do vídeo sai do preço do produto. Quanto mais caro, mais tempo a pessoa precisa para confiar e decidir. Leia o preço no briefing (ou no `resumo-produto.md` do produto ativo) e escolha a faixa antes de escrever. A conta de palavras usa cerca de 140 palavras por minuto falado.
+
+| Preço do produto | Duração | Palavras | Observação |
+|---|---|---|---|
+| Até R$ 97 | cerca de 6 minutos | 700 a 900 | Muitas vezes nem precisa de VSL: a página vende sozinha. Pergunte se o aluno quer mesmo o vídeo antes de escrever. |
+| R$ 98 a R$ 297 | 15 a 30 minutos | 2.100 a 4.200 | Perto de R$ 297, mire nos 30 minutos. |
+| R$ 298 a R$ 2.500 | 30 minutos a 1 hora | 4.200 a 8.400 | A duração cresce junto com o preço. Em R$ 2.500, cerca de 1 hora. |
+| R$ 2.501 a R$ 3.800 | cerca de 1 hora a 1h20 | 8.400 a 11.200 | O vídeo prepara, e a venda costuma fechar numa conversa pelo WhatsApp. O CTA leva para essa conversa. |
+| Acima de R$ 3.800 | o vídeo não fecha a venda | conforme o objetivo | Nem o WhatsApp fecha. O vídeo termina no convite para agendar uma call, e o fechamento acontece nela. |
+
+**O que cresce num vídeo longo.** A estrutura das seções é a mesma em qualquer duração. A abertura (promessa e "pra quem é") fica em até 2 minutos mesmo no vídeo de 1 hora. O tempo a mais vai para o conteúdo (ensinar de verdade, small win, conceito instalado), para os resultados e para a quebra de objeções. A oferta cresce pouco.
+
+**A mesma VSL serve para vários preços.** Se o aluno já tem um roteiro e mudou o preço, ou quer usar o vídeo para outro produto do mesmo assunto, aproveite o roteiro: alongue ou encurte o conteúdo e ajuste a oferta, em vez de escrever do zero.
+
+Mostre a faixa escolhida no resumo antes de gerar (ex.: "Preço R$ 197: vídeo de 15 a 30 minutos, cerca de 3.000 palavras").
+
 ## Estrutura completa do VVV
 
 Escreva cada seção em **parágrafos corridos prontos pra gravação**, no idioma do usuário (geralmente português). Não entregue bullet points como roteiro final. O comunicador precisa conseguir ler em voz alta sem reformular. Bullets podem aparecer em recapitulações dentro da copy, mas não como esqueleto da fala.
@@ -166,6 +184,16 @@ Para Reels, anúncio ou VSL curto, comprima a estrutura nos elementos essenciais
 - **CTA** (com instrução direta)
 
 A história e o conteúdo viram uma única camada, um "porquê funciona" curto. O "pra quem não é" pode aparecer numa frase só ("não é pra quem quer mágica").
+
+## Quando a VSL não converte
+
+Se o aluno volta dizendo que o vídeo está no ar e não vende, não reescreva tudo de uma vez. Refaça em etapas, uma por teste, nesta ordem:
+
+1. **Só o primeiro minuto.** É onde a maioria sai. Troque a promessa e a abertura, mantenha o resto.
+2. **Só a oferta.** Se as pessoas assistem e não compram, o problema está em preço, bônus, garantia ou CTA.
+3. **O formato inteiro.** Só quando as duas primeiras não resolveram: muda a duração, a ordem das seções ou o tipo de vídeo.
+
+Peça ao aluno a retenção do vídeo (onde as pessoas saem) e a conversão da página para saber por qual etapa começar.
 
 ## Regras gerais de copy (Manual da Copy)
 
