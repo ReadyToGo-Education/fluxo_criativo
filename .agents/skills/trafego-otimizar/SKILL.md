@@ -284,6 +284,15 @@ Qual é o valor do produto que essa campanha vende, em reais?
 (ex: 97, 297, 997)
 ```
 
+**Item 3. Momento da conta (lido do `.env`):** ler as duas variáveis, que não são segredo e podem aparecer na tela:
+```bash
+grep "^META_MOMENTO_CONTA=" .env | cut -d= -f2-
+grep "^META_MOMENTO_CONTA_EM=" .env | cut -d= -f2-
+```
+Se estiver vazio, se a data tiver mais de 7 dias ou se o aluno trocou de conta de anúncios, contar de novo e gravar como manda a seção 1.3 de `.claude/skills/trafego-criar-campanha/SKILL.md` (régua única: menos de 50 compras nos últimos 28 dias é `iniciante`; 50 ou mais é `ja_vende`). Não criar outra régua aqui. Salvar como `momento_conta`.
+
+> **Regra de ouro do momento da conta.** O CPA máximo calculado (Pergunta 1b) e os tetos de sinal e de demanda (§5.2, itens 0 e 4b) só valem com `momento_conta: ja_vende`. Com `iniciante`, a skill segue exatamente como antes: meta informada ou 50% do ticket, e o diagnóstico de gargalo com os itens 1 a 6. A regra da conta iniciante em §8.1 usa este mesmo `momento_conta`.
+
 **Pergunta 1. Meta de CPA ou CPL (opcional):**
 ```
 Você tem uma meta de CPA (perpétuo) ou CPL (lançamento) definida?
@@ -292,9 +301,60 @@ Você tem uma meta de CPA (perpétuo) ou CPL (lançamento) definida?
 [2]  Não  (vou usar 50% do ticket como referência padrão)
 ```
 
-Se o aluno informar o valor, salvar como `meta_cpa_cpl_declarada`. Se não, usar o default da trilha (50% do ticket).
+Na conta `ja_vende` em perpétuo, as opções mudam (em lançamento, com CPL, nada muda):
+```
+Você tem uma meta de CPA definida?
 
-**Pergunta 2. Margem de contribuição (para decidir por lucro, não só por CPA):**
+[1]  Sim  (você informa o valor em reais)
+[2]  Não, quero calcular meu CPA máximo  (3 perguntas rápidas)
+[3]  Não, use 50% do ticket como referência padrão
+```
+
+Se o aluno informar o valor, salvar como `meta_cpa_cpl_declarada` (na conta `ja_vende`, registrar também `cpa_maximo_brl` com esse valor e `cpa_maximo_origem: informado`). Se não, usar o default da trilha (50% do ticket). Na conta `ja_vende` em perpétuo, a opção 2 leva à Pergunta 1b; os 50% do ticket ficam como último recurso, com o aviso de régua arbitrária da §3.6.
+
+**Pergunta 1b. CPA máximo calculado (só `ja_vende`, perpétuo, sem meta):**
+
+O CPA máximo é quanto dá para pagar por um cliente sem perder o lucro que o aluno quer. Conta: `cpa_maximo_brl = receita_30d_brl - taxas_impostos_brl - lucro_desejado_brl`. Uma pergunta por mensagem, nesta ordem:
+
+1. Receita do cliente em 30 dias:
+   ```
+   Quanto um cliente paga, em média, em até 30 dias depois da primeira compra?
+   Some produto, order bump e upsell.
+   (ex: R$ 400)
+   ```
+   Salvar como `receita_30d_brl`. Se o aluno não souber, usar o ticket do resumo e avisar que o CPA máximo sai mais baixo do que o real.
+2. Taxas e impostos: **reaproveitar a Pergunta 2** (as 3 taxas, uma por mensagem), feita aqui no lugar de depois. Calcular `taxas_impostos_brl = receita_30d_brl × (taxa_plataforma + reembolso + imposto_faturamento)`. Se o aluno escolher "Não sei agora", perguntar o valor direto em reais:
+   ```
+   Desses R$ {receita_30d}, quanto vai em taxas e impostos, em reais?
+   (ex: R$ 120)
+   ```
+   Com o valor em reais, `margem_contribuicao = 1 - taxas_impostos_brl ÷ receita_30d_brl`. Sem nenhum dos dois, usar a ponta conservadora do modo faixa (margem de 60%, ou seja, 40% da receita) e avisar. A Pergunta 2 não é feita de novo depois.
+3. Lucro desejado:
+   ```
+   Quanto de lucro você quer ganhar por cliente, depois de pagar o anúncio?
+   (ex: R$ 80)
+   ```
+   Salvar como `lucro_desejado_brl`.
+
+Mostrar o resultado e confirmar:
+```
+Seu CPA máximo: R$ {cpa_maximo}
+(R$ {receita_30d} que o cliente paga em 30 dias, menos R$ {taxas} de taxas e impostos, menos R$ {lucro} de lucro)
+Até esse custo por venda, cada cliente deixa o lucro que você quer.
+
+1. Usar R$ {cpa_maximo} como meta
+2. Prefiro informar a minha meta
+
+Digite o número:
+```
+Exemplo: R$ 400 - R$ 120 - R$ 80 = **R$ 200** de CPA máximo.
+
+- Se 1: `meta_cpa_cpl_declarada = cpa_maximo_brl`, `cpa_maximo_origem: calculado`.
+- Se 2: pedir o valor; ele vira `meta_cpa_cpl_declarada` e `cpa_maximo_brl`, com `cpa_maximo_origem: informado`.
+- Resultado zero ou negativo: o lucro desejado não cabe na receita. Avisar, perguntar de novo o lucro ou, se o aluno preferir, cair nos 50% do ticket.
+- Esta mesma conta, com a mesma variável `cpa_maximo_brl`, é usada pelo `/trafego-escalar`; no handoff, ela vai no payload.
+
+**Pergunta 2. Margem de contribuição (para decidir por lucro, não só por CPA):** se as taxas já vieram na Pergunta 1b, pular esta pergunta.
 
 Nunca perguntar "qual sua margem?" (ninguém sabe de cabeça e confunde com a margem líquida da empresa). Primeiro, perguntar se o aluno quer informar os **3 pedaços fáceis**:
 ```
@@ -324,7 +384,8 @@ Calcular `margem_contribuicao = 1 - (taxa_plataforma + reembolso + imposto_fatur
 
 ```
 Otimizando: {nome da campanha ou "conta completa"}
-Conta: {nome da conta}  |  Funil: {tipo}  |  Ticket: R$ {valor} (do resumo do produto)  |  Meta CPA: R$ {cpa_cpl}
+Conta: {nome da conta}  |  Funil: {tipo}  |  Ticket: R$ {valor} (do resumo do produto)  |  Meta CPA: R$ {cpa_cpl} ({informada | CPA máximo calculado | 50% do ticket})
+Momento da conta: {iniciante | já vende}
 Margem de contribuição: {margem}%  |  ROAS de ponto de equilíbrio: {1÷margem}
 ```
 (O **CPA de break-even** = AOV × margem só é calculado depois de puxar o AOV no diagnóstico. Aqui mostra-se o ROAS de break-even, que já é conhecido pela margem.)
@@ -358,7 +419,7 @@ Se não bater além da tolerância, **não diagnosticar**: avisar a divergência
 
 **4. Descoberta de campos.** Antes de montar a consulta de insights, confirmar quais campos a conta expõe (ver §3.5). Nunca pedir um campo sem saber se existe; nunca cair em campo substituto sem avisar.
 
-**5. Vendas no checkout (só campanha de venda, antes de recomendar pausar, desligar ou reduzir por custo).** Siga `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`: compare as compras da Meta com as vendas que entraram na Hotmart ou na Kiwify (pelo `.env`, pelo Claude in Chrome ou perguntando ao aluno). Cobertura abaixo de 80%: a Meta conta menos, e a decisão por custo usa o custo real do checkout. Acima de 120%: conferir Pix ou boleto pendentes e deduplicação antes de confiar no custo da Meta. Sem conferência possível, seguir com o aviso no topo.
+**5. Vendas no checkout (só campanha de venda, antes de recomendar pausar, desligar ou reduzir por custo).** Siga `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`: compare as compras da Meta com as vendas que entraram na Hotmart ou na Kiwify (pelo `.env`, pelo Claude in Chrome ou perguntando ao aluno). Cobertura abaixo de 80%: a Meta conta menos, e a decisão por custo usa o custo real do checkout. Acima de 120%: conferir Pix ou boleto pendentes e deduplicação antes de confiar no custo da Meta. Sem conferência possível, seguir com o aviso no topo. Na conta `ja_vende`, esta conferência roda sempre em campanha de venda, mesmo sem pausa à vista, porque é a base do teto de sinal (§5.2, item 0); não criar outra conferência para isso.
 
 **Saída deste passo:** um bloco `confiabilidade_do_dado` (ver YAML §13) com `nivel: alta | media | baixa` e os motivos. Se `media` ou `baixa`, a skill diagnostica mesmo assim, mas **rebaixa CPA/CPL a secundário** e decide por ROAS + métricas leading, deixando o aviso explícito no topo da narrativa.
 
@@ -371,15 +432,16 @@ Com as respostas do aluno e as leituras em mãos, a skill mapeia os dados para o
 ### 1.1 Estritamente obrigatórios (skill recusa rodar sem)
 - `conta_anuncios_id`. ID ou nome da conta escolhida no Passo 0.5.
 - `tipo_funil`. `perpetuo_venda_direta` ou `lancamento_captacao` (inferido do objetivo da campanha ou perguntado se ambíguo).
-- `meta_cpa_cpl_declarada`. Valor em BRL. **Sempre perguntado** (Pergunta 1 do Passo 0.7); se o aluno não tiver meta, vale o default da trilha (50% do ticket), registrado como `default`.
+- `meta_cpa_cpl_declarada`. Valor em BRL. **Sempre perguntado** (Pergunta 1 do Passo 0.7); se o aluno não tiver meta, vale o default da trilha (50% do ticket), registrado como `default`. Na conta `ja_vende` em perpétuo, a meta pode vir do CPA máximo calculado (Pergunta 1b), registrado em `cpa_maximo_brl` com `cpa_maximo_origem`.
 - `campanhas_alvo`. Padrão de nomenclatura ou lista de campanhas indicada pelo aluno (ou modo `escopo: conta_completa`, ver 1.3).
 
 ### 1.2 Opcionais com default automático
 | Input | Default quando ausente |
 |---|---|
-| `ticket_brl` | Lido do `resumo-produto.md`. Sem resumo ou sem preço: inferido como `meta_cpa_cpl_declarada ÷ 0,5` (perpétuo) quando a meta foi declarada. Em lançamento, usado apenas para classificar a trilha; se ausente, perguntar. |
+| `ticket_brl` | Lido do `resumo-produto.md`. Sem resumo ou sem preço: inferido como `meta_cpa_cpl_declarada ÷ 0,5` (perpétuo) quando a meta foi declarada (nunca a partir do CPA máximo calculado, que não depende do ticket). Em lançamento, usado apenas para classificar a trilha; se ausente, perguntar. |
 | `fase_lancamento` | `captacao_inicial` (se lançamento) |
 | `sazonalidade_ativa` | `nenhuma`. Outras opções: `black_friday`, `data_comemorativa`, `lancamento_competidor`. Ajusta tolerâncias de CPM e frequência. |
+| `momento_conta` | Lido do `.env` (`META_MOMENTO_CONTA`, Passo 0.7, item 3); recontado pela seção 1.3 da `trafego-criar-campanha` quando vazio, velho ou com troca de conta. `ja_vende` liga o CPA máximo calculado e os tetos de sinal e de demanda; `iniciante` deixa tudo como antes. |
 | `historico_da_conta_disponivel` | `false`. Se `true`, usa média histórica da conta como referência em vez dos benchmarks fixos. |
 
 ### 1.3 Escopo
@@ -401,7 +463,7 @@ Toda análise começa classificando em uma trilha. Cada trilha tem janelas, mét
 | `perpetuo_mid` | R$ 501 a R$ 1.499 | **3d / 7d / 14d** | 50% do ticket | 55% do ticket |
 | `perpetuo_high` | R$ 1.500+ | **7d / 14d / 30d** | 50% do ticket | 55% do ticket |
 
-**Regra dura:** CPA saudável = **50% do ticket, sempre**. A skill só relaxa se o aluno declarar manualmente uma `meta_cpa_cpl_declarada` diferente.
+**Regra dura:** CPA saudável = **50% do ticket, sempre**. A skill só relaxa se o aluno declarar manualmente uma `meta_cpa_cpl_declarada` diferente ou, na conta `ja_vende`, aceitar o CPA máximo calculado (Pergunta 1b do Passo 0.7).
 
 ### 2.2 Lançamento. Captação de leads (otimização por evento de Lead)
 
@@ -534,7 +596,7 @@ Métrica sem evento volta `null`: é dado (a conta não tem o evento), não erro
 
 ### 3.6 Camada de lucro (decidir por dinheiro, não por métrica)
 
-> O CPA sozinho não diz se você ganha dinheiro: é uma régua arbitrária (50% do ticket). Esta camada traduz tudo em **lucro em reais** e usa o CPA como guardrail, não como juiz. Liga só quando a confiabilidade do dado é média/alta (Passo 0.8); senão, o lucro herda a incerteza e é apresentado como faixa.
+> O CPA sozinho não diz se você ganha dinheiro: quando vem dos 50% do ticket, é uma régua arbitrária. Na conta `ja_vende`, a meta pode vir do CPA máximo calculado (Pergunta 1b do Passo 0.7), que já sai de dinheiro (receita em 30 dias, taxas e impostos, lucro desejado); na conta `iniciante`, segue a meta informada ou os 50%. Esta camada traduz tudo em **lucro em reais** e usa o CPA como guardrail, não como juiz. Liga só quando a confiabilidade do dado é média/alta (Passo 0.8); senão, o lucro herda a incerteza e é apresentado como faixa.
 
 **Insumo: margem de contribuição** (coletada na Pergunta 2 do Passo 0.7):
 
@@ -560,7 +622,8 @@ Exemplo: 1 - (1% + 5% + 17%) = **0,77**. Custos fixos (aluguel, salário, sala) 
 
 ```
    CPA meta              CPA de break-even
-   (50% do ticket)       (AOV × margem)
+   (50% do ticket ou     (AOV × margem)
+    CPA máximo)
       │                       │
 ──────┼───────────────────────┼──────────▶ CPA crescente
   VERDE                 AMARELA          VERMELHA
@@ -572,6 +635,8 @@ Exemplo: 1 - (1% + 5% + 17%) = **0,77**. Custos fixos (aluguel, salário, sala) 
 A zona **amarela** é a novidade: campanha acima da meta de CPA que **ainda dá lucro**. A skill **não contém** zona amarela, só otimiza. Contenção (§6) e pausa por dinheiro (§7) valem só na **zona vermelha** (lucro/dia negativo sustentado).
 
 **Ordem de teste da zona (por campanha):** primeiro a vermelha (lucro/dia negativo, ou seja, ROAS abaixo do break-even), depois a verde (CPA ≤ meta), e o resto é amarela. Assim, se a meta declarada passar do CPA de break-even, a campanha com prejuízo continua vermelha.
+
+**CPA máximo acima do CPA de break-even (só `ja_vende`):** o CPA máximo conta 30 dias de receita (produto, order bump e upsell); o AOV da Meta só enxerga a compra rastreada. Quando o CPA máximo passar do CPA de break-even, avisar essa diferença e marcar como **borda** ("veredito depende da receita depois da primeira compra") a campanha cujo CPA fica entre os dois.
 
 **Duas visões, nunca misturadas:**
 - **Decisão de campanha:** margem de contribuição (sem custo fixo). Decide escalar/manter/conter.
@@ -622,9 +687,18 @@ A skill **sempre** roda os dois antes de propor ação.
 
 ### 5.2 Diagnóstico de gargalo (onde está o problema?)
 
-A skill sobe pela cadeia de causa, da entrega até a conversão final, usando as métricas derivadas:
+A skill sobe pela cadeia de causa, da entrega até a conversão final, usando as métricas derivadas. Na conta `ja_vende` entram dois itens a mais (0 e 4b, marcados abaixo); na conta `iniciante`, eles não existem e a árvore começa no item 1, como sempre. **Ordem de prioridade na conta `ja_vende`:** o teto de sinal (item 0) vem antes de todos os outros, com ou sem a métrica-norte acima da meta, porque com o sinal quebrado nenhum outro número é confiável.
 
 ```
+[só ja_vende, perpétuo] 0. Cobertura do checkout abaixo de 80%
+│     (Passo 0.8, item 5: compras na Meta ÷ vendas no checkout)?
+│     → TETO DE SINAL: a Meta enxerga menos vendas do que entraram.
+│       Venda que a Meta não vê é venda que o algoritmo não aprende.
+│       Ex: a Meta registra 16 compras e o checkout tem 100 (cobertura de 16%).
+│     → Ação: arrumar o rastreio primeiro (/trafego-pixel e /rastreamento-servidor),
+│       antes de mexer em criativo, oferta ou verba. NÃO pausar nem reduzir
+│       pelo custo da Meta (o custo que decide é o do checkout).  [FORA DO META]
+│
 Métrica-norte (CPA/CPL) acima do target?
 │
 ├─ 1. CTR único no link baixo (< saudável)?
@@ -650,6 +724,16 @@ Métrica-norte (CPA/CPL) acima do target?
 │     → CHECKOUT (atrito, pagamento, frete, confiança)
 │     → Ação: ALERTAR aluno. Mesma lógica do item 3.  [FORA DO META]
 │
+├─ 4b. [só ja_vende] Criativo, sinal e oferta saudáveis (itens 0 a 4 ok, criativos
+│     novos já testados) e o CPA subindo mesmo assim, com a frequência subindo e o
+│     alcance novo caindo (`reach` menor de uma janela para outra com gasto parecido)?
+│     → TETO DE DEMANDA: o público disponível para esta oferta ficou pequeno.
+│       Não é leilão (item 5) nem saturação de um público (item 6): trocar
+│       criativo ou subir verba não abre gente nova.
+│     → Ação: abrir distribuição (conteúdo orgânico, UGC, parcerias com
+│       influenciadores, cortes de vídeo, YouTube, outras plataformas de anúncio).
+│       NÃO trocar criativo de novo nem subir verba.  [FORA DO META]
+│
 ├─ 5. Todas as taxas ok, mas CPM > 40% acima do histórico?
 │     → LEILÃO / AUDIÊNCIA (sazonalidade, concorrência, saturação)
 │     → Ação: refresh de audiência ou reduzir -20% temporariamente.  [DENTRO DO META]
@@ -659,7 +743,7 @@ Métrica-norte (CPA/CPL) acima do target?
       → Ação: refresh criativo (novo ângulo) ou expandir audiência.  [DENTRO DO META]
 ```
 
-**Regra crítica. Gargalo fora do Meta:** itens 2, 3 e 4 acima identificam problemas que **não estão na campanha**. Pausar nesses casos destrói aprendizado sem resolver o problema. A skill alerta, identifica a etapa quebrada e, se o gasto continuar improdutivo, aplica contenção via redução de -20%. Mas mantém a estrutura viva para quando o problema externo for resolvido.
+**Regra crítica. Gargalo fora do Meta:** itens 2, 3 e 4 acima (e, na conta `ja_vende`, os itens 0 e 4b) identificam problemas que **não estão na campanha**. Pausar nesses casos destrói aprendizado sem resolver o problema. A skill alerta, identifica a etapa quebrada e, se o gasto continuar improdutivo, aplica contenção via redução de -20%. Mas mantém a estrutura viva para quando o problema externo for resolvido.
 
 **Encaminhamento do gargalo fora do Meta (diagnóstico antes da correção):**
 
@@ -669,6 +753,8 @@ Métrica-norte (CPA/CPL) acima do target?
    - **Checkout** (atrito, meio de pagamento, link quebrado): `/pagina-checkout`. Só para o gargalo do item 4 ou para botão de compra quebrado. Início de checkout baixo (item 3) vai para a correção da página e da oferta.
    - **Técnico** (velocidade, redirect, página fora do ar): `/pagina-performance`.
    - **Pixel sem disparar na página:** `/pagina-pixel` (instalação) e `/trafego-pixel` (diagnóstico do evento).
+   - **Teto de sinal (item 0, só `ja_vende`):** `/trafego-pixel` (diagnóstico do evento e da deduplicação) e `/rastreamento-servidor` (envio das vendas pelo servidor). Sem o diagnóstico da oferta antes: o rastreio vem primeiro.
+   - **Teto de demanda (item 4b, só `ja_vende`):** abrir distribuição fora da campanha. Conteúdo orgânico e cortes em `/fluxo-copia-e-cola-2026:fabrica-de-conteudo`, YouTube em `/fluxo-copia-e-cola-2026:youtube-que-vende`; UGC, parcerias com influenciadores e outras plataformas de anúncio são combinados com o aluno.
 
 Se o aluno preferir não rodar o diagnóstico, ir direto para a skill de correção da etapa identificada.
 
@@ -870,7 +956,7 @@ Qualquer:
 
 ### 8.1 Low ticket (até R$ 500). Janelas 1d / 3d / 7d
 - Decisões mais rápidas. Dado matura por volume.
-- Conta iniciante (menos de 50 compras em 28 dias) na estrutura fixa do time (3 anúncios, cada um em campanha 1-1-1, Fase 3 do `/trafego-criar-campanha`): otimização a cada 3 dias. Nenhuma sugestão desta skill liga Advantage+ nessa conta (seção 1.3 do `.claude/skills/trafego-criar-campanha/SKILL.md`).
+- Conta iniciante (`momento_conta: iniciante`, lido no Passo 0.7, item 3) na estrutura fixa do time (3 anúncios, cada um em campanha 1-1-1, Fase 3 do `/trafego-criar-campanha`): otimização a cada 3 dias. Nenhuma sugestão desta skill liga Advantage+ nessa conta (seção 1.3 do `.claude/skills/trafego-criar-campanha/SKILL.md`).
 - Watchlist após R$ 100 de gasto sem venda em um anúncio.
 - Refresh criativo a cada 10 a 14 dias.
 
@@ -961,12 +1047,14 @@ condicoes_de_handoff_para_escala:
     frequencia: "<=2.5"                          # perpétuo / <=3.0 lançamento
     fora_de_aprendizado: true                    # ou "nao_conferido" no MCP sem campo de aprendizado (NAO_VERIFICADO, trafego-insights §10.1): não reprova, vai com aviso em riscos_observados
     pelo_menos_um_criativo_saudavel: true
+    nao_e_remarketing: true                      # toda conta: remarketing nunca é candidato a escala (trafego-escalar, Passo 0.8)
   prerequisitos_operacionais:
-    ultima_edicao_horas: ">=48"
+    ultima_edicao_horas: ">=48"                  # conta que já vende (momento_conta: ja_vende), perpétuo: ">=72" (3 dias)
     historico_minimo_da_trilha_cumprido: true
     sem_evento_sazonal_perturbador: true
   backup:
     criativos_saudaveis_no_conjunto: ">=2"       # >=3 para velocidade agressiva
+    angulos_diferentes_no_conjunto: ">=3"         # toda trilha: muda gancho, assunto, chamada final, público ou formato (trafego-escalar §5)
   cooldown:
     horas_desde_ultimo_handoff_de_descida:     # fonte: data da última linha com status freio_total em
                                                # meus-produtos/{ativo}/trafego/escalar/historico-{campaign_id}.md
@@ -1019,7 +1107,7 @@ Imprimir o bloco abaixo em markdown. Substituir os `{placeholders}` pelos valore
 ## Diagnóstico
 
 - **Trilha:** {trilha legível, ex: "Perpétuo médio (R$ 501 a R$ 1.499)"}
-- **Métrica-norte:** {CPA | CPL} · meta R$ {target}
+- **Métrica-norte:** {CPA | CPL} · meta R$ {target} ({informada | CPA máximo calculado | 50% do ticket})
 - **Tendência:** {frase em português a partir do diagnostico_tendencia}
 - **Gargalo:** {frase em português a partir do diagnostico_gargalo} · {dentro do Meta | fora do Meta}
 
@@ -1089,6 +1177,8 @@ Imprimir o bloco abaixo em markdown. Substituir os `{placeholders}` pelos valore
 | `pagina` | "página de vendas / oferta" |
 | `checkout` | "atrito no checkout" |
 | `leilao_audiencia` | "leilão / audiência" |
+| `teto_sinal` | "teto de sinal: a Meta não enxerga parte das vendas" |
+| `teto_demanda` | "teto de demanda: o público disponível ficou pequeno" |
 | `nenhum` | "nenhum gargalo identificado" |
 
 Se o plano trouxer briefing de criativo novo com texto de anúncio (gancho, headline, CTA), esse texto segue a regra "AUTO-REVISÃO OBRIGATÓRIA DE COPY" do CLAUDE.md antes de aparecer ao aluno. O caminho preferido é encaminhar a produção para `/copy-anuncio`, que já faz isso.
@@ -1104,9 +1194,19 @@ metrica_norte: cpa | cpl
 escopo: campanha_unica | campanhas_multiplas | conta_completa
 vinda_da_escala: true | false              # true = retornou recentemente da skill de escala
 modo_conexao: MCP_CONECTOR | APP
+momento_conta: iniciante | ja_vende       # Passo 0.7, item 3 (seção 1.3 da trafego-criar-campanha)
+
+meta_cpa:                                  # Passo 0.7, Perguntas 1 e 1b
+  meta_cpa_cpl_declarada: ...
+  origem: informada | cpa_maximo_calculado | default_50_ticket
+  cpa_maximo_brl: ...                      # só ja_vende; mesma variável do /trafego-escalar
+  cpa_maximo_origem: calculado | informado # só ja_vende
+  receita_30d_brl: ...                     # só quando calculado
+  taxas_impostos_brl: ...                  # só quando calculado
+  lucro_desejado_brl: ...                  # só quando calculado
 
 diagnostico_tendencia: estavel_performando | esfriando_ou_ruido | recuperando | saturacao | ruim_estrutural | entrega_limitada
-diagnostico_gargalo: criativo | tecnico | pagina | checkout | leilao_audiencia | saturacao | nenhum
+diagnostico_gargalo: criativo | tecnico | pagina | checkout | leilao_audiencia | saturacao | teto_sinal | teto_demanda | nenhum   # teto_* só com ja_vende (§5.2, itens 0 e 4b)
 gargalo_dentro_do_meta: true | false | null
 
 confiabilidade_do_dado:                # ver Passo 0.8, preencher SEMPRE
@@ -1116,6 +1216,14 @@ confiabilidade_do_dado:                # ver Passo 0.8, preencher SEMPRE
   pixel_evento_norte: ok | subnotificando | sem_disparo | inferido_pelo_fluxo_de_vendas   # último = tool de dataset indisponível
   conciliacao_conta: bate | nao_bate | nao_aplicavel   # nao_aplicavel quando escopo é recorte (subconjunto da conta)
   conciliacao_delta_pct: ...
+  checkout:                            # Passo 0.8, item 5 (campos de conferir-vendas-checkout.md); base do teto de sinal na conta ja_vende
+    fonte: env | chrome | aluno | nao_conferido
+    base: origem_anuncio | total
+    vendas_meta: ...
+    vendas_checkout: ...
+    pendentes: ...
+    cobertura: ...                     # compras na Meta ÷ vendas no checkout; abaixo de 0.80 = teto de sinal (ja_vende)
+    leitura: ok | meta_conta_menos | meta_conta_mais
   motivos: [ ... ]                     # presente quando nivel != alta
 
 metricas_atuais:
@@ -1147,7 +1255,7 @@ metricas_atuais:
 
 lucro:                                 # ver §3.6, preencher quando confiabilidade média/alta
   margem_contribuicao: 0.77            # 1 - (taxa_plataforma + reembolso + imposto_faturamento)
-  margem_fonte: perguntas_guiadas | faixa(0.60-0.80) | default
+  margem_fonte: perguntas_guiadas | taxas_em_reais | faixa(0.60-0.80) | default   # taxas_em_reais = Pergunta 1b com o valor em reais
   roas_breakeven: 1.30                 # 1 ÷ margem
   cpa_breakeven_brl: 2080              # AOV × margem
   lucro_venda_brl: ...                 # AOV × margem - CPA
@@ -1171,6 +1279,7 @@ acoes_recomendadas:
     #   cortar_posicionamento → metodo (soft_opt_out|manual), posicionamento  [reset: SIM]
     #   instalar_guardrail    → trigger, acao_regra (PAUSE|CHANGE_BUDGET|NOTIFICATION), threshold, gasto_minimo_brl, via: trafego_regras (no MCP, criação guiada no Gerenciador)
     #   alertar (fora do Meta) → handoff (/trafego-oferta-funil | /feedback-pagina | /feedback-low-ticket | /pagina-checkout | /pagina-performance | /pagina-pixel)
+    #                            teto_sinal → /trafego-pixel | /rastreamento-servidor; teto_demanda → abrir distribuição (§5.2)
     #   refresh_criativo      → handoff (/copy-anuncio | /criativo-estatico | /mandala-de-anuncios | /trafego-testes)
     reset_aprendizado: true | false           # true em definir_cost_cap e cortar_posicionamento
     tool_call:
@@ -1267,6 +1376,7 @@ TODA tabela markdown impressa para o aluno deve usar cabeçalhos em português b
 21. **Realocação e limites são neutros: nunca aumentam o gasto total.** A skill segura o freio (reduzir/pausar/reativar) e otimiza a distribuição (realocar do queimador pro vencedor §6.3, pôr piso/teto por conjunto em CBO §6.4), mas **subir o gasto total é escala (`/trafego-escalar`), nunca aqui.** Na realocação, teto de 20% nos **dois** lados pra não resetar aprendizado. Limites de conjunto só em CBO com 2+ conjuntos.
 22. **Ação que reseta aprendizado pede conta de custo + confirmação reforçada.** `definir_cost_cap` (§6.5) e `cortar_posicionamento` (§7.4) disparam reset: antes de propor, rodar a conta da §11 (≈ 50 × CPA target) e mostrar o custo no gate. No posicionamento, tentar **soft opt-out** antes do manual, e no manual sempre **ler, modificar e regravar** o `targeting` completo. No cost cap, em CBO a estratégia de lance vai na **campanha** e o valor do teto em **cada conjunto ativo**; em ABO, os dois vão no conjunto; sempre com leitura da config antes de gravar. O **guardrail (§18)** não reseta e vai sempre para a `/trafego-regras` (sub-fluxo [1]): no MCP, ela guia a criação no Gerenciador, porque o conector não cria regra automática; no APP, cria pela API com gate próprio.
 23. **Gate 🛡️ antes de toda escrita, DELETE nunca.** Um "sim" por lote no mesmo fluxo; atalho composto só com "aprovar tudo" explícito; esta skill não apaga entidade (pausa ou arquiva). Token nunca aparece no chat.
+24. **Conta que já vende tem duas regras a mais; a iniciante, nenhuma.** Com `momento_conta: ja_vende` (lido do `.env`, régua única da seção 1.3 da `trafego-criar-campanha`), a meta pode vir do CPA máximo calculado (Pergunta 1b) e o diagnóstico ganha o teto de sinal (primeiro de todos) e o teto de demanda (§5.2, itens 0 e 4b). Com `iniciante`, a skill segue exatamente como antes.
 
 ---
 

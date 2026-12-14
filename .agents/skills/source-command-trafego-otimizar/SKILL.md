@@ -81,11 +81,15 @@ Usar o preço do `resumo-produto.md`. Só perguntar se o resumo não tiver preç
 Qual é o valor do produto que essa campanha vende, em reais? (ex: 97, 297, 997)
 ```
 
+### 1.2b Momento da conta (lido do `.env`)
+Ler `META_MOMENTO_CONTA` e `META_MOMENTO_CONTA_EM` (`grep "^META_MOMENTO_CONTA=" .env | cut -d= -f2-`, não é segredo). Vazio, com mais de 7 dias ou com troca de conta de anúncios: contar de novo e gravar pela seção 1.3 da `trafego-criar-campanha` (Passo 0.7, item 3 da SKILL). **Só com `ja_vende`** valem o CPA máximo calculado (1.3) e os tetos de sinal e de demanda (5.2). Com `iniciante`, tudo segue como antes.
+
 ### 1.3 Meta de CPA ou CPL (opcional)
 ```
 [1] Sim  (informe o valor em reais)
 [2] Não  (uso 50% do ticket como referência padrão)
 ```
+Na conta `ja_vende` em perpétuo (não em lançamento), a opção 2 vira "Não, quero calcular meu CPA máximo" e entra a opção 3 "Não, use 50% do ticket" (último recurso). O cálculo (Pergunta 1b da SKILL) pergunta, uma por mensagem: quanto um cliente paga em até 30 dias depois da primeira compra (produto, order bump e upsell); quanto disso vai em taxas e impostos (reaproveita as 3 taxas do 1.4, que então não é perguntado de novo); e quanto de lucro o aluno quer por venda. `cpa_maximo_brl = receita em 30 dias - taxas e impostos - lucro desejado` (ex: R$ 400 - R$ 120 - R$ 80 = R$ 200). O aluno pode usar o resultado ou informar a meta dele; registrar `cpa_maximo_brl` e `cpa_maximo_origem` (calculado | informado).
 
 ### 1.4 Margem de contribuição (3 pedaços fáceis, uma pergunta por vez)
 ```
@@ -111,7 +115,8 @@ Calcula `margem_contribuicao = 1 - (taxa + reembolso + imposto)`. Custos fixos N
 
 **Confirmação:**
 ```
-Otimizando: {nome} | Funil: {tipo} | Ticket: R$ {valor} (do resumo do produto) | Meta CPA: R$ {alvo}
+Otimizando: {nome} | Funil: {tipo} | Ticket: R$ {valor} (do resumo do produto) | Meta CPA: R$ {alvo} ({informada | CPA máximo calculado | 50% do ticket})
+Momento da conta: {iniciante | já vende}
 Margem de contribuição: {margem}% | ROAS de ponto de equilíbrio: {1÷margem}
 ```
 
@@ -121,11 +126,12 @@ Margem de contribuição: {margem}% | ROAS de ponto de equilíbrio: {1÷margem}
 
 🔍 Próximo passo: validar a fonte dos números antes de qualquer interpretação (4 passos). Tempo estimado: cerca de 30 segundos.
 
-Rodar as 4 checagens da SKILL Passo 0.8:
+Rodar as 5 checagens da SKILL Passo 0.8:
 1. **Janela e atribuição.** Carimbar em todo número. Se `attribution_setting` derruba a chamada multi-campo, assumir padrão omni e declarar.
 2. **Saúde do pixel.** Acionar `/trafego-pixel` ou inferir pelo fluxo de compras. Plano B se o dataset estiver em liberação gradual.
 3. **Conciliação.** Em `escopo: conta_completa`, a soma das campanhas tem que bater com o total da conta (±5%). Em recorte, marcar `nao_aplicavel` e seguir.
 4. **Descoberta de campos.** Confirmar quais campos a conta expõe antes de pedir.
+5. **Vendas do checkout.** Comparar as compras da Meta com as vendas da Hotmart ou da Kiwify (SKILL Passo 0.8, item 5). Na conta que já vende, roda sempre em campanha de venda e alimenta o teto de sinal.
 
 Imprimir o bloco `Confiabilidade do dado` ao aluno (Parte 1 do output, SKILL §13).
 
@@ -167,7 +173,7 @@ Aplicar a tabela §2 da SKILL:
 - Perpétuo + ticket ≥ R$ 1.500: `perpetuo_high` (7d/14d/30d, máximo 55%)
 - Lançamento: `lancamento_low/mid/high` (1d/3d)
 
-Calcular `cpa_target` (50% do ticket por default ou valor declarado), `cpa_breakeven = AOV × margem`, `roas_breakeven = 1 ÷ margem`.
+Calcular `cpa_target` (50% do ticket por default, valor declarado ou, na conta `ja_vende`, o CPA máximo calculado), `cpa_breakeven = AOV × margem`, `roas_breakeven = 1 ÷ margem`.
 
 Verificar maturação (§4 da SKILL). Se todos os ativos estiverem imaturos, retornar:
 
@@ -197,10 +203,12 @@ diagnóstico parcial sabendo que a confiabilidade é baixa.
 - `entrega_limitada`
 
 ### 5.2 Gargalo (§5.2 da SKILL): bottom-up
+- `teto_sinal` (**só `ja_vende`, checado antes de todos**: a Meta enxerga menos de 80% das vendas do checkout, pela conferência do Passo 0.8, item 5 da SKILL; ex: 16 compras na Meta e 100 no checkout). Venda que a Meta não vê é venda que o algoritmo não aprende: arrumar o rastreio primeiro (`/trafego-pixel` e `/rastreamento-servidor`), antes de criativo, oferta ou verba [FORA do Meta]
 - `criativo` (CTR baixo) [DENTRO do Meta]
 - `tecnico` (Connect Rate < 70%) [FORA do Meta]
 - `pagina` (conversão da página crítica com início de checkout baixo: oferta e página primeiro, nunca o checkout, régua da §3.6 da `/trafego-oferta-funil`) [FORA do Meta]
 - `checkout` (só com início de checkout ok: Carrinho → Compra crítico, ou Checkout → Compra abaixo da metade do piso da faixa do ticket, tabela da §3.5 da `/trafego-oferta-funil`) [FORA do Meta]
+- `teto_demanda` (**só `ja_vende`**: criativo, sinal e oferta saudáveis, criativos novos já testados, e o CPA subindo com a frequência subindo e o alcance novo caindo; checado antes de leilão e saturação). Abrir distribuição (conteúdo orgânico, UGC, parcerias com influenciadores, cortes de vídeo, YouTube, outras plataformas de anúncio), sem trocar criativo nem subir verba [FORA do Meta]
 - `leilao_audiencia` (CPM alto)
 - `saturacao` (Frequência > 3,5)
 - `nenhum` (tudo saudável: avaliar prontidão pra escala)
@@ -349,7 +357,7 @@ Quer que eu já monte o plano de escala?
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-Se `1`: acionar a skill `trafego-escalar` passando o payload do diagnóstico (`sinal_para_escala`, com `falso_vencedor` e `score_confianca`, `confiabilidade_do_dado`, `lucro`, meta de CPA/CPL, conta e campanha). A escala pula a coleta de contexto (Passo 0.1 da SKILL dela) e vai direto para o risco, o guardião de caixa e o plano com gate 🛡️. Montar o plano não escreve nada na conta.
+Se `1`: acionar a skill `trafego-escalar` passando o payload do diagnóstico (`sinal_para_escala`, com `falso_vencedor` e `score_confianca`, `confiabilidade_do_dado`, `lucro`, meta de CPA/CPL, `momento_conta`, `cpa_maximo_brl` e `cpa_maximo_origem`, conta e campanha). A escala pula a coleta de contexto (Passo 0.1 da SKILL dela) e vai direto para o risco, o guardião de caixa e o plano com gate 🛡️. Montar o plano não escreve nada na conta.
 
 **Se `sinal_para_escala.pronta = false`:**
 

@@ -81,7 +81,25 @@ Comportamento: skill assume defaults para campos não declarados, monta o previe
 
 Regra do time para quem está começando. Vale nesta skill e no `/trafego-testes`, no `/trafego-escalar`, no `/trafego-otimizar` e no agente `criador-de-campanhas`, que apontam para esta seção.
 
-**Momento da conta.** Antes da Fase 1, contar as compras da conta de anúncios nos últimos 28 dias (a mesma régua do `/lt-otimizar`): no `MCP_CONECTOR`, `ads_get_ad_entities` no nível da conta com o campo `omni_purchase`; no `APP`, `GET /act_<id>/insights?date_preset=last_28d&fields=actions` (compras em `actions`). Sem leitura possível (conta nova, campo vazio), perguntar ao aluno quantas vendas os anúncios fizeram nos últimos 28 dias. Registrar no preview `momento_conta: iniciante` (menos de 50 compras) ou `ja_vende` (50 ou mais).
+**Momento da conta.** Fica salvo no `.env` em duas variáveis que não são segredo (podem aparecer na tela): `META_MOMENTO_CONTA` (`iniciante` ou `ja_vende`) e `META_MOMENTO_CONTA_EM` (data da contagem, AAAA-MM-DD).
+
+1. **Ler antes da Fase 1:**
+   ```bash
+   grep "^META_MOMENTO_CONTA=" .env | cut -d= -f2-
+   grep "^META_MOMENTO_CONTA_EM=" .env | cut -d= -f2-
+   ```
+2. **Contar de novo** se a variável estiver vazia, se a data tiver mais de 7 dias ou se o aluno trocou de conta de anúncios. A contagem é das compras da conta de anúncios nos últimos 28 dias (a mesma régua do `/lt-otimizar`): no `MCP_CONECTOR`, `ads_get_ad_entities` no nível da conta com o campo `omni_purchase`; no `APP`, `GET /act_<id>/insights?date_preset=last_28d&fields=actions` (compras em `actions`). Sem leitura possível (conta nova, campo vazio), perguntar ao aluno quantas vendas os anúncios fizeram nos últimos 28 dias. Resultado: `iniciante` (menos de 50 compras) ou `ja_vende` (50 ou mais).
+3. **Gravar no `.env`** sem abrir o arquivo, no padrão do CLAUDE.md (LEITURA SEGURA DO .env, item 4), uma chamada por variável:
+   ```bash
+   touch .env && sed -i '/^META_MOMENTO_CONTA=/d' .env && { [ -z "$(tail -c1 .env)" ] || echo >> .env; } && printf 'META_MOMENTO_CONTA=%s\n' "ja_vende" >> .env
+   touch .env && sed -i '/^META_MOMENTO_CONTA_EM=/d' .env && { [ -z "$(tail -c1 .env)" ] || echo >> .env; } && printf 'META_MOMENTO_CONTA_EM=%s\n' "2026-12-14" >> .env
+   ```
+   No Mac, trocar `sed -i` por `sed -i ''`.
+4. Registrar no preview `momento_conta: iniciante` ou `ja_vende`.
+
+**Esta seção é a fonte única da regra.** O `/trafego-escalar`, o `/trafego-otimizar`, o `/trafego-testes`, o `/trafego-pixel` e o `/estrategia-lancamento` leem essas duas variáveis e, se estiverem vazias ou com mais de 7 dias, fazem a contagem e a gravação desta seção.
+
+As regras para conta que já vende nas outras skills (CPA máximo calculado, custo de cada aumento de verba, espera maior entre aumentos, tetos de sinal e de demanda) só aparecem com `ja_vende`. Na conta iniciante, tudo segue como está.
 
 **Conta iniciante (menos de 50 compras em 28 dias, o comum em Newbie e Soft): nada de Advantage+.**
 - **Público:** idade definida e pelo menos 3 interesses, com o Público Advantage+ desligado (`audience.modo: PERSONALIZADO`, `advantage_audience: 0`). País e gênero conforme o público do produto (Fase 6).
@@ -176,11 +194,27 @@ Mapeamento:
 - Venda direta → `objective: OUTCOME_SALES`, `tipo_funil: perpetuo_venda_direta`
 - Captação de leads → `objective: OUTCOME_LEADS`, `tipo_funil: lancamento_captacao`
 
+**Tipo de venda (vale para toda conta).** Na venda direta (otimização por Compra), perguntar uma vez:
+```
+Essa campanha vende o ano todo ou faz parte de um pico de vendas?
+
+1. Perpétuo (vende o ano todo)
+2. Pico de vendas (período com data para acabar)
+
+Digite o número:
+```
+- **1** → `tipo_venda: PERPETUO`.
+- **2** → `tipo_venda: PICO` e perguntar o mês do pico (`pico_mes`, AAAA-MM).
+- Captação de lançamento → `tipo_venda: LANCAMENTO`, com o mês do pico, sem perguntar.
+- Black Friday (captação ou venda) → `tipo_venda: BLACK`, com o mês do pico, sem perguntar.
+
+O tipo de venda abre o nome da campanha (Fase 9): é o que permite separar depois, nos relatórios e na gestão do negócio, o que veio do perpétuo e o que veio de cada pico.
+
 Se o aluno declarar outro objetivo (Awareness, Traffic, Engagement, App Promotion), recusar com mensagem clara: "Esta skill cobre apenas Sales e Leads. Para outros objetivos, use o Gerenciador de Anúncios diretamente."
 
 **Black Friday e outras datas marcadas.** Captação para a Black (lista VIP, grupo de espera) é `OUTCOME_LEADS`; venda na abertura do carrinho é `OUTCOME_SALES`. As duas cabem nesta skill. Quando o aluno citar Black Friday, uma Black com nome próprio (ex.: "Black do Curso X"), data comemorativa ou evento com data:
 - registrar `sazonalidade` no preview (`black_friday`, `data_comemorativa` ou `evento`);
-- usar o nome da ação no lugar do tipo de funil na nomenclatura (Fase 9);
+- abrir o nome da campanha com o tipo de venda (Fase 9): `BLACK` na Black Friday (com ou sem nome próprio) e `PICO` em data comemorativa ou evento com venda, sempre com o mês do pico;
 - perguntar o período na Fase 4.3;
 - no resultado (seção 5), lembrar de marcar a mesma sazonalidade no `/trafego-otimizar` (pergunta "Sazonalidade ativa") e de declarar a janela sazonal no `/trafego-escalar`.
 
@@ -562,6 +596,15 @@ Se já existe copy aprovada em `meus-produtos/{ativo}/entregas/anuncios/` (gerad
 
 **Uma legenda por anúncio (regra dura).** Se o aluno quiser várias legendas para a mesma imagem ou vídeo, criar **um anúncio por legenda**, com a mesma mídia, nomeados com sufixo (`AD - {tipo} - {formato} - L1`, `- L2`...). Cada legenda ganha o próprio resultado, e a contagem da Fase 3 sobe junto (o aviso de mais de 5 anúncios por conjunto, seção 7.3, continua valendo). Nunca várias legendas dentro do mesmo anúncio (Fase 7.6).
 
+**Variedade real entre os anúncios (vale para toda conta).** Antes do preview, conferir os anúncios do mesmo conjunto ou do mesmo teste: dez anúncios parecidos valem por um. Cada anúncio precisa mudar pelo menos uma destas coisas em relação aos outros:
+- o gancho (os primeiros segundos do vídeo ou a frase de abertura);
+- o assunto;
+- a chamada final;
+- o público a quem fala;
+- o formato (vídeo, estático ou carrossel).
+
+Dois anúncios que só trocam cor, fundo ou uma palavra contam como um só. Nesse caso, avisar o aluno e sugerir outro tipo da Mandala da Criatividade para o lugar (lista oficial em `.claude/skills/mandala-de-anuncios/SKILL.md`), com a copy pelo `/copy-anuncio`. As legendas diferentes da mesma mídia (regra acima) passam se a legenda mudar o gancho, o assunto, a chamada ou o público.
+
 **UTMs obrigatórios em todos os anúncios (Sales e Leads):** a skill monta a URL final concatenando a URL de destino com os parâmetros dinâmicos do Meta:
 
 ```
@@ -629,12 +672,19 @@ Override: se aluno declarar "só Feed" ou "só Reels e Stories", aceitar e confi
 ### Fase 9. Nome da campanha
 Padrão automático:
 ```
-[Tipo de funil] - [Produto] - [Estrutura] - [Data]
+PERPETUO - [Produto] - [Objetivo] - [Estrutura] - [Data]
+[PICO | LANCAMENTO | BLACK] [AAAA-MM] - [Produto] - [Objetivo] - [Estrutura]
 ```
 
-Exemplo: `Perpétuo - Curso X - 1-1-3 - 2026-05-04`
+O primeiro termo vem de uma lista fechada, em maiúsculas e sem acento: `PERPETUO`, `PICO`, `LANCAMENTO` ou `BLACK` (Fase 1, "Tipo de venda"). `PICO`, `LANCAMENTO` e `BLACK` levam o mês do pico (AAAA-MM) logo depois; o `PERPETUO` leva a data de criação no fim. Assim os relatórios e a gestão do negócio separam o que veio do perpétuo e o que veio de cada pico. Vale para toda conta, iniciante ou não.
 
-Em campanha com `sazonalidade`, o nome da ação entra no lugar do tipo de funil: `Black - Captação - Curso X - 1-1-5 - 2026-11-03`.
+Exemplos:
+- `PERPETUO - Curso X - Vendas - 1-1-3 - 2026-05-04`
+- `PICO 2026-03 - Curso X - Vendas - 1-1-3`
+- `LANCAMENTO 2026-08 - Curso X - Captação - 1-1-3`
+- `BLACK 2026-11 - Curso X - Captação - 1-1-5`
+
+Nada de "Perpétuo" em campanha de pico: o nome errado mistura os números dos dois no relatório.
 
 Para conjuntos e anúncios, padrão similar:
 - Conjunto: `AS - [Audiência] - [Apelido]`
@@ -674,7 +724,9 @@ preview_campanha:
     instagram_user_id: "..."
 
   campanha:
-    nome: "Perpétuo - Curso X - 1-1-3 - 2026-05-04"
+    nome: "PERPETUO - Curso X - Vendas - 1-1-3 - 2026-05-04"
+    tipo_venda: PERPETUO                    # PERPETUO | PICO | LANCAMENTO | BLACK (Fase 1); abre o nome (Fase 9)
+    pico_mes: null                          # AAAA-MM em PICO, LANCAMENTO e BLACK; null no PERPETUO
     objective: OUTCOME_SALES
     status: PAUSED                          # sempre PAUSED por default
     special_ad_categories: []
@@ -843,7 +895,7 @@ Em teste real, o conector criou os anúncios como **rascunho** no Gerenciador: q
 status: criado_com_sucesso | criado_parcialmente | falha
 campanha:
   id: "120203456789"
-  nome: "Perpétuo - Curso X - 1-1-3 - 2026-05-04"
+  nome: "PERPETUO - Curso X - Vendas - 1-1-3 - 2026-05-04"
   status: PAUSED
   ad_account_id: "act_1234567890"
   url_gerenciador: "https://business.facebook.com/adsmanager/manage/campaigns?act=1234567890&selected_campaign_ids=120203456789"
@@ -918,7 +970,7 @@ Skill executa:
    - Status PAUSED
    - Nomenclatura padrão
 3. **Validar tracking**: pixel e evento, em segundo plano.
-4. **Conferir a vitrine do perfil** (Fase 0): se a mensagem não disser, perguntar na mesma mensagem do preview.
+4. **Conferir a vitrine do perfil** (Fase 0) e o **tipo de venda** (Fase 1, perpétuo ou pico): se a mensagem não disser, perguntar na mesma mensagem do preview.
 5. **Mostrar o preview completo** (resumo em texto, seção 3).
 6. **Pedir aprovação única** (bloco 🛡️ do lote).
 7. **Criar** após o `sim`.

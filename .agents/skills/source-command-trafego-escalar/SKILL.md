@@ -1,6 +1,6 @@
 ---
 name: "source-command-trafego-escalar"
-description: "Escala campanhas Meta Ads já validadas e performando, sem destruir aprendizado. Cobre 6 modos (vertical, horizontal, vertical+horizontal, consolidação CBO, campanha Advantage, carteira) e 3 velocidades (conservadora +15%/72h, normal +20%/24h, agressiva +30 a +50%/24h). Revalida critérios de gatilho a cada incremento (incluindo lucro/dia ≥ 0 quando a margem é coletada), calcula o risco de cada incremento, protege o caixa da conta sob teto, aplica freios escalonados (leve, médio, total) e devolve handoff para /trafego-otimizar quando o freio total aciona. Recusa rodar sem sinal de prontidão. Use quando o aluno pedir \"escalar campanha\", \"aumentar budget\", \"subir verba\", \"duplicar conjunto vencedor\", \"expandir audiência\", \"consolidar em CBO\", \"campanha Advantage\", ou quando /trafego-otimizar emitiu sinal_para_escala.pronta=true."
+description: "Escala campanhas Meta Ads já validadas e performando, sem destruir aprendizado. Cobre 6 modos (vertical, horizontal, vertical+horizontal, consolidação CBO, campanha Advantage, carteira) e 3 velocidades (conservadora +15%/72h, normal +20%/24h, agressiva +30 a +50%/24h). Revalida critérios de gatilho a cada incremento (incluindo lucro/dia ≥ 0 quando a margem é coletada), calcula o risco de cada incremento, protege o caixa da conta sob teto, aplica freios escalonados (leve, médio, total) e devolve handoff para /trafego-otimizar quando o freio total aciona. Na conta que já vende (50 ou mais compras em 28 dias), calcula o CPA máximo, mede o CPA marginal de cada aumento e espera de 3 a 7 dias entre degraus no perpétuo. Remarketing nunca é escalado. Recusa rodar sem sinal de prontidão. Use quando o aluno pedir \"escalar campanha\", \"aumentar budget\", \"subir verba\", \"duplicar conjunto vencedor\", \"expandir audiência\", \"consolidar em CBO\", \"campanha Advantage\", ou quando /trafego-otimizar emitiu sinal_para_escala.pronta=true."
 ---
 
 # source-command-trafego-escalar
@@ -81,7 +81,7 @@ Se o aluno acabou de rodar `/trafego-otimizar` e a saída tinha `sinal_para_esca
 ### 1.2 Acionamento manual com auditoria automática
 Se o aluno pediu escala sem rodar a otimização antes, executar internamente:
 
-1. Inputs do Passo 0.7 da SKILL: tipo de funil (inferido do objetivo), ticket (do resumo), meta de CPA/CPL (obrigatória), margem de contribuição e teto (opcional).
+1. Inputs do Passo 0.7 da SKILL: momento da conta (lido do `.env` em `META_MOMENTO_CONTA`, recontado pela seção 1.3 do `/trafego-criar-campanha` se vazio, com mais de 7 dias ou de outra conta), tipo de funil (inferido do objetivo), ticket (do resumo), meta de CPA/CPL (obrigatória; na conta que já vende, no perpétuo, oferecer antes o cálculo do CPA máximo da Pergunta 3), margem de contribuição e teto (opcional). Na conta iniciante, tudo segue como sempre.
 2. Invocar `/trafego-insights` para puxar dados das 3 janelas da trilha.
 3. Validar a confiabilidade do dado (Passo 0.78 da SKILL). Confiabilidade `baixa` bloqueia a escala.
 4. Aplicar o checklist da seção 12 da skill `trafego-otimizar`:
@@ -93,10 +93,11 @@ Se o aluno pediu escala sem rodar a otimização antes, executar internamente:
    - Frequência ≤ 2,5 (perpétuo) ou 3,0 (lançamento)
    - Fora de fase de aprendizado
    - Pelo menos 1 criativo saudável
-   - Última edição ≥ 48h
+   - Última edição ≥ 48h (na conta que já vende, no perpétuo, ≥ 3 dias)
    - Histórico mínimo da trilha cumprido
    - Sem evento sazonal perturbador
-   - ≥ 2 criativos saudáveis no conjunto
+   - ≥ 3 ângulos diferentes no conjunto (toda trilha) e ≥ 2 criativos saudáveis
+   - Não é remarketing: campanha ou conjunto de remarketing nunca é candidato (remarketing só colhe o que o topo plantou; para vender mais, escala o topo)
    - Cooldown ≥ 168h (7d perpétuo low/mid), ≥ 336h (14d perpétuo high) ou ≥ 24h (lançamento) desde o último handoff de descida (última linha `freio_total` do histórico da campanha; sem arquivo, não houve descida)
    - Falso vencedor: se o detector da `/trafego-diagnostico` rodou nesta sessão, a entidade saiu `vencedor_real` com score de confiança 50 ou mais (de 50 a 74, só escala gradual, sem velocidade agressiva). Se não rodou, oferecer o detector (`/trafego-diagnostico` opção [4], só leitura); se o aluno recusar, seguir com "falso vencedor não verificado" no plano do Passo 4
 
@@ -190,6 +191,8 @@ Quantos criativos saudáveis (CTR ≥ saudável) estão ativos no conjunto
 hoje? Preciso de no mínimo 2 (ou 3 se a velocidade for agressiva).
 ```
 
+Em qualquer conta e trilha, o conjunto precisa de pelo menos 3 ângulos diferentes antes de qualquer incremento (§5 da SKILL). Ângulo diferente muda pelo menos uma destas coisas: gancho, assunto, chamada final, público a quem fala ou formato. Dez anúncios parecidos valem por um.
+
 Se faltar backup, sugerir produzir antes: copy em `/copy-anuncio`, imagem em `/criativo-estatico`, vídeo em `/video-heygen`, `/video-remotion` ou `/video-editar`.
 
 ---
@@ -228,6 +231,7 @@ Plano de escala:
 Campanha: [nome]
 Trilha: [perpetuo_low | ...]
 CPA/CPL atual: R$ [valor] (target: R$ [valor], margem: [X%] abaixo)
+Momento da conta: [iniciante | já vende] [já vende, perpétuo: · CPA máximo R$ [valor] (calculado | informado)]
 Lucro/dia hoje: R$ [valor] · projetado pós-incremento: ~R$ [valor] (margem [X]%)
 Frequência atual: [X,X]
 Modo escolhido: [vertical | horizontal | ...]
@@ -250,7 +254,7 @@ O que vai mudar:
 Reset de aprendizado esperado: [não no vertical | sim nas estruturas novas]
 Reversível? [sim: voltar o orçamento para R$ X / estrutura nova fica pausada, sem gasto, até a ativação]
 
-Próxima revisão: [vertical: em [N]h | estrutura nova: [N]h depois da ativação]
+Próxima revisão: [vertical: em [N]h | estrutura nova: [N]h depois da ativação | conta que já vende, perpétuo: em 3 a 7 dias]
 Próxima reavaliação automática: [data/hora | estrutura nova: conta a partir da ativação]
 
 1. Confirmar e aplicar tudo
@@ -302,12 +306,13 @@ Riscos a monitorar:
 - [audiência horizontal precisa maturar antes de novo ciclo]
 - [...]
 
-[Vertical: Próxima revisão: [data/hora] (em [N]h).]
+[Vertical: Próxima revisão: [data/hora] (em [N]h; na conta que já vende, no perpétuo, de 3 a 7 dias).]
 [Estrutura nova: Próxima revisão: [N]h depois da ativação. Enquanto
   estiver pausada, não há prazo correndo.]
 
 Antes do próximo incremento, vou revalidar:
 - CPA/CPL na janela média ≤ target × 0,9
+- [Conta que já vende, perpétuo: CPA marginal deste aumento abaixo do CPA máximo]
 - Lucro/dia ≥ 0 (ROAS acima do break-even)
 - Frequência ≤ 2,5 (perpétuo) ou ≤ 3,0 (lançamento)
 - Tendência ainda estável
@@ -373,23 +378,34 @@ Quando o aluno volta para um próximo incremento, antes de tudo:
    - **Nenhuma entidade do ciclo ativada** (todas as linhas são `estrutura_pausada` e as estruturas seguem pausadas): não há ciclo para avaliar; oferecer a ativação (6.1).
    - **Parte ativada** (ex.: o incremento vertical do mesmo lote, ou uma das estruturas novas): avaliar essa parte no item 3, cada uma só depois da sua maturação (o vertical a partir do incremento, a estrutura nova a partir da ativação), e oferecer ativar o resto (6.1).
    - **Tudo ativado:** avaliar o ciclo inteiro no item 3.
-3. Comparar com o último ciclo (registrado no histórico da campanha):
-   - CPA/CPL piorou 10 a 20% janela curta vs média, ou lucro/dia caiu ≥ 30%? → **freio leve** (não incrementar, manter, reavaliar 48h)
-   - CPA/CPL piorou 20 a 30% sustentado por 48h, ou ROAS a ±10% do break-even? → **freio médio** (voltar ao orçamento de antes do último incremento, lido do histórico; sem histórico, do log de atividades no MCP ou informado pelo aluno, nunca calculado por conta própria; se o último ciclo foi a ativação de estrutura nova, reverter é pausar essa estrutura; no lote misto, cada parte ativa que acionou o freio volta do seu jeito, no mesmo bloco 🛡️ (§6.2 da SKILL); refresh criativo; devolver pra `/trafego-otimizar`)
-   - CPA/CPL piorou ≥ 30% OU 2 ciclos sem ganho líquido OU saturação estrutural OU lucro/dia negativo em 2 ciclos? → **freio total** (reverter ao último orçamento estável, emitir handoff)
+3. **Conta que já vende, perpétuo:** esperar a janela de 3 a 7 dias depois do degrau (§4 da SKILL) e calcular o CPA marginal (§6.0 da SKILL): (gasto novo - gasto anterior) ÷ (vendas novas - vendas anteriores), na mesma duração de janela antes e depois; vendas novas zero ou menos contam como estourado. Mostrar lado a lado:
+   ```
+   CPA médio: R$ [valor]  ·  CPA marginal: R$ [valor | sem venda nova]  ·  CPA máximo: R$ [valor]
+   O CPA médio mistura as vendas que você já tinha com as novas. O marginal mostra
+   quanto custou cada venda que veio só do dinheiro a mais.
+   ```
+   Recuar ou devolver só quando o CPA passar do máximo pela janela inteira, nunca por um dia ruim. Na conta iniciante e no lançamento, pular este item.
+4. Comparar com o último ciclo (registrado no histórico da campanha):
+   - CPA/CPL piorou 10 a 20% janela curta vs média, ou lucro/dia caiu ≥ 30%, ou (conta que já vende, perpétuo) CPA marginal acima do máximo antes de a janela fechar? → **freio leve** (não incrementar, manter, reavaliar 48h; na conta que já vende, no perpétuo, ao fim da janela de 3 a 7 dias)
+   - CPA/CPL piorou 20 a 30% sustentado por 48h (conta iniciante ou lançamento), ou (conta que já vende, perpétuo) CPA marginal acima do máximo pela janela inteira com o CPA médio ainda abaixo, ou ROAS a ±10% do break-even? → **freio médio** (voltar ao orçamento de antes do último incremento, lido do histórico; sem histórico, do log de atividades no MCP ou informado pelo aluno, nunca calculado por conta própria; se o último ciclo foi a ativação de estrutura nova, reverter é pausar essa estrutura; no lote misto, cada parte ativa que acionou o freio volta do seu jeito, no mesmo bloco 🛡️ (§6.2 da SKILL); refresh criativo; devolver pra `/trafego-otimizar`)
+   - CPA/CPL piorou ≥ 30% (conta iniciante ou lançamento) OU (conta que já vende, perpétuo) CPA médio acima do máximo pela janela inteira OU 2 ciclos sem ganho líquido OU saturação estrutural OU lucro/dia negativo em 2 ciclos? → **freio total** (reverter ao último orçamento estável, emitir handoff)
    - Frequência > 4 após 2 refreshes? → **teto de audiência** (parar, expandir trilha)
    - CPM 50%+ acima do histórico por 7d sem sazonal? → **CPM ceiling**
    - 3 ciclos sem ganho de conversões? → **volume ceiling**
    - A folga da conta (`teto_conta_diario_brl` declarado menos o gasto diário atual, como no guardião de caixa) é zero ou negativa? → **teto operacional**. Com folga positiva menor que o próximo incremento, não é teto: reduzir o incremento até caber na folga (guardião de caixa §5)
    - ROAS abaixo do break-even em 2+ ciclos? → **teto de margem**
+   - (Conta que já vende) A Meta enxerga menos de 80% das vendas que entraram no checkout (mesma conferência do Passo 0.78 da SKILL)? → **teto de sinal**
+   - (Conta que já vende) Criativo, sinal e oferta saudáveis e o CPA marginal sobe a cada degrau? → **teto de demanda**
 
 ### 7.1 Freio leve
 ```
 🟡 Freio leve acionado.
 
-CPA/CPL piorou [X%] na janela curta vs média. Não vou aplicar o
+[CPA/CPL piorou [X%] na janela curta vs média. | Conta que já vende:
+o CPA marginal deste aumento está em R$ [valor], acima do máximo
+de R$ [valor], e a janela ainda não fechou.] Não vou aplicar o
 próximo incremento agora. Mantenho o orçamento atual e reavalio
-em 48h.
+em [48h | conta que já vende, perpétuo: ao fim da janela, em [N] dias].
 
 Próxima reavaliação: [data/hora].
 ```
@@ -398,7 +414,9 @@ Próxima reavaliação: [data/hora].
 ```
 🟠 Freio médio acionado.
 
-CPA/CPL piorou [X%] sustentado por 48h. Vou:
+[CPA/CPL piorou [X%] sustentado por 48h. | Conta que já vende: o CPA
+marginal ficou acima do máximo a janela inteira; o dinheiro a mais
+está comprando venda com prejuízo.] Vou:
 
 1. Reverter o último incremento (orçamento volta para R$ [valor] |
    pausar a estrutura nova "[nome]", se o último ciclo foi a ativação dela |
@@ -421,7 +439,7 @@ A reversão do item 1 passa pelo bloco 🛡️ (reduzir orçamento é escrita).
 ```
 🔴 Freio total acionado.
 
-[Motivo: CPA piorou 30%+ / 2 ciclos sem ganho / saturação estrutural / lucro/dia negativo sustentado]
+[Motivo: CPA piorou 30%+ / CPA médio acima do máximo a janela inteira (conta que já vende) / 2 ciclos sem ganho / saturação estrutural / lucro/dia negativo sustentado]
 
 Vou:
 1. Reverter ao último orçamento estável (R$ [valor]).
@@ -443,7 +461,7 @@ diferencial)? Ele apresenta 3 hipóteses competitivas antes de agir.
 ```
 🚫 Teto de escala atingido.
 
-Tipo: [audiencia_exausta | cpm_ceiling | volume_ceiling | operacional | margem]
+Tipo: [audiencia_exausta | cpm_ceiling | volume_ceiling | operacional | margem | sinal | demanda]
 
 [Descrição do que foi observado]
 
@@ -459,6 +477,14 @@ Recomendação:
   o retorno compensa, ou parar por aqui.
 - [Margem] A campanha não dá lucro no volume atual. Voltar pra
   /trafego-otimizar pra recuperar a margem antes de retomar.
+- [Sinal] A Meta registra [N] compras e o checkout tem [N]. Venda
+  que a Meta não vê é venda que o algoritmo não aprende: arrumar o
+  rastreio no /trafego-pixel e no /rastreamento-servidor antes de
+  subir verba.
+- [Demanda] O público disponível ficou pequeno para a verba. A
+  ação agora é abrir distribuição: conteúdo orgânico, UGC,
+  parcerias com influenciadores, cortes de vídeo, YouTube e outras
+  plataformas de anúncio.
 
 Quer rodar /trafego-diagnostico (auditoria estrutural) para
 buscar espaço na conta antes de desistir?
