@@ -312,6 +312,7 @@ Riscos a monitorar:
 
 Antes do próximo incremento, vou revalidar:
 - CPA/CPL na janela média ≤ target × 0,9
+- [Conta que já vende, perpétuo: CPA marginal deste aumento abaixo do CPA máximo]
 - Lucro/dia ≥ 0 (ROAS acima do break-even)
 - Frequência ≤ 2,5 (perpétuo) ou ≤ 3,0 (lançamento)
 - Tendência ainda estável
@@ -391,7 +392,9 @@ Quando o aluno volta para um próximo incremento, antes de tudo:
 ```
 🟡 Freio leve acionado.
 
-CPA/CPL piorou [X%] na janela curta vs média. Não vou aplicar o
+[CPA/CPL piorou [X%] na janela curta vs média. | Conta que já vende:
+o CPA marginal deste aumento está em R$ [valor], acima do máximo
+de R$ [valor], e a janela ainda não fechou.] Não vou aplicar o
 próximo incremento agora. Mantenho o orçamento atual e reavalio
 em 48h.
 
@@ -402,7 +405,9 @@ Próxima reavaliação: [data/hora].
 ```
 🟠 Freio médio acionado.
 
-CPA/CPL piorou [X%] sustentado por 48h. Vou:
+[CPA/CPL piorou [X%] sustentado por 48h. | Conta que já vende: o CPA
+marginal ficou acima do máximo a janela inteira; o dinheiro a mais
+está comprando venda com prejuízo.] Vou:
 
 1. Reverter o último incremento (orçamento volta para R$ [valor] |
    pausar a estrutura nova "[nome]", se o último ciclo foi a ativação dela |
@@ -425,7 +430,7 @@ A reversão do item 1 passa pelo bloco 🛡️ (reduzir orçamento é escrita).
 ```
 🔴 Freio total acionado.
 
-[Motivo: CPA piorou 30%+ / 2 ciclos sem ganho / saturação estrutural / lucro/dia negativo sustentado]
+[Motivo: CPA piorou 30%+ / CPA médio acima do máximo a janela inteira (conta que já vende) / 2 ciclos sem ganho / saturação estrutural / lucro/dia negativo sustentado]
 
 Vou:
 1. Reverter ao último orçamento estável (R$ [valor]).
