@@ -81,7 +81,7 @@ Se o aluno acabou de rodar `/trafego-otimizar` e a saída tinha `sinal_para_esca
 ### 1.2 Acionamento manual com auditoria automática
 Se o aluno pediu escala sem rodar a otimização antes, executar internamente:
 
-1. Inputs do Passo 0.7 da SKILL: tipo de funil (inferido do objetivo), ticket (do resumo), meta de CPA/CPL (obrigatória), margem de contribuição e teto (opcional).
+1. Inputs do Passo 0.7 da SKILL: momento da conta (lido do `.env` em `META_MOMENTO_CONTA`, recontado pela seção 1.3 do `/trafego-criar-campanha` se vazio, com mais de 7 dias ou de outra conta), tipo de funil (inferido do objetivo), ticket (do resumo), meta de CPA/CPL (obrigatória; na conta que já vende, no perpétuo, oferecer antes o cálculo do CPA máximo da Pergunta 3), margem de contribuição e teto (opcional). Na conta iniciante, tudo segue como sempre.
 2. Invocar `/trafego-insights` para puxar dados das 3 janelas da trilha.
 3. Validar a confiabilidade do dado (Passo 0.78 da SKILL). Confiabilidade `baixa` bloqueia a escala.
 4. Aplicar o checklist da seção 12 da skill `trafego-otimizar`:
@@ -231,6 +231,7 @@ Plano de escala:
 Campanha: [nome]
 Trilha: [perpetuo_low | ...]
 CPA/CPL atual: R$ [valor] (target: R$ [valor], margem: [X%] abaixo)
+Momento da conta: [iniciante | já vende] [já vende, perpétuo: · CPA máximo R$ [valor] (calculado | informado)]
 Lucro/dia hoje: R$ [valor] · projetado pós-incremento: ~R$ [valor] (margem [X]%)
 Frequência atual: [X,X]
 Modo escolhido: [vertical | horizontal | ...]
