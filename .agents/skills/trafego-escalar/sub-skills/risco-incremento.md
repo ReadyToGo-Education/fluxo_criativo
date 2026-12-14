@@ -27,6 +27,8 @@ Cada variável contribui de 0 a 12,5 pontos (total máximo 100). Score ALTO = MA
 | 7 | **Histórico pós-incremento** | 2+ ciclos anteriores bem-sucedidos | 1 ciclo ou sem histórico | Último incremento acionou freio |
 | 8 | **Saturação de audiência** | Alcance incremental estável | Alcance desacelerando | Alcance estagnado ou CPM subindo 20%+ |
 
+A variável 6 é sinal de risco da campanha de topo, nunca porta para escalar remarketing: campanha ou conjunto de remarketing não é candidato a escala em nenhuma conta (Passo 0.8 da escalar) e nem chega a ganhar score. O remarketing só colhe o que o topo plantou; para vender mais, escala o topo, e o público de remarketing cresce junto.
+
 A variável 7 sai do histórico do produto, em `meus-produtos/{ativo}/trafego/escalar/historico-{campaign_id}.md` (Leitura 3 do Passo 0.75 da escalar). Conta ciclos, não linhas: as linhas do mesmo lote e as ativações das estruturas dele são um ciclo só.
 
 ## Cálculo

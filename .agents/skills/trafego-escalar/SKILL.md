@@ -100,7 +100,7 @@ Ao ser invocada, a skill primeiro valida contexto e conexão (Passo 0.0) e detec
 
 | Origem | Ação |
 |---|---|
-| Handoff de `/trafego-otimizar` (existe `sinal_para_escala.pronta=true` na sessão) | Pular Passos 0.5 a 0.8 (conta, escopo, inputs, confiabilidade e prontidão já validados pela otimização), **com duas conferências que valem também aqui**. (a) **Cooldown:** ler o histórico (Leitura 3 do Passo 0.75); se a última linha com status `freio_total` estiver dentro do cooldown da trilha (7d perpétuo low/mid, 14d perpétuo high, 24h lançamento), não escalar: avisar a data em que a campanha libera e devolver para `/trafego-otimizar` (princípio 10). (b) **Falso vencedor:** se o detector da `/trafego-diagnostico` rodou nesta sessão para a entidade e ela não saiu `vencedor_real` com score de confiança 50 ou mais, recusar com o motivo, mesmo com o `pronta=true` na sessão (regra do Passo 0.8); com `score_confianca` de 50 a 74 (do payload ou da sessão), só velocidade conservadora ou normal, nunca agressiva; se o falso vencedor não foi verificado (aluno recusou o detector ou o payload traz `falso_vencedor: nao_verificado`), mostrar "falso vencedor não verificado" no plano da §11. Depois, perguntar o teto da conta se ainda não foi dito na sessão (Pergunta 5 do Passo 0.7, opcional), rodar 0.85 (risco) e 0.86 (guardião, se houver teto) e ir para a seção 11 (Plano de execução). |
+| Handoff de `/trafego-otimizar` (existe `sinal_para_escala.pronta=true` na sessão) | Pular Passos 0.5 a 0.8 (conta, escopo, inputs, confiabilidade e prontidão já validados pela otimização), **com duas conferências que valem também aqui**. (a) **Cooldown:** ler o histórico (Leitura 3 do Passo 0.75); se a última linha com status `freio_total` estiver dentro do cooldown da trilha (7d perpétuo low/mid, 14d perpétuo high, 24h lançamento), não escalar: avisar a data em que a campanha libera e devolver para `/trafego-otimizar` (princípio 10). (b) **Falso vencedor:** se o detector da `/trafego-diagnostico` rodou nesta sessão para a entidade e ela não saiu `vencedor_real` com score de confiança 50 ou mais, recusar com o motivo, mesmo com o `pronta=true` na sessão (regra do Passo 0.8); com `score_confianca` de 50 a 74 (do payload ou da sessão), só velocidade conservadora ou normal, nunca agressiva; se o falso vencedor não foi verificado (aluno recusou o detector ou o payload traz `falso_vencedor: nao_verificado`), mostrar "falso vencedor não verificado" no plano da §11. A regra de remarketing do Passo 0.8 também vale aqui: campanha ou conjunto de remarketing não escala, mesmo com `pronta=true`. Depois, perguntar o teto da conta se ainda não foi dito na sessão (Pergunta 5 do Passo 0.7, opcional), rodar 0.85 (risco) e 0.86 (guardião, se houver teto) e ir para a seção 11 (Plano de execução). |
 | Invocação direta (sem payload herdado) | Rodar Passos 0.5 → 0.6 → 0.7 → 0.75 → 0.78 → 0.8 → 0.85 → 0.86. |
 
 ---
@@ -232,7 +232,7 @@ CANDIDATA 1: CURSO X - Perpétuo Principal
    Trilha: Perpétuo low (R$ 297) · margem +18%
    📈 Vertical · Normal (+20% / 24h)
 
-CANDIDATA 2: CURSO X - Remarketing 30d
+CANDIDATA 2: CURSO X - Topo Público Frio Interesses
    Trilha: Perpétuo low (R$ 297) · margem +41%
    📈 Horizontal com teste reels_only · Normal
 
@@ -240,7 +240,7 @@ CANDIDATA 2: CURSO X - Remarketing 30d
 
 🔴 {N - M} campanhas reprovadas no checklist:
    - {nome}: motivo ({condicao_falha})
-   - {nome}: motivo ({condicao_falha})
+   - CURSO X - Remarketing 30d: remarketing não se escala (Passo 0.8)
 
 Quais candidatas você quer escalar?
    1, 3, 5  |  1-5  |  todas  |  refazer filtro
@@ -520,6 +520,8 @@ A skill roda 4 checagens e imprime um bloco curto de confiabilidade antes do Che
 ---
 
 ### Passo 0.8. Checklist de prontidão (gate antes de executar)
+
+**Remarketing não é candidato (toda conta).** Antes do checklist, tirar da lista toda campanha ou conjunto de remarketing (público de quem visitou a página, engajou, assistiu vídeo, iniciou checkout e afins), reconhecido pela nomenclatura (RMKT, remarketing, quente, visitantes) ou pelo público do conjunto quando a leitura trouxer; na dúvida, perguntar ao aluno. Também não entra como conjunto a duplicar ou a consolidar (Horizontal, CBO). Explicar em uma linha: "remarketing só colhe o que o topo plantou: para vender mais, a gente escala o topo, e o público de remarketing cresce junto". Ela aparece nas reprovadas com esse motivo (princípio 15), nunca some.
 
 Para cada campanha selecionada, rodar o checklist da seção 5 (Critérios de gatilho) E da seção 12 da skill `trafego-otimizar` (Sinal de prontidão para escala). Todas as condições precisam ser verdadeiras simultaneamente:
 
