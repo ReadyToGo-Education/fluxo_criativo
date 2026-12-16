@@ -92,7 +92,7 @@ Se o aluno pediu escala sem rodar a otimização antes, executar internamente:
    - Histórico mínimo da trilha cumprido
    - Sem evento sazonal perturbador
    - ≥ 3 ângulos diferentes no conjunto (toda trilha) e ≥ 2 criativos saudáveis
-   - Não é remarketing: campanha ou conjunto de remarketing nunca é candidato (remarketing só colhe o que o topo plantou; para vender mais, escala o topo)
+   - Não é remarketing: campanha ou conjunto de remarketing nunca é candidato (remarketing só colhe o que o topo plantou; para vender mais, escala o topo). Reconhecido pelo público do conjunto; o nome é só pista, e na dúvida a skill pergunta (SKILL Passo 0.8)
    - Cooldown ≥ 168h (7d perpétuo low/mid), ≥ 336h (14d perpétuo high) ou ≥ 24h (lançamento) desde o último handoff de descida (última linha `freio_total` do histórico da campanha; sem arquivo, não houve descida)
    - Falso vencedor: se o detector da `/trafego-diagnostico` rodou nesta sessão, a entidade saiu `vencedor_real` com score de confiança 50 ou mais (de 50 a 74, só escala gradual, sem velocidade agressiva). Se não rodou, oferecer o detector (`/trafego-diagnostico` opção [4], só leitura); se o aluno recusar, seguir com "falso vencedor não verificado" no plano do Passo 4
 

@@ -270,10 +270,9 @@ Três itens vêm de leitura; três são perguntados, **uma pergunta por vez**.
 
 **Momento da conta (lido do `.env`, antes de tudo):** a régua é a da seção 1.3 de `.claude/skills/trafego-criar-campanha/SKILL.md`: `iniciante` (menos de 50 compras nos últimos 28 dias) ou `ja_vende` (50 ou mais). Ler, sem segredo envolvido:
 ```bash
-grep "^META_MOMENTO_CONTA=" .env | cut -d= -f2-
-grep "^META_MOMENTO_CONTA_EM=" .env | cut -d= -f2-
+grep -E "^(META_MOMENTO_CONTA|META_MOMENTO_CONTA_EM|META_MOMENTO_CONTA_ID|META_MOMENTO_CONTA_COMPRAS|FB_AD_ACCOUNT_ID)=" .env
 ```
-Se vier vazio, se a data (`AAAA-MM-DD`) tiver mais de 7 dias ou se a conta escolhida no Passo 0.5 não for a da última contagem, contar de novo e gravar como manda a seção 1.3 da `/trafego-criar-campanha` (lá estão a contagem e o método de gravação). Salvar `momento_conta` na sessão e mostrar no preview. **Com `iniciante`, a skill segue exatamente como sempre foi** (meta informada pelo aluno, freios pelo CPA da janela, espera de 48h); as regras marcadas "conta que já vende" valem só com `ja_vende`.
+Se vier vazio, se a data (`AAAA-MM-DD`) tiver mais de 7 dias se a conta escolhida no Passo 0.5 não for a `META_MOMENTO_CONTA_ID` ou se o aluno pedir, contar de novo e gravar como manda a seção 1.3 da `/trafego-criar-campanha` (lá estão a contagem, a gravação, a linha de "Momento da conta" no topo e o aviso quando o momento mudar; se a contagem falhar, seguir com o valor salvo). Salvar `momento_conta` na sessão e mostrar no preview. **Com `iniciante`, a skill segue exatamente como sempre foi** (meta informada pelo aluno, freios pelo CPA da janela, espera de 48h); as regras marcadas "conta que já vende" valem só com `ja_vende`.
 
 **Item 1. Tipo de funil (inferido):** pelo `objective` das campanhas (venda otimizando por Compra = perpétuo; Lead = lançamento/captação). Só perguntar se o escopo misturar objetivos:
 ```
@@ -308,14 +307,22 @@ pode pagar por venda e ainda ficar com o lucro que quer.
 
 Digite o número:
 ```
-Se 1, **uma pergunta por mensagem**, nesta ordem:
-1. "Quanto um cliente paga, em média, em até 30 dias depois da primeira compra, somando produto, order bump e upsell? (ex: R$ 400)"
+Se 1:
+
+**Receita real primeiro.** Se a conferência de vendas do checkout (`.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`) consegue ler as vendas pela API (Hotmart ou Kiwify configuradas no `.env`), calcular a receita do cliente em 30 dias com o que de fato entrou: vendas aprovadas dos últimos 30 dias (produto, order bump e upsell), menos reembolsos e chargebacks, dividido pelo número de compradores do produto principal no mesmo período. É a mesma leitura da conferência, sem chamada a mais quando ela já rodou na sessão. Mostrar o valor e pedir só a confirmação ("Pelas suas vendas, cada cliente deixou R$ {valor} em 30 dias. Uso esse valor? 1. Sim 2. Quero informar outro"). `receita_30d_origem: checkout`.
+
+**Sem acesso às vendas,** não pedir a soma dos preços: perguntar quantos compradores, de cada 10, levam o order bump e o upsell, e calcular `receita_30d_brl = ticket + preço do order bump × (bump ÷ 10) + preço do upsell × (upsell ÷ 10)`. `receita_30d_origem: aluno`.
+
+**Limite até confirmar.** Com `receita_30d_origem: aluno`, se o CPA máximo passar do CPA de equilíbrio da primeira compra (`ticket × margem de contribuição`), a escala usa esse CPA de equilíbrio como limite (`cpa_limite_brl`) até o checkout confirmar a receita de 30 dias. Avisar numa linha: "Seu CPA máximo é R$ {cpa_maximo}, mas, até as vendas confirmarem o order bump e o upsell, a escala vai até R$ {cpa_limite}, que é o que uma venda sozinha paga." Com `receita_30d_origem: checkout`, `cpa_limite_brl = cpa_maximo_brl`.
+
+Depois, **uma pergunta por mensagem**, nesta ordem:
+1. Receita do cliente em 30 dias, pelo checkout ou pela pergunta do bump e do upsell (acima).
 2. "Quanto desse valor vai em taxas e impostos, em reais? (ex: R$ 120)". Se as taxas da Pergunta 4 já vieram, não perguntar: mostrar a conta (receita em 30 dias × (taxa da plataforma + imposto)) em reais e pedir só a confirmação.
 3. "Quanto de lucro você quer por venda, em reais? (ex: R$ 80)"
 
 `cpa_maximo_brl = receita do cliente em 30 dias - taxas e impostos - lucro desejado`. Exemplo: R$ 400 - R$ 120 - R$ 80 = R$ 200, ou seja, CPA abaixo de R$ 200 está liberado para escalar. Resultado zero ou negativo: avisar que, com esses números, não sobra espaço para pagar anúncio e pedir para revisar a receita ou o lucro desejado.
 
-O CPA máximo vira a meta de CPA (`cpa_target`) que o checklist (Passo 0.8), os gatilhos (§5) e os freios (§6) já usam, e fica salvo com `cpa_maximo_origem: calculado`. Se o aluno escolher 2, vale a meta dele: `cpa_maximo_brl` = meta informada, `cpa_maximo_origem: informado`. **Em lançamento (CPL), o CPA máximo não se aplica:** segue a meta de CPL da pergunta acima, mesmo na conta que já vende.
+O CPA máximo (ou o `cpa_limite_brl`, enquanto a receita não estiver confirmada) vira a meta de CPA (`cpa_target`) que o checklist (Passo 0.8), os gatilhos (§5) e os freios (§6) já usam, e fica salvo com `cpa_maximo_origem: calculado`. Se o aluno escolher 2, vale a meta dele: `cpa_maximo_brl` = meta informada, `cpa_maximo_origem: informado`. **Em lançamento (CPL), o CPA máximo não se aplica:** segue a meta de CPL da pergunta acima, mesmo na conta que já vende.
 
 **Pergunta 4. Margem de contribuição (para decidir por lucro, não só por CPA):**
 
@@ -552,7 +559,7 @@ A skill roda 4 checagens e imprime um bloco curto de confiabilidade antes do Che
 
 ### Passo 0.8. Checklist de prontidão (gate antes de executar)
 
-**Remarketing não é candidato (toda conta).** Antes do checklist, tirar da lista toda campanha ou conjunto de remarketing (público de quem visitou a página, engajou, assistiu vídeo, iniciou checkout e afins), reconhecido pela nomenclatura (RMKT, remarketing, quente, visitantes) ou pelo público do conjunto quando a leitura trouxer; na dúvida, perguntar ao aluno. Também não entra como conjunto a duplicar ou a consolidar (Horizontal, CBO). Explicar em uma linha: "remarketing só colhe o que o topo plantou: para vender mais, a gente escala o topo, e o público de remarketing cresce junto". Ela aparece nas reprovadas com esse motivo (princípio 15), nunca some.
+**Remarketing não é candidato (toda conta).** Antes do checklist, tirar da lista toda campanha ou conjunto de remarketing (público de quem visitou a página, engajou, assistiu vídeo, iniciou checkout e afins), reconhecido nesta ordem: (1) **pelo público do conjunto**, o sinal principal: o direcionamento do conjunto (`targeting`, lido junto com os conjuntos, sem chamada a mais) usa público personalizado de site, engajamento, vídeo, lista de clientes ou evento do pixel e não tem público aberto ao lado; (2) **pelo nome**, só como pista: "RMKT", "remarketing" ou "retarget" no nome confirmam; "quente", "visitantes" e parecidos nunca tiram a campanha sozinhos. Quando o público e o nome não batem (nome de remarketing com público aberto, ou nome de topo com público personalizado), ou quando a leitura não trouxe o público, perguntar ao aluno numa linha só, listando as campanhas em dúvida de uma vez: "Estas campanhas são de remarketing (falam só com quem já te conhece)? 1. Sim 2. Não". Também não entra como conjunto a duplicar ou a consolidar (Horizontal, CBO). Explicar em uma linha: "remarketing só colhe o que o topo plantou: para vender mais, a gente escala o topo, e o público de remarketing cresce junto". Ela aparece nas reprovadas com esse motivo (princípio 15), nunca some.
 
 Para cada campanha selecionada, rodar o checklist da seção 5 (Critérios de gatilho) E da seção 12 da skill `trafego-otimizar` (Sinal de prontidão para escala). Todas as condições precisam ser verdadeiras simultaneamente:
 
