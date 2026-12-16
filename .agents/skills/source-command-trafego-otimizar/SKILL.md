@@ -82,7 +82,7 @@ Qual é o valor do produto que essa campanha vende, em reais? (ex: 97, 297, 997)
 ```
 
 ### 1.2b Momento da conta (lido do `.env`)
-Ler `META_MOMENTO_CONTA` e `META_MOMENTO_CONTA_EM` (`grep "^META_MOMENTO_CONTA=" .env | cut -d= -f2-`, não é segredo). Vazio, com mais de 7 dias ou com troca de conta de anúncios: contar de novo e gravar pela seção 1.3 da `trafego-criar-campanha` (Passo 0.7, item 3 da SKILL). **Só com `ja_vende`** valem o CPA máximo calculado (1.3) e os tetos de sinal e de demanda (5.2). Com `iniciante`, tudo segue como antes.
+Ler as variáveis `META_MOMENTO_CONTA*` numa chamada só (não são segredo), como manda a seção 1.3 da `trafego-criar-campanha`. Vazio, com mais de 7 dias, de outra conta de anúncios ou a pedido do aluno: contar de novo e gravar por lá (Passo 0.7, item 3 da SKILL). Mostrar a linha "Momento da conta" no topo e avisar se o momento mudou. Se a contagem falhar, seguir com o valor salvo. **Só com `ja_vende`** valem o CPA máximo calculado (1.3) e os tetos de sinal e de demanda (5.2). Com `iniciante`, tudo segue como antes.
 
 ### 1.3 Meta de CPA ou CPL (opcional)
 ```
