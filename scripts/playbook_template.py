@@ -1124,6 +1124,9 @@ _JS_ASSISTENTE = """\
   var QUADRO = CTX.quadro_frase || '';
   var PRECO = CTX.preco_texto || '[VALOR]';
   var ETAPAS = CTX.frase_metodo || 'O método é dividido em etapas, e eu te mostro cada uma.';
+  var FORMAS = CTX.formas_pagamento || '[FORMAS DE PAGAMENTO]';
+  var DIFERENCIAL = CTX.diferencial || '[DIFERENCIAL DO PRODUTO]';
+  var CASO = CTX.caso_real || '[CLIENTE REAL], [PERFIL], tinha [DIFICULDADE] e hoje [RESULTADO]';
 
   var INTENCOES = [
     { id: 'pronto-comprar', label: 'Pronto para comprar', secao: 'secao-8', secao_nome: 'Fechamento em 4 passos',
@@ -1171,7 +1174,7 @@ _JS_ASSISTENTE = """\
       'Posso te mostrar de outro ângulo, [NOME]. O valor é ' + PRECO + '. Coloca do lado quanto o problema já custa hoje, em dinheiro e em tempo. Qual das duas contas pesa mais?'
     ],
     'desconto': [
-      '[NOME], o valor é o mesmo pra todo mundo, exatamente pra não gerar insegurança em quem pagou o preço cheio. As formas de pagamento são: [FORMAS DE PAGAMENTO]. Te mando o link?',
+      '[NOME], o valor é o mesmo pra todo mundo, exatamente pra não gerar insegurança em quem pagou o preço cheio. As formas de pagamento são: ' + FORMAS + '. Te mando o link?',
       'Entendo o pedido, [NOME]. Antes de falar de condição, deixa eu te mostrar, item por item, o que esse valor inclui. Aí você vê se a conta fecha.'
     ],
     'sem-dinheiro': [
@@ -1188,7 +1191,7 @@ _JS_ASSISTENTE = """\
     ],
     'ja-tentei': [
       '[NOME], me conta rapidinho o que você tentou antes e onde travou. Assim consigo te falar com honestidade se o ' + PRODUTO + ' vai te servir ou não.',
-      'Ajuda a gente pensar assim, [NOME]: o que a maioria tenta resolve parte, mas não resolve a causa. O que muda aqui é [DIFERENCIAL DO PRODUTO]. Quer que eu te mostre como isso funciona no seu caso?'
+      'Ajuda a gente pensar assim, [NOME]: o que a maioria tenta resolve parte, mas não resolve a causa. O que muda aqui: ' + DIFERENCIAL.charAt(0).toLowerCase() + DIFERENCIAL.slice(1).replace(/\.$/, '') + '. Quer que eu te mostre como isso funciona no seu caso?'
     ],
     'confiar': [
       '[NOME], pergunta justa. O que te daria mais segurança pra decidir: ver como funciona por dentro, conhecer um caso real ou entender as condições da compra?',
@@ -1207,7 +1210,7 @@ _JS_ASSISTENTE = """\
       'Antes de entrar nos detalhes, [NOME], me diz uma coisa: qual parte disso mais te interessa resolver hoje? Assim eu foco a explicação no que te serve.'
     ],
     'prova': [
-      '[NOME], claro. Um caso real: [CLIENTE REAL], [PERFIL], tinha [DIFICULDADE] e hoje [RESULTADO]. Quer que eu te mande o print?',
+      '[NOME], claro. Um caso real: ' + CASO + '. Quer que eu te mande o print?',
       'Claro, [NOME]. Te mostro como funciona na prática, passo a passo, pra você avaliar com os próprios olhos. Posso mandar?'
     ],
     'saudacao': [
@@ -1375,6 +1378,9 @@ def render_shell(titulo: str, conteudo: str, ctx: dict | None = None) -> str:
         "quadro_frase": (ctx or {}).get("quadro_frase", ""),
         "frase_metodo": (ctx or {}).get("frase_metodo", ""),
         "preco_texto": (ctx or {}).get("preco_texto", ""),
+        "diferencial": (ctx or {}).get("diferencial", ""),
+        "formas_pagamento": (ctx or {}).get("formas_pagamento", ""),
+        "caso_real": (ctx or {}).get("caso_real", ""),
     }
     # Evita quebra do script via </script> embutido no JSON
     ctx_json = json.dumps(ctx_dict, ensure_ascii=False).replace("</", "<\\/")

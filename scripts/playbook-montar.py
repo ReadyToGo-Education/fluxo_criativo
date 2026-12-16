@@ -658,7 +658,7 @@ def extrair_objecoes_html(slug: str) -> tuple[str, bool]:
 # ============================================================================
 
 
-def montar_html(slug: str, perfil: dict, idc: dict) -> str:
+def montar_html(slug: str, perfil: dict, idc: dict, extras: dict | None = None) -> str:
     # Merge do perfil e idconsumidor em um dict unico
     dados = dict(perfil)
     dados["nome_produto"] = dados.get("nome_produto") or slug.replace("-", " ").title()
@@ -741,6 +741,9 @@ def montar_html(slug: str, perfil: dict, idc: dict) -> str:
         "quadro_frase": quadro_em_frase(dados.get("quadro", "")),
         "frase_metodo": frase_metodo(dados),
         "preco_texto": dados.get("preco_texto", ""),
+        "diferencial": (dados.get("diferenciais") or [""])[0],
+        "formas_pagamento": (extras or {}).get("formas_pagamento", ""),
+        "caso_real": (extras or {}).get("caso_real", ""),
     }
     return render_shell(titulo, "\n".join(partes), ctx)
 
@@ -764,6 +767,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--slug", help="Slug do produto (default: .ativo)")
     parser.add_argument("--saida", help="Caminho de saída custom")
+    parser.add_argument("--formas-pagamento", default="", help="Formas de pagamento aceitas (ex: Pix, cartão em até 12x e boleto)")
+    parser.add_argument("--caso-real", default="", help="Caso real de cliente, de um depoimento aprovado (ex: Ana, dona de loja, vendia 2 por semana e hoje vende 10)")
     args = parser.parse_args()
 
     slug = args.slug or descobrir_slug_ativo()
@@ -780,7 +785,8 @@ def main() -> int:
 
     perfil, idc = ler_produto(pasta_produto)
 
-    html_final = montar_html(slug, perfil, idc)
+    extras = {"formas_pagamento": args.formas_pagamento.strip(), "caso_real": args.caso_real.strip()}
+    html_final = montar_html(slug, perfil, idc, extras)
 
     if args.saida:
         destino = Path(args.saida)
@@ -790,6 +796,20 @@ def main() -> int:
     destino.write_text(html_final, encoding="utf-8")
 
     print(str(destino))
+
+    # Campos do produto que o vendedor ainda precisa preencher (vão para stderr,
+    # para o stdout continuar sendo só o caminho do arquivo).
+    faltam = []
+    if not extras["formas_pagamento"]:
+        faltam.append("[FORMAS DE PAGAMENTO] (resposta a pedido de desconto)")
+    if not extras["caso_real"]:
+        faltam.append("[CLIENTE REAL], [PERFIL], [DIFICULDADE] e [RESULTADO] (resposta a pedido de prova)")
+    if not (perfil.get("diferenciais") or []):
+        faltam.append("[DIFERENCIAL DO PRODUTO] (resposta a \"já tentei de tudo\")")
+    if not perfil.get("preco_texto"):
+        faltam.append("[VALOR] (preço do produto)")
+    faltam.append("[COLE O LINK] (link do checkout com o rastreio do comercial)")
+    print("PREENCHER: " + " | ".join(faltam), file=sys.stderr)
     return 0
 
 
