@@ -79,7 +79,7 @@ Caso contrário, **modo guia**: começar pela Fase 1 da skill.
 
 ## Passo 2. Conduzir as 9 fases (modo guia)
 
-Antes de tudo, ler o momento da conta (seção 1.3 da skill): compras dos últimos 28 dias. Com menos de 50, a conta é iniciante e a campanha vai sem Advantage+ (público, posicionamento e criativo manuais), com o aviso e o passo a passo para desligar no Gerenciador.
+Antes de tudo, ler o momento da conta (seção 1.3 da skill): as variáveis `META_MOMENTO_CONTA*` do `.env`, numa chamada só. Se estiverem vazias, com mais de 7 dias, de outra conta de anúncios ou se o aluno pedir, contar as compras dos últimos 28 dias e gravar no `.env`. Mostrar a linha "Momento da conta" no topo e avisar se o momento mudou; se a contagem falhar, seguir com o valor salvo. Com menos de 50, a conta é iniciante e a campanha vai sem Advantage+ (público, posicionamento e criativo manuais), com o aviso e o passo a passo para desligar no Gerenciador.
 
 Aplicar a Fase 0 e as Fases 1 a 9 da skill, uma pergunta por mensagem:
 

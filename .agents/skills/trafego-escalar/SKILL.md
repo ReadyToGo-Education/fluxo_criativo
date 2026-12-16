@@ -264,7 +264,13 @@ Definir `ESCOPO_FILTRO` na sessão:
 
 ### Passo 0.7. Inputs obrigatórios de escala
 
-Dois itens vêm de leitura; três são perguntados, **uma pergunta por vez**.
+Três itens vêm de leitura; três são perguntados, **uma pergunta por vez**.
+
+**Momento da conta (lido do `.env`, antes de tudo):** a régua é a da seção 1.3 de `.claude/skills/trafego-criar-campanha/SKILL.md`: `iniciante` (menos de 50 compras nos últimos 28 dias) ou `ja_vende` (50 ou mais). Ler, sem segredo envolvido:
+```bash
+grep -E "^(META_MOMENTO_CONTA|META_MOMENTO_CONTA_EM|META_MOMENTO_CONTA_ID|META_MOMENTO_CONTA_COMPRAS|FB_AD_ACCOUNT_ID)=" .env
+```
+Se vier vazio, se a data (`AAAA-MM-DD`) tiver mais de 7 dias se a conta escolhida no Passo 0.5 não for a `META_MOMENTO_CONTA_ID` ou se o aluno pedir, contar de novo e gravar como manda a seção 1.3 da `/trafego-criar-campanha` (lá estão a contagem, a gravação, a linha de "Momento da conta" no topo e o aviso quando o momento mudar; se a contagem falhar, seguir com o valor salvo). Salvar `momento_conta` na sessão e mostrar no preview. **Com `iniciante`, a skill segue exatamente como sempre foi** (meta informada pelo aluno, freios pelo CPA da janela, espera de 48h); as regras marcadas "conta que já vende" valem só com `ja_vende`.
 
 **Item 1. Tipo de funil (inferido):** pelo `objective` das campanhas (venda otimizando por Compra = perpétuo; Lead = lançamento/captação). Só perguntar se o escopo misturar objetivos:
 ```
