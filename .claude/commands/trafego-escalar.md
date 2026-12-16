@@ -88,7 +88,7 @@ Se o aluno pediu escala sem rodar a otimização antes, executar internamente:
    - Frequência ≤ 2,5 (perpétuo) ou 3,0 (lançamento)
    - Fora de fase de aprendizado
    - Pelo menos 1 criativo saudável
-   - Última edição ≥ 48h
+   - Última edição ≥ 48h (na conta que já vende, no perpétuo, ≥ 3 dias)
    - Histórico mínimo da trilha cumprido
    - Sem evento sazonal perturbador
    - ≥ 3 ângulos diferentes no conjunto (toda trilha) e ≥ 2 criativos saudáveis
@@ -249,7 +249,7 @@ O que vai mudar:
 Reset de aprendizado esperado: [não no vertical | sim nas estruturas novas]
 Reversível? [sim: voltar o orçamento para R$ X / estrutura nova fica pausada, sem gasto, até a ativação]
 
-Próxima revisão: [vertical: em [N]h | estrutura nova: [N]h depois da ativação]
+Próxima revisão: [vertical: em [N]h | estrutura nova: [N]h depois da ativação | conta que já vende, perpétuo: em 3 a 7 dias]
 Próxima reavaliação automática: [data/hora | estrutura nova: conta a partir da ativação]
 
 1. Confirmar e aplicar tudo
@@ -301,7 +301,7 @@ Riscos a monitorar:
 - [audiência horizontal precisa maturar antes de novo ciclo]
 - [...]
 
-[Vertical: Próxima revisão: [data/hora] (em [N]h).]
+[Vertical: Próxima revisão: [data/hora] (em [N]h; na conta que já vende, no perpétuo, de 3 a 7 dias).]
 [Estrutura nova: Próxima revisão: [N]h depois da ativação. Enquanto
   estiver pausada, não há prazo correndo.]
 
@@ -373,10 +373,17 @@ Quando o aluno volta para um próximo incremento, antes de tudo:
    - **Nenhuma entidade do ciclo ativada** (todas as linhas são `estrutura_pausada` e as estruturas seguem pausadas): não há ciclo para avaliar; oferecer a ativação (6.1).
    - **Parte ativada** (ex.: o incremento vertical do mesmo lote, ou uma das estruturas novas): avaliar essa parte no item 3, cada uma só depois da sua maturação (o vertical a partir do incremento, a estrutura nova a partir da ativação), e oferecer ativar o resto (6.1).
    - **Tudo ativado:** avaliar o ciclo inteiro no item 3.
-3. Comparar com o último ciclo (registrado no histórico da campanha):
-   - CPA/CPL piorou 10 a 20% janela curta vs média, ou lucro/dia caiu ≥ 30%? → **freio leve** (não incrementar, manter, reavaliar 48h)
-   - CPA/CPL piorou 20 a 30% sustentado por 48h, ou ROAS a ±10% do break-even? → **freio médio** (voltar ao orçamento de antes do último incremento, lido do histórico; sem histórico, do log de atividades no MCP ou informado pelo aluno, nunca calculado por conta própria; se o último ciclo foi a ativação de estrutura nova, reverter é pausar essa estrutura; no lote misto, cada parte ativa que acionou o freio volta do seu jeito, no mesmo bloco 🛡️ (§6.2 da SKILL); refresh criativo; devolver pra `/trafego-otimizar`)
-   - CPA/CPL piorou ≥ 30% OU 2 ciclos sem ganho líquido OU saturação estrutural OU lucro/dia negativo em 2 ciclos? → **freio total** (reverter ao último orçamento estável, emitir handoff)
+3. **Conta que já vende, perpétuo:** esperar a janela de 3 a 7 dias depois do degrau (§4 da SKILL) e calcular o CPA marginal (§6.0 da SKILL): (gasto novo - gasto anterior) ÷ (vendas novas - vendas anteriores), na mesma duração de janela antes e depois; vendas novas zero ou menos contam como estourado. Mostrar lado a lado:
+   ```
+   CPA médio: R$ [valor]  ·  CPA marginal: R$ [valor | sem venda nova]  ·  CPA máximo: R$ [valor]
+   O CPA médio mistura as vendas que você já tinha com as novas. O marginal mostra
+   quanto custou cada venda que veio só do dinheiro a mais.
+   ```
+   Recuar ou devolver só quando o CPA passar do máximo pela janela inteira, nunca por um dia ruim. Na conta iniciante e no lançamento, pular este item.
+4. Comparar com o último ciclo (registrado no histórico da campanha):
+   - CPA/CPL piorou 10 a 20% janela curta vs média, ou lucro/dia caiu ≥ 30%, ou (conta que já vende, perpétuo) CPA marginal acima do máximo antes de a janela fechar? → **freio leve** (não incrementar, manter, reavaliar 48h; na conta que já vende, no perpétuo, ao fim da janela de 3 a 7 dias)
+   - CPA/CPL piorou 20 a 30% sustentado por 48h (conta iniciante ou lançamento), ou (conta que já vende, perpétuo) CPA marginal acima do máximo pela janela inteira com o CPA médio ainda abaixo, ou ROAS a ±10% do break-even? → **freio médio** (voltar ao orçamento de antes do último incremento, lido do histórico; sem histórico, do log de atividades no MCP ou informado pelo aluno, nunca calculado por conta própria; se o último ciclo foi a ativação de estrutura nova, reverter é pausar essa estrutura; no lote misto, cada parte ativa que acionou o freio volta do seu jeito, no mesmo bloco 🛡️ (§6.2 da SKILL); refresh criativo; devolver pra `/trafego-otimizar`)
+   - CPA/CPL piorou ≥ 30% (conta iniciante ou lançamento) OU (conta que já vende, perpétuo) CPA médio acima do máximo pela janela inteira OU 2 ciclos sem ganho líquido OU saturação estrutural OU lucro/dia negativo em 2 ciclos? → **freio total** (reverter ao último orçamento estável, emitir handoff)
    - Frequência > 4 após 2 refreshes? → **teto de audiência** (parar, expandir trilha)
    - CPM 50%+ acima do histórico por 7d sem sazonal? → **CPM ceiling**
    - 3 ciclos sem ganho de conversões? → **volume ceiling**
@@ -391,7 +398,7 @@ Quando o aluno volta para um próximo incremento, antes de tudo:
 o CPA marginal deste aumento está em R$ [valor], acima do máximo
 de R$ [valor], e a janela ainda não fechou.] Não vou aplicar o
 próximo incremento agora. Mantenho o orçamento atual e reavalio
-em 48h.
+em [48h | conta que já vende, perpétuo: ao fim da janela, em [N] dias].
 
 Próxima reavaliação: [data/hora].
 ```

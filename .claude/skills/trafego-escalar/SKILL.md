@@ -566,7 +566,7 @@ Para cada campanha selecionada, rodar o checklist da seção 5 (Critérios de ga
 - Frequência ≤ 2,5 (perpétuo) ou ≤ 3,0 (lançamento)
 - Pelo menos 1 anúncio com CTR único saudável
 - Conjunto fora de fase de aprendizado
-- Última edição ≥ 48h
+- Última edição ≥ 48h (na conta que já vende, no perpétuo, ≥ 3 dias, §4)
 - ≥ 3 ângulos diferentes no conjunto (toda trilha, §5) e, entre os anúncios, ≥ 2 criativos saudáveis (≥ 3 se velocidade recomendada/escolhida for agressiva)
 - Cooldown respeitado se houver handoff de descida anterior (≥ 7d perpétuo low/mid, ≥ 14d perpétuo high, ≥ 24h lançamento), contado a partir da última linha com status `freio_total` em `meus-produtos/{ativo}/trafego/escalar/historico-{campaign_id}.md` (Leitura 3 do Passo 0.75; sem arquivo, não houve descida)
 - **Falso vencedor e score de confiança** (freio da `/trafego-diagnostico`): se o detector de falso vencedor rodou nesta sessão para a entidade, só seguir quando ela saiu `vencedor_real` com score de confiança 50 ou mais; com score de 50 a 74, só de forma gradual (nunca velocidade agressiva). Se saiu outra classificação ou score abaixo de 50, não escalar e devolver com o motivo, **inclusive no handoff do Passo 0.1**. Se não rodou, oferecer o detector (`/trafego-diagnostico` opção [4], só leitura) antes do plano; se o aluno recusar, mostrar "falso vencedor não verificado" no plano da §11, ao lado do score de risco.
@@ -633,7 +633,8 @@ Em **lançamento** (fase de captação inicial ou final) ou em **janela sazonal 
 ### 2.2 Opcionais com default
 - `velocidade`: `conservadora` (+15%) | `normal` (+20%, default) | `agressiva` (+30 a +50%, restrita a lançamento ou sazonal; com score de confiança do falso vencedor de 50 a 74, Passo 0.8, fica de fora e só valem conservadora ou normal)
 - `modo`: `auto` (default, skill decide) | `vertical` | `horizontal` | `vertical_e_horizontal` | `cbo_consolidacao` | `advantage_plus_consolidacao` | `carteira`
-- `janela_de_observacao_pos_incremento_horas`: 48h (perpétuo, default) | 24h (lançamento) | 72h (perpétuo high)
+- `janela_de_observacao_pos_incremento_horas`: 48h (perpétuo, default) | 24h (lançamento) | 72h (perpétuo high). **Conta que já vende, perpétuo:** 72h a 168h (3 a 7 dias) depois de cada degrau, §4. Lançamento segue 24h em qualquer conta
+- `cpa_maximo_brl`: CPA máximo da conta que já vende, no perpétuo (Pergunta 3 do Passo 0.7), com `cpa_maximo_origem: calculado | informado`. `null` na conta iniciante e no lançamento
 - `teto_conta_diario_brl`: teto de gasto diário da conta inteira, declarado pelo aluno (obrigatório no modo Carteira)
 - `fase_lancamento`: se aplicável
 
@@ -747,6 +748,8 @@ Em **lançamento** (fase de captação inicial ou final) ou em **janela sazonal 
 
 > A janela de 24h se aplica ao modo vertical. Para horizontal, CBO e Advantage, aguardar o período mínimo de maturação da nova estrutura antes de avaliar resultado (mínimo 48h perpétuo, 24h lançamento), contado a partir da ativação (§11.3), nunca da criação: estrutura pausada não gasta nem gera dado. Perpétuo mid ticket usa 72h entre ajustes (§7.2), mesmo na velocidade normal.
 
+> **Espera entre aumentos na conta que já vende (perpétuo).** Na conta `ja_vende`, no perpétuo, a janela entre degraus (vertical) e a maturação da estrutura nova passam a ser de **3 a 7 dias**, no lugar das 24h, 48h ou 72h acima: 3 dias é o mínimo, e quanto menos vendas por dia a campanha faz, mais perto de 7 dias, para a janela juntar vendas suficientes e o CPA marginal (§6.0) não ser decidido por poucas vendas. Ao fim da janela, comparar lado a lado o CPA marginal, o CPA médio e o CPA máximo. O incremento de cada degrau segue a velocidade escolhida (+15%, +20% ou +30 a +50%); o que muda é a espera. Recuar ou devolver só quando o CPA passar do máximo pela janela inteira, nunca por um dia ruim (§6). **Conta iniciante:** tudo como está acima. **Lançamento:** segue como está, em qualquer conta.
+
 ---
 
 ## 5. Critérios de gatilho. Revalidação a cada ciclo
@@ -759,7 +762,7 @@ Antes de **cada incremento**, **todas** as condições abaixo devem permanecer v
 - Pelo menos 1 anúncio com CTR ≥ saudável da trilha
 - **Pelo menos 3 ângulos diferentes no conjunto (toda conta e toda trilha).** Ângulo diferente é anúncio que muda pelo menos uma destas coisas: gancho, assunto, chamada final, público a quem fala ou formato. Dez anúncios parecidos valem por um. Faltou ângulo: não escalar e pedir criativo novo (`/copy-anuncio` com ângulo novo da Mandala em `/mandala-de-anuncios`, imagem em `/criativo-estatico`). No lançamento, a §8.2 pede mais (5 antes da captação final).
 - Conjunto fora de fase de aprendizado
-- Última edição ≥ janela mínima da velocidade escolhida
+- Última edição ≥ janela mínima da velocidade escolhida (na conta que já vende, no perpétuo, a janela de 3 a 7 dias da §4)
 - Lucro/dia ≥ 0 (ROAS ≥ break-even), quando a margem foi coletada
 - **Conta que já vende, perpétuo:** quando já houve degrau, o CPA marginal do último (§6.0) está abaixo do CPA máximo
 
@@ -794,7 +797,7 @@ Qualquer das condições, após o último incremento:
 - **Lucro/dia caiu ≥ 30%** vs ciclo anterior (zona ainda verde, mas margem encolhendo)
 - **Conta que já vende, perpétuo:** CPA marginal acima do CPA máximo antes de a janela de observação fechar (segurar o próximo degrau, sem recuar)
 
-**Ação:** não fazer próximo incremento. Manter orçamento atual. Reavaliar em 48h.
+**Ação:** não fazer próximo incremento. Manter orçamento atual. Reavaliar em 48h (na conta que já vende, no perpétuo, ao fim da janela de 3 a 7 dias da §4).
 
 ### 6.2 Freio médio. Reverter último incremento
 Qualquer:
@@ -1145,7 +1148,7 @@ decisao:
     novo_orcamento_brl: 288.00                  # em reais; no APP vai como inteiro em centavos (28800), ver unidade no Passo 0.0
     incremento_pct: 20
     duplicacoes_horizontais: []                 # lista de conjuntos a duplicar quando modo=horizontal
-  proxima_revisao_horas: 48                     # vertical: a partir do incremento; estrutura nova: a partir da ativação (§11.3)
+  proxima_revisao_horas: 48                     # vertical: a partir do incremento; estrutura nova: a partir da ativação (§11.3); ja_vende no perpétuo: 72 a 168 (§4)
 
 tool_calls:                                     # nome lógico; na execução, traduzir pela tabela do Passo 0.0
   - name: update_adset_budget | update_campaign_budget | duplicate_adset | duplicate_campaign | create_campaign_cbo | create_campaign_advantage | activate_entity | ...   # activate_entity só em bloco 🛡️ próprio (§11.2)
