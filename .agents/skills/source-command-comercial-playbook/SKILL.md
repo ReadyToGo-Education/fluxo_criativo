@@ -116,10 +116,10 @@ O produto ativo aparece marcado como `(ativo)` na lista. Se o usuário escolher 
 Anuncie: `🔍 Próximo passo: gerar briefing compacto e montar shell HTML com 12 seções. Tempo estimado: cerca de 1 minuto.`
 
 **Como invocar o Python** (escolha conforme o ambiente do aluno):
-- **Windows:** `py -3 scripts/playbook-briefing.py --slug {produto-escolhido}` e depois `py -3 scripts/playbook-montar.py --slug {produto-escolhido} --formas-pagamento "{formas}" --caso-real "{caso}"`
-- **Mac/Linux:** `python3 scripts/playbook-briefing.py --slug {produto-escolhido}` e depois `python3 scripts/playbook-montar.py --slug {produto-escolhido} --formas-pagamento "{formas}" --caso-real "{caso}"`
+- **Windows:** `py -3 scripts/playbook-briefing.py --slug {produto-escolhido}` e depois `py -3 scripts/playbook-montar.py --slug {produto-escolhido}`
+- **Mac/Linux:** `python3 scripts/playbook-briefing.py --slug {produto-escolhido}` e depois `python3 scripts/playbook-montar.py --slug {produto-escolhido}`
 
-**Dados do produto que o assistente de respostas usa.** Antes de rodar, preencher os dois argumentos (vazio quando não houver):
+**Dados do produto que o assistente de respostas usa.** Na chamada do `playbook-montar.py`, acrescentar `--formas-pagamento "{formas}" --caso-real "{caso}"`, com os valores abaixo (vazio quando não houver):
 - `--formas-pagamento`: as formas de pagamento aceitas (ex: "Pix, cartão em até 12x e boleto"). Procurar no `preco.md` e no `perfil.md`; se não houver, perguntar ao aluno uma vez, antes da aprovação: "Quais formas de pagamento você aceita? (ex: Pix, cartão em até 12x e boleto)". Nunca inventar parcelamento.
 - `--caso-real`: um caso de cliente tirado de um depoimento aprovado do `depoimentos.md` (nome, perfil, antes e resultado, numa frase: "Ana, mãe de dois, lia 1 livro por ano e hoje lê 2 por mês"). Sem depoimento aprovado, deixar vazio. Nunca criar um caso.
 
