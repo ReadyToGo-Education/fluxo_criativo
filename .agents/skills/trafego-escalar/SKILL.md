@@ -761,6 +761,7 @@ Antes de **cada incremento**, **todas** as condições abaixo devem permanecer v
 - Conjunto fora de fase de aprendizado
 - Última edição ≥ janela mínima da velocidade escolhida
 - Lucro/dia ≥ 0 (ROAS ≥ break-even), quando a margem foi coletada
+- **Conta que já vende, perpétuo:** quando já houve degrau, o CPA marginal do último (§6.0) está abaixo do CPA máximo
 
 Se **qualquer uma** falhar, a skill **não escala**. Emite output de `aguardar` ou aciona freio (seção 6) e devolve diagnóstico para a otimização quando aplicável.
 
@@ -768,18 +769,37 @@ Se **qualquer uma** falhar, a skill **não escala**. Emite output de `aguardar` 
 
 ## 6. Freios. Quando a escala para ou volta atrás
 
+### 6.0 CPA marginal depois de cada aumento (só conta que já vende, perpétuo)
+
+Na conta iniciante e no lançamento, os freios olham o CPA/CPL médio da janela, como sempre. Na conta `ja_vende`, no perpétuo, depois de cada degrau a skill calcula também o custo de cada venda que veio do dinheiro a mais:
+
+`cpa_marginal = (gasto novo - gasto anterior) ÷ (vendas novas - vendas anteriores)`
+
+Os dois lados usam a mesma duração de janela: a janela de observação depois do degrau (§4) e uma janela de mesma duração logo antes dele. Exemplo: R$ 1.000 por dia davam 20 vendas (CPA de R$ 50); com R$ 1.500 por dia vieram 25. O CPA médio ficou em R$ 60, mas os R$ 500 a mais trouxeram só 5 vendas: CPA marginal de R$ 100. Se as vendas novas forem zero ou menos, o marginal é "sem venda nova" e conta como estourado. Na estrutura nova (Horizontal, CBO, Advantage), o "antes" é a conta (ou a campanha de origem) na janela anterior à ativação, e o "depois" soma a original e a nova.
+
+No relatório do incremento, mostrar os dois números lado a lado, com uma linha em linguagem simples:
+```
+CPA médio: R$ {cpa_medio}  ·  CPA marginal: R$ {cpa_marginal | "sem venda nova"}  ·  CPA máximo: R$ {cpa_maximo_brl}
+O CPA médio mistura as vendas que você já tinha com as novas. O marginal mostra
+quanto custou cada venda que veio só do dinheiro a mais.
+```
+
+Os freios abaixo passam a comparar o CPA marginal com o CPA máximo, além do que já comparam. **Recuar ou devolver só quando o CPA passar do máximo pela janela inteira, nunca por um dia ruim:** na conta que já vende, no perpétuo, os gatilhos de CPA dos freios médio e total (piora de 20 a 30% em 48h, piora de 30% ou mais) dão lugar à comparação com o CPA máximo numa janela inteira. Os outros gatilhos (frequência, CTR, CPM, ROAS perto do break-even, lucro/dia, saturação) seguem valendo.
+
 ### 6.1 Freio leve. Pausar próximo incremento
 Qualquer das condições, após o último incremento:
 - CPA/CPL piorou 10 a 20% na janela curta vs janela média
 - Frequência subiu ≥ 0,5 no ciclo
 - CPM subiu ≥ 20%
 - **Lucro/dia caiu ≥ 30%** vs ciclo anterior (zona ainda verde, mas margem encolhendo)
+- **Conta que já vende, perpétuo:** CPA marginal acima do CPA máximo antes de a janela de observação fechar (segurar o próximo degrau, sem recuar)
 
 **Ação:** não fazer próximo incremento. Manter orçamento atual. Reavaliar em 48h.
 
 ### 6.2 Freio médio. Reverter último incremento
 Qualquer:
-- CPA/CPL piorou 20 a 30% sustentado por 48h
+- CPA/CPL piorou 20 a 30% sustentado por 48h (na conta que já vende, no perpétuo, troca pelo item abaixo)
+- **Conta que já vende, perpétuo:** CPA marginal acima do CPA máximo (ou "sem venda nova") pela janela inteira, com o CPA médio ainda abaixo do máximo. O dinheiro a mais está comprando venda que dá prejuízo: recuar o último degrau
 - Frequência ≥ 4 sem refresh criativo na fila
 - CTR caiu ≥ 30% nos anúncios principais
 - **ROAS caiu pra dentro de ±10% do break-even** (margem zerando, beira da zona vermelha)
@@ -788,12 +808,13 @@ Qualquer:
 
 ### 6.3 Freio total. Devolver para otimização
 Qualquer:
-- CPA/CPL piorou ≥ 30%
+- CPA/CPL piorou ≥ 30% (na conta que já vende, no perpétuo, troca pelo item abaixo)
+- **Conta que já vende, perpétuo:** CPA médio acima do CPA máximo pela janela inteira (motivo `cpa_acima_do_maximo_janela_inteira`)
 - 2 ciclos consecutivos de incremento sem ganho líquido de volume (estrutura nova ainda pausada não conta como ciclo, §11.3)
 - Sinal de saturação estrutural (frequência alta + CPM alto + CTR caindo)
 - **Lucro/dia negativo sustentado** (ROAS < break-even em **2 ciclos consecutivos**, ou seja, campanha entrou em zona vermelha e não recuperou)
 
-**Ação:** reverter ao último orçamento estável conhecido (com gate 🛡️) e emitir `handoff_para_otimizacao: true` com motivo (`cpa_degradou_30_pct_sustentado` | `dois_ciclos_sem_ganho_liquido` | `saturacao_estrutural` | `lucro_dia_negativo_sustentado`). **Skill de escala se desativa para essa campanha** até nova prontidão (respeitando cooldown: 7d perpétuo low/mid, 14d perpétuo high, 24h lançamento).
+**Ação:** reverter ao último orçamento estável conhecido (com gate 🛡️) e emitir `handoff_para_otimizacao: true` com motivo (`cpa_degradou_30_pct_sustentado` | `cpa_acima_do_maximo_janela_inteira` | `dois_ciclos_sem_ganho_liquido` | `saturacao_estrutural` | `lucro_dia_negativo_sustentado`). **Skill de escala se desativa para essa campanha** até nova prontidão (respeitando cooldown: 7d perpétuo low/mid, 14d perpétuo high, 24h lançamento).
 
 **Sugestão de investigação via `/trafego-diagnostico`:** antes de devolver para otimizar, sugerir ao aluno: "Quer investigar a causa com `/trafego-diagnostico` (diagnóstico diferencial)? Ele apresenta 3 hipóteses competitivas antes de agir." Se aceitar, fazer handoff para `/trafego-diagnostico` em vez de `/trafego-otimizar`. Se recusar, seguir o handoff padrão.
 
@@ -1137,7 +1158,7 @@ riscos_observados:
 
 handoff_para_otimizacao:
   ativo: false | true
-  motivo: cpa_degradou_30_pct_sustentado | dois_ciclos_sem_ganho_liquido | saturacao_estrutural | teto_atingido_audiencia | lucro_dia_negativo_sustentado | null
+  motivo: cpa_degradou_30_pct_sustentado | cpa_acima_do_maximo_janela_inteira | dois_ciclos_sem_ganho_liquido | saturacao_estrutural | teto_atingido_audiencia | lucro_dia_negativo_sustentado | null
   contexto:
     orcamento_revertido_brl: ...                # se ativo=true
     incrementos_revertidos: ...
