@@ -100,7 +100,7 @@ Ao ser invocada, a skill primeiro valida contexto e conexão (Passo 0.0) e detec
 
 | Origem | Ação |
 |---|---|
-| Handoff de `/trafego-otimizar` (existe `sinal_para_escala.pronta=true` na sessão) | Pular Passos 0.5 a 0.8 (conta, escopo, inputs, confiabilidade e prontidão já validados pela otimização), **com duas conferências que valem também aqui**. (a) **Cooldown:** ler o histórico (Leitura 3 do Passo 0.75); se a última linha com status `freio_total` estiver dentro do cooldown da trilha (7d perpétuo low/mid, 14d perpétuo high, 24h lançamento), não escalar: avisar a data em que a campanha libera e devolver para `/trafego-otimizar` (princípio 10). (b) **Falso vencedor:** se o detector da `/trafego-diagnostico` rodou nesta sessão para a entidade e ela não saiu `vencedor_real` com score de confiança 50 ou mais, recusar com o motivo, mesmo com o `pronta=true` na sessão (regra do Passo 0.8); com `score_confianca` de 50 a 74 (do payload ou da sessão), só velocidade conservadora ou normal, nunca agressiva; se o falso vencedor não foi verificado (aluno recusou o detector ou o payload traz `falso_vencedor: nao_verificado`), mostrar "falso vencedor não verificado" no plano da §11. A regra de remarketing do Passo 0.8 também vale aqui: campanha ou conjunto de remarketing não escala, mesmo com `pronta=true`. Depois, perguntar o teto da conta se ainda não foi dito na sessão (Pergunta 5 do Passo 0.7, opcional), rodar 0.85 (risco) e 0.86 (guardião, se houver teto) e ir para a seção 11 (Plano de execução). |
+| Handoff de `/trafego-otimizar` (existe `sinal_para_escala.pronta=true` na sessão) | Pular Passos 0.5 a 0.8 (conta, escopo, inputs, confiabilidade e prontidão já validados pela otimização), **com duas conferências que valem também aqui**. (a) **Cooldown:** ler o histórico (Leitura 3 do Passo 0.75); se a última linha com status `freio_total` estiver dentro do cooldown da trilha (7d perpétuo low/mid, 14d perpétuo high, 24h lançamento), não escalar: avisar a data em que a campanha libera e devolver para `/trafego-otimizar` (princípio 10). (b) **Falso vencedor:** se o detector da `/trafego-diagnostico` rodou nesta sessão para a entidade e ela não saiu `vencedor_real` com score de confiança 50 ou mais, recusar com o motivo, mesmo com o `pronta=true` na sessão (regra do Passo 0.8); com `score_confianca` de 50 a 74 (do payload ou da sessão), só velocidade conservadora ou normal, nunca agressiva; se o falso vencedor não foi verificado (aluno recusou o detector ou o payload traz `falso_vencedor: nao_verificado`), mostrar "falso vencedor não verificado" no plano da §11. A regra de remarketing do Passo 0.8 também vale aqui: campanha ou conjunto de remarketing não escala, mesmo com `pronta=true`. Depois, ler o momento da conta no `.env` (Passo 0.7, "Momento da conta"), se não veio no payload; na conta que já vende, se o payload trouxer `cpa_maximo_brl` e `cpa_maximo_origem` (a otimização pode ter calculado o CPA máximo), usar os dois como vieram; sem esses campos, a meta herdada vale como `cpa_maximo_brl` com `cpa_maximo_origem: informado`. Depois, perguntar o teto da conta se ainda não foi dito na sessão (Pergunta 5 do Passo 0.7, opcional), rodar 0.85 (risco) e 0.86 (guardião, se houver teto) e ir para a seção 11 (Plano de execução). |
 | Invocação direta (sem payload herdado) | Rodar Passos 0.5 → 0.6 → 0.7 → 0.75 → 0.78 → 0.8 → 0.85 → 0.86. |
 
 ---
@@ -293,6 +293,35 @@ Qual é a sua meta de CPA (perpétuo) ou CPL (lançamento) em reais?
 
 **Atenção:** ao contrário da otimização (que aceita default 50% do ticket), aqui **a meta é obrigatória**. A escala revalida gatilhos contra ela a cada incremento: sem meta, não há freio confiável.
 
+**Conta iniciante (`momento_conta: iniciante`):** a pergunta acima, como sempre. `cpa_maximo_brl: null`.
+
+**Conta que já vende (`momento_conta: ja_vende`), perpétuo (CPA): CPA máximo calculado.** Antes de pedir a meta, oferecer a conta do CPA máximo, que é o quanto se pode pagar por venda e ainda ficar com o lucro desejado. Nessa conta, fazer a Pergunta 4 (taxas) antes desta, para reaproveitar as taxas no cálculo.
+```
+Como sua conta já vende, dá para calcular o CPA máximo: quanto você
+pode pagar por venda e ainda ficar com o lucro que quer.
+
+1. Quero calcular o CPA máximo (3 perguntas rápidas)
+2. Já tenho minha meta de CPA e prefiro usar ela
+
+Digite o número:
+```
+Se 1:
+
+**Receita real primeiro.** Se a conferência de vendas do checkout (`.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`) consegue ler as vendas pela API (Hotmart ou Kiwify configuradas no `.env`), calcular a receita do cliente em 30 dias com o que de fato entrou: vendas aprovadas dos últimos 30 dias (produto, order bump e upsell), menos reembolsos e chargebacks, dividido pelo número de compradores do produto principal no mesmo período. É a mesma leitura da conferência, sem chamada a mais quando ela já rodou na sessão. Mostrar o valor e pedir só a confirmação ("Pelas suas vendas, cada cliente deixou R$ {valor} em 30 dias. Uso esse valor? 1. Sim 2. Quero informar outro"). `receita_30d_origem: checkout`.
+
+**Sem acesso às vendas,** não pedir a soma dos preços: perguntar quantos compradores, de cada 10, levam o order bump e o upsell, e calcular `receita_30d_brl = ticket + preço do order bump × (bump ÷ 10) + preço do upsell × (upsell ÷ 10)`. `receita_30d_origem: aluno`.
+
+**Limite até confirmar.** Com `receita_30d_origem: aluno`, se o CPA máximo passar do CPA de equilíbrio da primeira compra (`ticket × margem de contribuição`), a escala usa esse CPA de equilíbrio como limite (`cpa_limite_brl`) até o checkout confirmar a receita de 30 dias. Avisar numa linha: "Seu CPA máximo é R$ {cpa_maximo}, mas, até as vendas confirmarem o order bump e o upsell, a escala vai até R$ {cpa_limite}, que é o que uma venda sozinha paga." Com `receita_30d_origem: checkout`, `cpa_limite_brl = cpa_maximo_brl`.
+
+Depois, **uma pergunta por mensagem**, nesta ordem:
+1. Receita do cliente em 30 dias, pelo checkout ou pela pergunta do bump e do upsell (acima).
+2. "Quanto desse valor vai em taxas e impostos, em reais? (ex: R$ 120)". Se as taxas da Pergunta 4 já vieram, não perguntar: mostrar a conta (receita em 30 dias × (taxa da plataforma + imposto)) em reais e pedir só a confirmação.
+3. "Quanto de lucro você quer por venda, em reais? (ex: R$ 80)"
+
+`cpa_maximo_brl = receita do cliente em 30 dias - taxas e impostos - lucro desejado`. Exemplo: R$ 400 - R$ 120 - R$ 80 = R$ 200, ou seja, CPA abaixo de R$ 200 está liberado para escalar. Resultado zero ou negativo: avisar que, com esses números, não sobra espaço para pagar anúncio e pedir para revisar a receita ou o lucro desejado.
+
+O CPA máximo (ou o `cpa_limite_brl`, enquanto a receita não estiver confirmada) vira a meta de CPA (`cpa_target`) que o checklist (Passo 0.8), os gatilhos (§5) e os freios (§6) já usam, e fica salvo com `cpa_maximo_origem: calculado`. Se o aluno escolher 2, vale a meta dele: `cpa_maximo_brl` = meta informada, `cpa_maximo_origem: informado`. **Em lançamento (CPL), o CPA máximo não se aplica:** segue a meta de CPL da pergunta acima, mesmo na conta que já vende.
+
 **Pergunta 4. Margem de contribuição (para decidir por lucro, não só por CPA):**
 
 Mesmo padrão do Passo 0.8 da `/trafego-diagnostico`. Nunca perguntar "qual sua margem?" (ninguém sabe de cabeça). Primeiro, uma pergunta de escolha:
@@ -334,6 +363,7 @@ Salvar `teto_conta_diario_brl` se informado. **O teto é sempre da conta inteira
 ```
 Escalando: {N campanhas | "auditoria da conta"}
 Conta: {nome}  |  Funil: {tipo}  |  Ticket: R$ {valor} (do resumo do produto)  |  Meta: R$ {cpa_cpl}  |  Teto da conta: R$ {teto ou "sem teto"}
+Momento da conta: {iniciante | já vende}  |  CPA máximo: {R$ {valor} (calculado | informado) | "não se aplica"}
 Margem de contribuição: {margem}%  |  ROAS de break-even: {1÷margem}
 ```
 
@@ -595,7 +625,8 @@ Em **lançamento** (fase de captação inicial ou final) ou em **janela sazonal 
 | `campaign_id` ou `adset_id` | Objeto a escalar |
 | `tipo_funil` | `perpetuo_venda_direta` ou `lancamento_captacao` |
 | `ticket_brl` | Define teto de CPA tolerado durante escala (lido do resumo do produto) |
-| `cpa_target` ou `cpl_target` | Métrica-norte que guia o freio |
+| `cpa_target` ou `cpl_target` | Métrica-norte que guia o freio (na conta que já vende, no perpétuo, igual ao `cpa_maximo_brl`, Pergunta 3 do Passo 0.7) |
+| `momento_conta` | `iniciante` ou `ja_vende`, lido do `.env` (Passo 0.7). Liga as regras de conta que já vende |
 | `sinal_de_prontidao` | Bloco vindo da otimização ou de auditoria interna |
 | `criativos_de_backup` | Quantidade de anúncios saudáveis disponíveis como fallback |
 

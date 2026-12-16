@@ -89,6 +89,7 @@ Ler as variáveis `META_MOMENTO_CONTA*` numa chamada só (não são segredo), co
 [1] Sim  (informe o valor em reais)
 [2] Não  (uso 50% do ticket como referência padrão)
 ```
+Na conta `ja_vende` em perpétuo (não em lançamento), a opção 2 vira "Não, quero calcular meu CPA máximo" e entra a opção 3 "Não, use 50% do ticket" (último recurso). O cálculo (Pergunta 1b da SKILL) pergunta, uma por mensagem: quanto um cliente paga em até 30 dias depois da primeira compra (produto, order bump e upsell); quanto disso vai em taxas e impostos (reaproveita as 3 taxas do 1.4, que então não é perguntado de novo); e quanto de lucro o aluno quer por venda. `cpa_maximo_brl = receita em 30 dias - taxas e impostos - lucro desejado` (ex: R$ 400 - R$ 120 - R$ 80 = R$ 200). O aluno pode usar o resultado ou informar a meta dele; registrar `cpa_maximo_brl` e `cpa_maximo_origem` (calculado | informado).
 
 ### 1.4 Margem de contribuição (3 pedaços fáceis, uma pergunta por vez)
 ```
@@ -114,7 +115,8 @@ Calcula `margem_contribuicao = 1 - (taxa + reembolso + imposto)`. Custos fixos N
 
 **Confirmação:**
 ```
-Otimizando: {nome} | Funil: {tipo} | Ticket: R$ {valor} (do resumo do produto) | Meta CPA: R$ {alvo}
+Otimizando: {nome} | Funil: {tipo} | Ticket: R$ {valor} (do resumo do produto) | Meta CPA: R$ {alvo} ({informada | CPA máximo calculado | 50% do ticket})
+Momento da conta: {iniciante | já vende}
 Margem de contribuição: {margem}% | ROAS de ponto de equilíbrio: {1÷margem}
 ```
 
@@ -170,7 +172,7 @@ Aplicar a tabela §2 da SKILL:
 - Perpétuo + ticket ≥ R$ 1.500: `perpetuo_high` (7d/14d/30d, máximo 55%)
 - Lançamento: `lancamento_low/mid/high` (1d/3d)
 
-Calcular `cpa_target` (50% do ticket por default ou valor declarado), `cpa_breakeven = AOV × margem`, `roas_breakeven = 1 ÷ margem`.
+Calcular `cpa_target` (50% do ticket por default, valor declarado ou, na conta `ja_vende`, o CPA máximo calculado), `cpa_breakeven = AOV × margem`, `roas_breakeven = 1 ÷ margem`.
 
 Verificar maturação (§4 da SKILL). Se todos os ativos estiverem imaturos, retornar:
 
@@ -352,7 +354,7 @@ Quer que eu já monte o plano de escala?
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-Se `1`: acionar a skill `trafego-escalar` passando o payload do diagnóstico (`sinal_para_escala`, com `falso_vencedor` e `score_confianca`, `confiabilidade_do_dado`, `lucro`, meta de CPA/CPL, conta e campanha). A escala pula a coleta de contexto (Passo 0.1 da SKILL dela) e vai direto para o risco, o guardião de caixa e o plano com gate 🛡️. Montar o plano não escreve nada na conta.
+Se `1`: acionar a skill `trafego-escalar` passando o payload do diagnóstico (`sinal_para_escala`, com `falso_vencedor` e `score_confianca`, `confiabilidade_do_dado`, `lucro`, meta de CPA/CPL, `momento_conta`, `cpa_maximo_brl` e `cpa_maximo_origem`, conta e campanha). A escala pula a coleta de contexto (Passo 0.1 da SKILL dela) e vai direto para o risco, o guardião de caixa e o plano com gate 🛡️. Montar o plano não escreve nada na conta.
 
 **Se `sinal_para_escala.pronta = false`:**
 
