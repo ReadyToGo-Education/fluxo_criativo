@@ -644,7 +644,8 @@ function normalizar(entrada) {
   if (!/^#[0-9a-f]{6}$/i.test(d.marca.cor1)) d.marca.cor1 = base.marca.cor1;
   if (!/^#[0-9a-f]{6}$/i.test(d.marca.cor2)) d.marca.cor2 = base.marca.cor2;
   if (d.marca.tema !== 'claro') d.marca.tema = 'escuro';
-  d.depoimentos.forEach(function (p) { if (p.foto.indexOf('data:image/') !== 0) p.foto = ''; });
+  var FOTO_OK = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+\/]+=*$/;
+  d.depoimentos.forEach(function (p) { if (!FOTO_OK.test(p.foto)) p.foto = ''; });
   d.garantia.dias = Math.round(d.garantia.dias);
   d.investimento.parcelas = Math.round(d.investimento.parcelas);
   d.condicao.parcelas = Math.round(d.condicao.parcelas);
@@ -715,7 +716,7 @@ function montarSlides(d) {
     if (!t(p.frase)) return;
     add('dep' + i, 'Depoimento ' + (i + 1),
       '<div class="dep' + (p.foto ? '' : ' sem-foto') + '">' +
-      (p.foto ? '<div class="foto ent" style="--d:.2s;background-image:url(' + p.foto + ')"></div>' : '') +
+      (p.foto ? '<div class="foto ent" style="--d:.2s;background-image:url(' + e(p.foto) + ')"></div>' : '') +
       '<div><div class="aspas ent" style="--d:.2s">&ldquo;</div>' +
       '<blockquote class="ent" style="--d:.45s">' + e(p.frase) + '</blockquote>' +
       (t(p.nome) ? '<div class="quem ent" style="--d:.9s">' + e(p.nome) + '</div>' : '') +
@@ -994,7 +995,7 @@ function htmlCampo(c) {
   if (c.t === 'calc') { CALCS.push(c.f); return '<div class="calc"><span>' + c.r + '</span><b data-calc="' + (CALCS.length - 1) + '">' + c.f(D) + '</b></div>'; }
   var v = pegar(D, c.c), at = ' data-c="' + c.c + '" data-s="' + c.s + '" data-t="' + c.t + '"', ph = ' placeholder="' + e(c.ex) + '"', h;
   if (c.t === 'foto') {
-    return '<div class="foto-linha"' + at + '><div class="previa" style="' + (v ? 'background-image:url(' + v + ')' : '') + '"></div>' +
+    return '<div class="foto-linha"' + at + '><div class="previa" style="' + (v ? 'background-image:url(' + e(v) + ')' : '') + '"></div>' +
       '<div><div class="campo" style="margin:0"><span>' + c.r + '</span></div>' +
       '<button class="bt pequeno" data-acao="escolherFoto" data-c="' + c.c + '">Escolher foto</button> ' +
       (v ? '<button class="bt pequeno" data-acao="tirarFoto" data-c="' + c.c + '">Remover foto</button>' : '') + '</div></div>';
