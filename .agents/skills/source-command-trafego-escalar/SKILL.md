@@ -1,6 +1,6 @@
 ---
 name: "source-command-trafego-escalar"
-description: "Escala campanhas Meta Ads já validadas e performando, sem destruir aprendizado. Cobre 6 modos (vertical, horizontal, vertical+horizontal, consolidação CBO, campanha Advantage, carteira) e 3 velocidades (conservadora +15%/72h, normal +20%/24h, agressiva +30 a +50%/24h). Revalida critérios de gatilho a cada incremento (incluindo lucro/dia ≥ 0 quando a margem é coletada), calcula o risco de cada incremento, protege o caixa da conta sob teto, aplica freios escalonados (leve, médio, total) e devolve handoff para /trafego-otimizar quando o freio total aciona. Recusa rodar sem sinal de prontidão. Use quando o aluno pedir \"escalar campanha\", \"aumentar budget\", \"subir verba\", \"duplicar conjunto vencedor\", \"expandir audiência\", \"consolidar em CBO\", \"campanha Advantage\", ou quando /trafego-otimizar emitiu sinal_para_escala.pronta=true."
+description: "Escala campanhas Meta Ads já validadas e performando, sem destruir aprendizado. Cobre 6 modos (vertical, horizontal, vertical+horizontal, consolidação CBO, campanha Advantage, carteira) e 3 velocidades (conservadora +15%/72h, normal +20%/24h, agressiva +30 a +50%/24h). Revalida critérios de gatilho a cada incremento (incluindo lucro/dia ≥ 0 quando a margem é coletada), calcula o risco de cada incremento, protege o caixa da conta sob teto, aplica freios escalonados (leve, médio, total) e devolve handoff para /trafego-otimizar quando o freio total aciona. Na conta que já vende (50 ou mais compras em 28 dias), calcula o CPA máximo, mede o CPA marginal de cada aumento e espera de 3 a 7 dias entre degraus no perpétuo. Remarketing nunca é escalado. Recusa rodar sem sinal de prontidão. Use quando o aluno pedir \"escalar campanha\", \"aumentar budget\", \"subir verba\", \"duplicar conjunto vencedor\", \"expandir audiência\", \"consolidar em CBO\", \"campanha Advantage\", ou quando /trafego-otimizar emitiu sinal_para_escala.pronta=true."
 ---
 
 # source-command-trafego-escalar
@@ -394,6 +394,8 @@ Quando o aluno volta para um próximo incremento, antes de tudo:
    - 3 ciclos sem ganho de conversões? → **volume ceiling**
    - A folga da conta (`teto_conta_diario_brl` declarado menos o gasto diário atual, como no guardião de caixa) é zero ou negativa? → **teto operacional**. Com folga positiva menor que o próximo incremento, não é teto: reduzir o incremento até caber na folga (guardião de caixa §5)
    - ROAS abaixo do break-even em 2+ ciclos? → **teto de margem**
+   - (Conta que já vende) A Meta enxerga menos de 80% das vendas que entraram no checkout (mesma conferência do Passo 0.78 da SKILL)? → **teto de sinal**
+   - (Conta que já vende) Criativo, sinal e oferta saudáveis e o CPA marginal sobe a cada degrau? → **teto de demanda**
 
 ### 7.1 Freio leve
 ```
@@ -459,7 +461,7 @@ diferencial)? Ele apresenta 3 hipóteses competitivas antes de agir.
 ```
 🚫 Teto de escala atingido.
 
-Tipo: [audiencia_exausta | cpm_ceiling | volume_ceiling | operacional | margem]
+Tipo: [audiencia_exausta | cpm_ceiling | volume_ceiling | operacional | margem | sinal | demanda]
 
 [Descrição do que foi observado]
 
@@ -475,6 +477,14 @@ Recomendação:
   o retorno compensa, ou parar por aqui.
 - [Margem] A campanha não dá lucro no volume atual. Voltar pra
   /trafego-otimizar pra recuperar a margem antes de retomar.
+- [Sinal] A Meta registra [N] compras e o checkout tem [N]. Venda
+  que a Meta não vê é venda que o algoritmo não aprende: arrumar o
+  rastreio no /trafego-pixel e no /rastreamento-servidor antes de
+  subir verba.
+- [Demanda] O público disponível ficou pequeno para a verba. A
+  ação agora é abrir distribuição: conteúdo orgânico, UGC,
+  parcerias com influenciadores, cortes de vídeo, YouTube e outras
+  plataformas de anúncio.
 
 Quer rodar /trafego-diagnostico (auditoria estrutural) para
 buscar espaço na conta antes de desistir?
