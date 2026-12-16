@@ -719,6 +719,7 @@ Cada produto tem sua pasta em `meus-produtos/{ativo}/`. Os arquivos de **context
 | YouTube (pautas, títulos, capas, roteiros, live e pós-live) | `meus-produtos/{ativo}/entregas/youtube/` | `.md`, `.png`, `.csv` |
 | Fábrica de conteúdo (ideias, textos-mãe, peças e quadro) | `meus-produtos/{ativo}/entregas/fabrica/` | `.md`, `.html` |
 | Formulário de depoimentos (configuração, que vale para todos os produtos) | `meus-produtos/_depoimentos/` | `.md` |
+| Referências de edição de vídeo (especificações, valem para todos os produtos) | `meus-produtos/_referencias-video/` | `.md` |
 | Depoimentos (medição de reembolso) | `meus-produtos/{ativo}/entregas/depoimentos/` | `.md`, `.csv` |
 | Demais skills do Fluxo Copia e Cola 2026 (`/fluxo-copia-e-cola-2026:*`) | Cada comando diz onde salva | `.md`, `.html`, `.csv` |
 

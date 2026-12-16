@@ -95,6 +95,8 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 | Analisar o vídeo para a edição automática (vídeo de 3 a 5 minutos) | 3 a 5 minutos | minutos |
 | Analisar só as pausas (sem legenda e sem corte de erros) | cerca de 15 segundos | segundos |
 | Refazer a análise com ajustes (reaproveita a transcrição) | cerca de 5 segundos | segundos |
+| Analisar um vídeo de referência de até 1 minuto (quadros, ritmo e cortes) | cerca de 90 segundos | segundos |
+| Reeditar o vídeo com a referência (legenda, cortes e efeitos) | cerca de 60 segundos | segundos |
 | Gerar o vídeo editado com cortes e legenda (vídeo final de até 1 minuto) | cerca de 45 segundos | segundos |
 | Gerar o vídeo editado com cortes e legenda (vídeo final de 3 a 5 minutos) | 2 a 3 minutos | minutos |
 

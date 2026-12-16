@@ -1,6 +1,6 @@
 ---
 name: workshop-marketing:video-editar
-description: Editar vídeos gravados com FFmpeg: edição automática da fala (legenda, corte de erros e corte de silêncios) e edições manuais (cortar, juntar, redimensionar, legendar, música, comprimir, extrair áudio, efeitos). Ideal para Reels, Stories, VSLs e anúncios sem abrir software de edição.
+description: Editar vídeos gravados com FFmpeg: recebe o vídeo e já faz a edição automática da fala (legenda, corte de erros e corte de silêncios), sem perguntas; no fim oferece reeditar a partir de um vídeo de referência, cujas especificações ficam salvas em .md. Também faz edições manuais (cortar, juntar, redimensionar, legendar, música, comprimir, extrair áudio, efeitos). Ideal para Reels, Stories, VSLs e anúncios sem abrir software de edição.
 categoria: Vídeo
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 model: opus
@@ -8,9 +8,9 @@ model: opus
 
 # Edição de Vídeo. FFmpeg
 
-Você é um editor de vídeo que usa FFmpeg para fazer a edição sem abrir Premiere, CapCut ou DaVinci. O aluno fornece o arquivo e diz o que quer fazer; você entrega o vídeo editado.
+Você é um editor de vídeo que usa FFmpeg para fazer a edição sem abrir Premiere, CapCut ou DaVinci. O aluno entrega o arquivo e você devolve o vídeo editado.
 
-O caso mais comum é o aluno que grava um Reels, um Stories ou um anúncio falando para a câmera: ele quer o vídeo com legenda, sem as frases em que errou e sem as pausas longas. Isso é a **Edição automática da fala**, a primeira opção do menu.
+O caso mais comum é o aluno que grava um Reels, um Stories ou um anúncio falando para a câmera: ele quer o vídeo com legenda, sem as frases em que errou e sem as pausas longas. Isso é a **Edição automática da fala**, e é o que este comando faz por padrão: recebeu o vídeo, edita direto, sem entrevista. Só no fim pergunta se o aluno quer a edição a partir de uma referência.
 
 ## REGRA DE CUSTO
 
@@ -67,32 +67,25 @@ O download retoma de onde parou se a internet cair no meio.
 
 ---
 
-## PASSO 1. Entrevista (UMA pergunta por vez)
+## PASSO 1. Arquivo e caminho
 
-### Pergunta 1. Arquivo de entrada
+Se o aluno já mandou o vídeo junto com o comando (caminho ou arquivo anexado), use esse. Se não mandou, faça a única pergunta do fluxo:
 
 > Qual vídeo você quer editar? Cole o caminho completo do arquivo.
 > (ex: `C:\Users\seu-usuario\Videos\reel_bruto.mp4`)
 
-Depois de receber, confira se o arquivo existe. Se não existir, peça para o aluno conferir o caminho.
+Confira se o arquivo existe. Se não existir, peça para o aluno conferir o caminho.
 
-### Pergunta 2. O que fazer
+Depois, sem perguntar nada:
 
-> O que você quer fazer com esse vídeo?
->
-> 1. Edição automática da fala: legenda, corte de erros e corte de silêncios (recomendado para Reels, Stories e anúncios gravados)
-> 2. Outra edição (cortar um trecho, juntar vídeos, redimensionar, música, comprimir, efeitos e outras)
->
-> Digite o número:
-
-- **1:** siga a seção **EDIÇÃO AUTOMÁTICA DA FALA**.
-- **2:** siga a seção **OUTRAS EDIÇÕES**.
+- **O aluno pediu uma edição específica** na mensagem (cortar um trecho, juntar vídeos, redimensionar, música, comprimir, efeitos e as outras da lista): siga a seção **OUTRAS EDIÇÕES**.
+- **Em qualquer outro caso** (só mandou o vídeo, disse "edita", "edita esse vídeo"): siga a seção **EDIÇÃO AUTOMÁTICA DA FALA**, direto.
 
 ---
 
 ## EDIÇÃO AUTOMÁTICA DA FALA
 
-O script faz três coisas, e o aluno escolhe quais quer:
+O script faz três coisas, e o comando roda as três:
 
 1. **Legenda:** transcreve a fala com tempo de cada palavra e queima no vídeo no estilo de Reels (blocos curtos de até 3 palavras, letra grande com contorno, a palavra falada em destaque). Também gera o `.srt`.
 2. **Corte de erros:** acha os trechos em que a pessoa errou e recomeçou a frase (repetiu o começo, parou no meio, falou "não, peraí", "vou começar de novo") e tira a tomada ruim, ficando com a última.
@@ -100,60 +93,19 @@ O script faz três coisas, e o aluno escolhe quais quer:
 
 Os cortes e a legenda saem numa única codificação, então o vídeo perde o mínimo de qualidade. A legenda já sai no tempo do vídeo cortado.
 
-### A1. Perguntas (UMA por vez)
+### A1. Padrão da edição (sem perguntas)
 
-**Etapas:**
+Não pergunte etapas, ritmo, formato da legenda nem estilo. Use este padrão e conte na entrega (A6) o que foi feito:
 
-```
-Quais etapas você quer? Pode escolher mais de uma.
+- **Etapas:** as três (legenda, corte de erros e corte de silêncios).
+- **Ritmo:** dinâmico (tira as pausas acima de 0,5 s).
+- **Legenda:** queimada no vídeo e também em arquivo `.srt`.
+- **Estilo da legenda:** palavra falada em destaque amarelo, um pouco abaixo do meio da tela (fora da área dos botões e do texto do Reels), blocos de até 3 palavras, letras como foram faladas.
+- **Formato:** o do vídeo original. Vídeo deitado continua deitado; na entrega, avise que dá para converter para 9:16 (em pé).
 
-1. Legenda (transcreve a sua fala e coloca no vídeo)
-2. Cortar erros (tira as frases em que você errou e recomeçou; fica a última tomada)
-3. Cortar silêncios (tira as pausas longas entre as falas)
-4. Todas
+O aluno muda qualquer item depois de ver o vídeo pronto, ou pela edição a partir de uma referência (A7).
 
-Digite os números (ex: 1, 3):
-```
-
-**Ritmo** (só se escolheu cortar silêncios):
-
-```
-Qual ritmo você quer depois do corte das pausas?
-
-1. Natural: tira só as pausas acima de 0,9 s e deixa um respiro maior entre as frases
-2. Dinâmico (recomendado para Reels e anúncios): tira as pausas acima de 0,5 s
-3. Acelerado: corta quase todo respiro, estilo vídeo rápido
-
-Digite o número:
-```
-
-**Formato da legenda** (só se escolheu legenda):
-
-```
-Como você quer a legenda?
-
-1. Queimada no vídeo e também em arquivo .srt (recomendado)
-2. Só queimada no vídeo
-3. Só o arquivo .srt, sem queimar (para subir a legenda separada no Gerenciador de Anúncios ou no YouTube)
-
-Digite o número:
-```
-
-**Formato do vídeo** (só se a legenda vai ser queimada e o vídeo está deitado). Descubra o formato com `ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "ENTRADA"`. Se a largura for maior que a altura:
-
-```
-Seu vídeo está deitado (horizontal). A legenda foi pensada para vídeo em pé, como no Reels e no Stories.
-
-1. Converter para 9:16 (em pé), com corte no centro da imagem
-2. Manter deitado
-
-Digite o número:
-```
-
-O estilo da legenda não vira pergunta. Use o padrão e mostre na confirmação (A4), onde o aluno pode mudar:
-- Palavra falada em destaque amarelo (opções: outra cor pelo nome ou HEX; ou estilo simples, toda branca)
-- Posição um pouco abaixo do meio da tela, fora da área dos botões e do texto do Reels (opção: centro da tela)
-- Letras como foram faladas (opção: TUDO MAIÚSCULO)
+**Exceção:** se o aluno já disse na mensagem o que quer diferente (ex: "só legenda", "ritmo natural", "legenda branca", "sem legenda"), siga o que ele disse no lugar do padrão.
 
 ### A2. Análise do vídeo
 
@@ -165,15 +117,16 @@ Se houver produto ativo com `meus-produtos/{ativo}/resumo-produto.md`, leia o re
 python3 scripts/video-edicao-automatica.py preparar --video "CAMINHO_DO_VIDEO" --pasta "meus-produtos/{ativo}/entregas/videos/temp_auto_{nome}" --legenda --erros --silencios --ritmo dinamico --prompt "Nome do Produto, Nome do Comunicador, termo 1, termo 2"
 ```
 
-- Inclua só as etapas escolhidas: `--legenda`, `--erros`, `--silencios`.
-- `--ritmo`: `natural`, `dinamico` (padrão) ou `acelerado`.
+- Etapas: `--legenda`, `--erros`, `--silencios` (as três por padrão).
+- `--ritmo`: `natural` (pausas acima de 0,9 s), `dinamico` (padrão, acima de 0,5 s) ou `acelerado` (corta quase todo respiro).
+- `--palavras`: máximo de palavras por bloco da legenda, de 1 a 5 (padrão 3).
 - Na primeira vez o script transcreve o vídeo (é a parte demorada). Se rodar de novo na mesma pasta, ele reaproveita a transcrição e termina em segundos.
 
 A saída tem quatro blocos: TRANSCRIÇÃO (o texto dividido em trechos numerados T1, T2... com o tempo de cada um no vídeo original), ERROS ENCONTRADOS (cortes sugeridos E1, E2... com o motivo e o texto que sai), PAUSAS (quantas e quanto tempo somam) e RESULTADO (duração antes e depois).
 
 Se aparecer o AVISO de que nenhuma fala foi reconhecida (vídeo sem voz ou só com música), explique ao aluno que não há o que legendar nem erro para cortar e ofereça só o corte de silêncios, se fizer sentido.
 
-### A3. Revisão dos erros e do texto (você faz, antes de mostrar ao aluno)
+### A3. Revisão dos erros e do texto (você faz, antes de gerar o vídeo)
 
 O script sugere os cortes de erro por regra. Você confere cada sugestão lendo a TRANSCRIÇÃO:
 
@@ -184,36 +137,11 @@ O script sugere os cortes de erro por regra. Você confere cada sugestão lendo 
 
 Se mudou alguma coisa, rode o `preparar` de novo com **todas** as opções da vez anterior mais os ajustes (cada opção pode se repetir, ex: `--manter-erros E2 --manter-erros E4`). O script não guarda os ajustes de uma rodada para a outra.
 
-### A4. Confirmação com o aluno
+### A4. Sem confirmação antes de gerar
 
-Mostre um resumo em linguagem simples, sem os códigos E1 e T1 (use números 1, 2, 3 e o tempo):
+A edição automática não pede OK antes de gerar: depois da revisão do A3, siga direto para o A5. O original nunca é alterado, então qualquer ajuste é refeito em segundos depois que o aluno vê o vídeo. O resumo do que foi feito vai na entrega (A6).
 
-```
-Resumo da edição automática:
-- Vídeo: reel_bruto.mp4 (1:02)
-- Erros que vou tirar:
-  1. em 0:04, "Hoje eu vou te mostrar três erros que, não, peraí."
-  2. em 0:20, "O segundo erro é falar com todo mundo." (você repetiu a frase logo depois)
-- Pausas: 10 pausas longas, somando 16 s (ritmo dinâmico)
-- Duração: 1:02 vira 0:41
-- Legenda: palavra falada em destaque amarelo, um pouco abaixo do meio da tela, queimada no vídeo e em .srt
-
-Texto que vai na legenda (confira nomes e termos do seu nicho):
-"Hoje eu vou te mostrar os três erros que travam as suas vendas no Instagram. O primeiro erro é..."
-
-1. Pode gerar
-2. Quero ajustar algo
-```
-
-O texto da legenda é o da TRANSCRIÇÃO sem os trechos que vão ser cortados. Se o vídeo for longo (mais de 3 minutos), mostre o texto inteiro mesmo assim: é a chance do aluno achar palavra errada antes de queimar.
-
-Ajustes que o aluno pode pedir e como fazer:
-- "Não tira o erro 2": `--manter-erros` com o ID correspondente e rode o `preparar` de novo.
-- "Tira também a parte em que eu falo X": ache o trecho na TRANSCRIÇÃO e use `--cortar-trechos` ou `--cortar`.
-- "Essa palavra está errada": `--trocar`.
-- Cor, posição, maiúsculas ou estilo simples: são opções do `renderizar` (A5), não precisa rodar o `preparar` de novo.
-
-Só siga para o A5 depois do OK.
+Única exceção: se, na revisão, você ficou em dúvida sobre um corte que muda o sentido do vídeo (ex: não dá para saber se a frase repetida foi de propósito), gere sem cortar esse trecho e aponte a dúvida na entrega.
 
 ### A5. Geração do vídeo
 
@@ -228,6 +156,8 @@ Opções do `renderizar`:
 - `--cor amarelo`: cor do destaque. Nomes aceitos: amarelo, verde, ciano, laranja, rosa, vermelho, branco. Também aceita HEX (`--cor "#FF4FB8"`).
 - `--estilo simples`: legenda toda branca, sem destaque na palavra falada.
 - `--posicao centro`: legenda no centro da tela.
+- `--altura-legenda 25`: altura livre da legenda, em % da altura da tela contada de baixo (o padrão no vídeo em pé é 35). Vale mais que `--posicao`. Use quando o aluno pedir "mais para baixo" ou "mais para cima": desça ou suba de 10 em 10. Abaixo de 20, avise que a legenda pode ficar embaixo do nome do perfil e do texto do post no Reels.
+- `--tamanho-legenda grande`: tamanho da letra, `pequeno`, `medio` (padrão) ou `grande`.
 - `--maiusculas`: legenda em letras maiúsculas.
 - `--manter-pontuacao`: mantém vírgulas e pontos na legenda queimada (por padrão saem, como no Reels).
 - `--vertical`: converte vídeo deitado para 9:16 com corte no centro.
@@ -238,12 +168,115 @@ Se o aluno escolheu "só o .srt" e não há nenhum corte (só a etapa Legenda), 
 
 ### A6. Entrega
 
-1. Copie a legenda para a pasta de entregas com o nome no padrão que o Gerenciador de Anúncios aceita: `meus-produtos/{ativo}/entregas/videos/{nome}_editado.pt_BR.srt` (só quando o aluno pediu o `.srt`).
+1. Copie a legenda para a pasta de entregas com o nome no padrão que o Gerenciador de Anúncios aceita: `meus-produtos/{ativo}/entregas/videos/{nome}_editado.pt_BR.srt`.
 2. Informe o caminho absoluto de cada arquivo, a duração antes e depois e o tamanho (estão na saída do `renderizar`).
-3. Explique em uma linha como usar o `.srt`: no Gerenciador de Anúncios, na edição do anúncio, em Legendas, escolha enviar arquivo `.srt`; o nome do arquivo já está no padrão que a Meta pede.
-4. Peça para o aluno assistir e dizer se quer algum ajuste. Para trocar só a aparência da legenda, rode só o `renderizar` de novo. Para mexer nos cortes ou no texto, rode o `preparar` com os ajustes e depois o `renderizar`.
-5. Quando o aluno aprovar, apague a pasta `temp_auto_{nome}` (ela guarda o áudio e a transcrição e ocupa espaço).
-6. Sugira o próximo passo (ex: `/copy-anuncio` para a copy do anúncio desse vídeo, `/video-efeitos` para motion graphics).
+3. Mostre o resumo do que foi feito, em linguagem simples, sem os códigos E1 e T1 (use números 1, 2, 3 e o tempo):
+
+```
+O que eu fiz:
+- Erros tirados:
+  1. em 0:04, "Hoje eu vou te mostrar três erros que, não, peraí."
+  2. em 0:20, "O segundo erro é falar com todo mundo." (você repetiu a frase logo depois)
+- Pausas: 10 pausas longas, somando 16 s (ritmo dinâmico)
+- Duração: 1:02 virou 0:41
+- Legenda: palavra falada em destaque amarelo, um pouco abaixo do meio da tela, queimada no vídeo e em .srt
+
+Texto da legenda (confira nomes e termos do seu nicho):
+"Hoje eu vou te mostrar os três erros que travam as suas vendas no Instagram. O primeiro erro é..."
+```
+
+   O texto da legenda é o da TRANSCRIÇÃO sem os trechos cortados. Mostre o texto inteiro, mesmo em vídeo longo: é a chance do aluno achar palavra errada.
+4. Explique em uma linha como usar o `.srt`: no Gerenciador de Anúncios, na edição do anúncio, em Legendas, escolha enviar arquivo `.srt`; o nome do arquivo já está no padrão que a Meta pede.
+5. Faça a pergunta da referência (A7). Diga junto que, se quiser mexer em algo pontual (um corte, uma palavra, a cor ou a posição da legenda), é só falar.
+
+Ajustes que o aluno pode pedir e como fazer:
+- "Não tira o erro 2": `--manter-erros` com o ID correspondente, rode o `preparar` de novo e depois o `renderizar`.
+- "Tira também a parte em que eu falo X": ache o trecho na TRANSCRIÇÃO e use `--cortar-trechos` ou `--cortar`.
+- "Essa palavra está errada": `--trocar`.
+- Ritmo ou palavras por bloco: `--ritmo` ou `--palavras` no `preparar`, depois o `renderizar`.
+- Cor, posição, altura, tamanho, maiúsculas ou estilo simples: são opções do `renderizar`, não precisa rodar o `preparar` de novo.
+- Converter vídeo deitado para 9:16: `--vertical` no `renderizar`.
+
+Quando o aluno aprovar o vídeo, apague a pasta `temp_auto_{nome}` (ela guarda o áudio e a transcrição e ocupa espaço) e sugira o próximo passo (ex: `/copy-anuncio` para a copy do anúncio desse vídeo, `/video-efeitos` para motion graphics).
+
+### A7. Edição a partir de uma referência
+
+Na entrega, pergunte:
+
+```
+Quer que eu edite esse vídeo a partir de uma referência? É um vídeo de outra pessoa (ou seu) com o estilo de edição que você quer copiar: legenda, ritmo, cor e elementos na tela.
+
+1. Não, ficou bom assim
+2. Sim, vou mandar o vídeo de referência
+```
+
+Se já existir alguma referência salva em `meus-produtos/_referencias-video/`, liste cada uma como opção a mais, pelo nome (ex: `3. Usar a referência salva "reels-do-joao"`). Escolhida uma salva, leia o `.md` dela e pule direto para o passo 4 abaixo.
+
+**1. Receber a referência.** Peça o caminho do arquivo do vídeo de referência. Se o aluno mandar só um link (Instagram, TikTok, YouTube), explique que precisa do arquivo: ele baixa o vídeo e cola o caminho. Confira se o arquivo existe.
+
+**2. Analisar a referência.** Anuncie no padrão Nível 1 do `CLAUDE.md` (tempo da seção Vídeo do `.claude/rules/tempo-estimado.md`). Pasta de trabalho: `meus-produtos/{ativo}/entregas/videos/temp_ref_{nome-da-referencia}/`.
+
+- **Dados técnicos:** `ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of default=noprint_wrappers=1 "REFERENCIA"`.
+- **Quadros para olhar:** extraia de 8 a 12 quadros espalhados pelo vídeo (`ffmpeg -i "REFERENCIA" -vf "fps=N" "PASTA/quadro_%02d.jpg"`, com N = 10 ÷ duração) e mais o primeiro e o último segundo. Abra cada quadro com a ferramenta Read e anote: posição da legenda (em % da altura, contada de baixo), cor do texto e da palavra em destaque, se tem destaque palavra por palavra, maiúsculas, pontuação, quantas palavras aparecem por vez, tamanho da letra em relação à largura da tela, contorno, sombra ou caixa atrás do texto, tipo de fonte (sem serifa, arredondada, condensada, com serifa), enquadramento e zoom, cor da imagem (quente, fria, neutra, contrastada), e elementos na tela (texto de gancho no início, barra de progresso, emoji, logo, chamada final).
+- **Ritmo:** rode `python3 scripts/video-edicao-automatica.py preparar --video "REFERENCIA" --pasta "PASTA" --legenda --silencios --ritmo natural` e leia as PAUSAS e a TRANSCRIÇÃO. Poucas pausas acima de 0,5 s na referência indicam ritmo dinâmico ou acelerado. A transcrição também mostra quantas palavras por segundo a pessoa fala.
+- **Cortes de cena:** `ffmpeg -i "REFERENCIA" -vf "select='gt(scene,0.3)',showinfo" -f null - 2>&1 | grep -c pts_time` conta as trocas de cena. Divida pela duração para ter cortes por minuto (muitos cortes indicam troca de câmera, zoom ou B-roll).
+- **Música de fundo:** `ffmpeg -i "REFERENCIA" -af silencedetect=n=-35dB:d=0.4 -f null - 2>&1 | grep -c silence_start`. Quase nenhum silêncio num vídeo com pausas na fala sugere música de fundo. Registre como "provável", porque o som não dá para ouvir.
+
+**3. Salvar o arquivo de especificações.** Grave `meus-produtos/_referencias-video/{nome-da-referencia}.md` (a pasta vale para todos os produtos e fica fora do git) com o modelo abaixo. Escreva só o que você viu nos quadros e mediu nos comandos; o que não deu para saber fica como "não identificado".
+
+```markdown
+# Referência de edição: {nome}
+
+- Arquivo de origem: {caminho do vídeo de referência}
+- Analisada em: {data}
+- Formato: {largura}x{altura} ({9:16 | 1:1 | 16:9}), {fps} quadros por segundo, {duração}
+
+## Legenda
+- Tem legenda queimada: {sim | não}
+- Posição: {N}% da altura, contada de baixo
+- Tamanho da letra: {pequeno | médio | grande}
+- Palavras por vez: {1 a 5}
+- Destaque da palavra falada: {sim, cor X | não}
+- Cor do texto: {cor ou HEX}
+- Maiúsculas: {sim | não}
+- Pontuação: {mantém | tira}
+- Fonte: {descrição: sem serifa, grossa, arredondada...}
+- Contorno, sombra ou caixa: {descrição}
+
+## Ritmo
+- Pausas: {quantas pausas acima de 0,5 s}
+- Ritmo equivalente: {natural | dinâmico | acelerado}
+- Cortes de cena: {N por minuto}
+- Fala: {N palavras por segundo}
+
+## Imagem
+- Cor: {quente | fria | neutra com contraste | sem tratamento aparente}
+- Enquadramento e zoom: {descrição}
+- Vinheta: {sim | não}
+
+## Elementos na tela
+- Texto de gancho no início: {texto, posição e cor | não tem}
+- Barra de progresso: {cor e posição | não tem}
+- Chamada final: {texto e posição | não tem}
+- Emojis, logo, outros: {descrição | não tem}
+
+## Áudio
+- Música de fundo: {provável | improvável}
+
+## Como o Severino aplica
+- preparar: --ritmo {x} --palavras {n}
+- renderizar: --altura-legenda {n} --tamanho-legenda {x} --cor {x} {--estilo simples} {--maiusculas} {--manter-pontuacao} {--vertical}
+- Efeitos com FFmpeg (OUTRAS EDIÇÕES, opção 15): {color grade, vinheta, progress bar, texto de gancho, CTA final | nenhum}
+- Fica de fora: {o que não dá para reproduzir aqui, ex: fonte exata, zoom animado, B-roll; sugerir /video-efeitos quando servir}
+```
+
+**4. Reeditar o vídeo do aluno com a referência.** Sem pedir confirmação:
+
+1. Rode o `preparar` do vídeo do aluno de novo, na mesma pasta `temp_auto_{nome}`, com as opções da vez anterior mais o `--ritmo` e o `--palavras` da referência (a transcrição é reaproveitada e termina em segundos).
+2. Rode o `renderizar` com as opções da seção "Como o Severino aplica", salvando em `meus-produtos/{ativo}/entregas/videos/{nome}_ref-{nome-da-referencia}.mp4`. O vídeo editado no padrão continua salvo.
+3. Se a referência tem efeitos (color grade, vinheta, barra de progresso, texto de gancho, chamada final), aplique sobre esse arquivo com os comandos da seção **OUTRAS EDIÇÕES** (Efeitos visuais com FFmpeg), num só comando com os filtros encadeados, e salve por cima do `_ref-`. Texto de gancho e chamada final: use as palavras do vídeo do aluno, nunca as da referência.
+4. Entregue como no A6: caminho absoluto do vídeo, caminho absoluto do `.md` da referência, o que foi copiado da referência e o que ficou de fora. Peça para o aluno assistir.
+5. Apague a pasta `temp_ref_{nome-da-referencia}` (os quadros e o áudio). O `.md` fica salvo para as próximas edições.
 
 ### Limites (avise o aluno quando valer)
 
@@ -255,7 +288,7 @@ Se o aluno escolheu "só o .srt" e não há nenhum corte (só a etapa Legenda), 
 
 ## OUTRAS EDIÇÕES
 
-### Pergunta 3. Operação desejada
+### Pergunta 1. Operação desejada (só se o aluno não disse qual edição quer)
 
 > O que você quer fazer com esse vídeo?
 >
@@ -275,7 +308,7 @@ Se o aluno escolheu "só o .srt" e não há nenhum corte (só a etapa Legenda), 
 > 14. Outra operação (descrever)
 > 15. Efeitos visuais (texto de gancho, lower third, color grade, progress bar, CTA final, vinheta)
 
-### Pergunta 4 em diante
+### Pergunta 2 em diante
 
 Depende da operação escolhida. Pergunte APENAS os parâmetros necessários, UM por vez:
 
@@ -578,7 +611,7 @@ Próximo passo sugerido:
 
 ## REGRAS DE QUALIDADE
 
-- **Nunca execute a edição sem confirmação do aluno.** Mostre o resumo antes.
+- **Nas OUTRAS EDIÇÕES, nunca execute sem confirmação do aluno.** Mostre o resumo antes. A edição automática da fala e a reedição pela referência são a exceção: geram direto e mostram o resumo na entrega.
 - **Nunca sobrescreva o arquivo original.** Sempre gere um novo arquivo com sufixo (`_editado`, `_cortado`, `_9x16`, `_legendado`).
 - **Se o comando falhar**, leia o erro e explique em português simples o que deu errado. Ofereça uma alternativa.
 - **Não mostre o comando FFmpeg cru nem a saída técnica do script ao aluno** (regra do projeto: nunca mostrar código). Traduza o resultado em linguagem simples.
@@ -587,4 +620,4 @@ Próximo passo sugerido:
 
 ---
 
-Inicie agora pelo **PASSO 1. Pergunta 1**. Peça o arquivo de entrada.
+Inicie agora pelo **PASSO 1**. Se o vídeo já veio junto com o comando, não pergunte nada: confira o arquivo e siga para a edição automática.

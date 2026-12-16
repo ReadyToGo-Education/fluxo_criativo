@@ -919,7 +919,9 @@ def cmd_preparar(a):
     if legenda_srt.is_file():
         legenda_srt.unlink()
     if a.legenda and palavras:
-        escrever_srt(montar_blocos(remapear_palavras(palavras, manter)), legenda_srt)
+        n = a.palavras
+        escrever_srt(montar_blocos(remapear_palavras(palavras, manter), max_palavras=n,
+                                   max_letras=16 if n <= 3 else 6 * n), legenda_srt)
     else:
         legenda_srt = None
 
@@ -1030,12 +1032,18 @@ def palavras_da_legenda(texto, maiusculas, manter_pontuacao):
     return saida
 
 
+TAMANHOS_LEGENDA = {"pequeno": 0.8, "medio": 1.0, "grande": 1.2}
+
+
 def escrever_ass(cues, destino, largura, altura, a, fonte):
     vertical = altura >= largura
-    tamanho = round(largura * 0.085) if vertical else round(altura * 0.065)
+    escala = TAMANHOS_LEGENDA[a.tamanho_legenda]
+    tamanho = round(largura * 0.085 * escala) if vertical else round(altura * 0.065 * escala)
     contorno = max(2, round(tamanho * 0.09))
     sombra = max(1, round(tamanho * 0.04))
-    if a.posicao == "centro":
+    if a.altura_legenda is not None:  # altura livre, em % da tela contada de baixo
+        alinhamento, margem_v = 2, round(altura * min(max(a.altura_legenda, 0), 90) / 100)
+    elif a.posicao == "centro":
         alinhamento, margem_v = 5, 0
     else:  # área segura do Reels e Stories: fora dos 35% de baixo
         alinhamento, margem_v = 2, round(altura * (0.35 if vertical else 0.08))
@@ -1192,6 +1200,8 @@ def main():
     p.add_argument("--cortar-trechos", action="append", help="IDs de trechos a cortar (ex.: T5,T6)")
     p.add_argument("--cortar", action="append", help="faixa em segundos do vídeo original (ex.: 12.3-14.1)")
     p.add_argument("--trocar", action="append", help="correção de palavra: errado=>certo")
+    p.add_argument("--palavras", type=int, default=3, choices=range(1, 6),
+                   help="máximo de palavras por bloco da legenda (1 a 5)")
 
     r = sub.add_parser("renderizar")
     r.add_argument("--video", required=True)
@@ -1201,6 +1211,9 @@ def main():
     r.add_argument("--estilo", default="destaque", choices=["destaque", "simples"])
     r.add_argument("--cor", default="amarelo", help="cor do destaque: nome ou #RRGGBB")
     r.add_argument("--posicao", default="segura", choices=["segura", "centro"])
+    r.add_argument("--altura-legenda", type=float, default=None,
+                   help="altura da legenda em %% da tela, contada de baixo (ex.: 25); vale mais que --posicao")
+    r.add_argument("--tamanho-legenda", default="medio", choices=list(TAMANHOS_LEGENDA))
     r.add_argument("--maiusculas", action="store_true")
     r.add_argument("--manter-pontuacao", action="store_true")
     r.add_argument("--vertical", action="store_true", help="converte vídeo deitado para 9:16 (corte central)")
