@@ -961,6 +961,7 @@ condicoes_de_handoff_para_escala:
     frequencia: "<=2.5"                          # perpétuo / <=3.0 lançamento
     fora_de_aprendizado: true                    # ou "nao_conferido" no MCP sem campo de aprendizado (NAO_VERIFICADO, trafego-insights §10.1): não reprova, vai com aviso em riscos_observados
     pelo_menos_um_criativo_saudavel: true
+    nao_e_remarketing: true                      # toda conta: remarketing nunca é candidato a escala (trafego-escalar, Passo 0.8)
   prerequisitos_operacionais:
     ultima_edicao_horas: ">=48"
     historico_minimo_da_trilha_cumprido: true
