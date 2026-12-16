@@ -284,12 +284,11 @@ Qual é o valor do produto que essa campanha vende, em reais?
 (ex: 97, 297, 997)
 ```
 
-**Item 3. Momento da conta (lido do `.env`):** ler as duas variáveis, que não são segredo e podem aparecer na tela:
+**Item 3. Momento da conta (lido do `.env`):** ler as variáveis numa chamada só (não são segredo e podem aparecer na tela):
 ```bash
-grep "^META_MOMENTO_CONTA=" .env | cut -d= -f2-
-grep "^META_MOMENTO_CONTA_EM=" .env | cut -d= -f2-
+grep -E "^(META_MOMENTO_CONTA|META_MOMENTO_CONTA_EM|META_MOMENTO_CONTA_ID|META_MOMENTO_CONTA_COMPRAS|FB_AD_ACCOUNT_ID)=" .env
 ```
-Se estiver vazio, se a data tiver mais de 7 dias ou se o aluno trocou de conta de anúncios, contar de novo e gravar como manda a seção 1.3 de `.claude/skills/trafego-criar-campanha/SKILL.md` (régua única: menos de 50 compras nos últimos 28 dias é `iniciante`; 50 ou mais é `ja_vende`). Não criar outra régua aqui. Salvar como `momento_conta`.
+Se estiver vazio, se a data tiver mais de 7 dias, se `META_MOMENTO_CONTA_ID` for outra conta ou se o aluno pedir, contar de novo e gravar como manda a seção 1.3 (com a linha de "Momento da conta" no topo e o aviso quando o momento mudar; se a contagem falhar, seguir com o valor salvo) de `.claude/skills/trafego-criar-campanha/SKILL.md` (régua única: menos de 50 compras nos últimos 28 dias é `iniciante`; 50 ou mais é `ja_vende`). Não criar outra régua aqui. Salvar como `momento_conta`.
 
 > **Regra de ouro do momento da conta.** O CPA máximo calculado (Pergunta 1b) e os tetos de sinal e de demanda (§5.2, itens 0 e 4b) só valem com `momento_conta: ja_vende`. Com `iniciante`, a skill segue exatamente como antes: meta informada ou 50% do ticket, e o diagnóstico de gargalo com os itens 1 a 6. A regra da conta iniciante em §8.1 usa este mesmo `momento_conta`.
 
@@ -441,7 +440,7 @@ Com as respostas do aluno e as leituras em mãos, a skill mapeia os dados para o
 | `ticket_brl` | Lido do `resumo-produto.md`. Sem resumo ou sem preço: inferido como `meta_cpa_cpl_declarada ÷ 0,5` (perpétuo) quando a meta foi declarada (nunca a partir do CPA máximo calculado, que não depende do ticket). Em lançamento, usado apenas para classificar a trilha; se ausente, perguntar. |
 | `fase_lancamento` | `captacao_inicial` (se lançamento) |
 | `sazonalidade_ativa` | `nenhuma`. Outras opções: `black_friday`, `data_comemorativa`, `lancamento_competidor`. Ajusta tolerâncias de CPM e frequência. |
-| `momento_conta` | Lido do `.env` (`META_MOMENTO_CONTA`, Passo 0.7, item 3); recontado pela seção 1.3 da `trafego-criar-campanha` quando vazio, velho ou com troca de conta. `ja_vende` liga o CPA máximo calculado e os tetos de sinal e de demanda; `iniciante` deixa tudo como antes. |
+| `momento_conta` | Lido do `.env` (`META_MOMENTO_CONTA`, Passo 0.7, item 3); recontado pela seção 1.3 da `trafego-criar-campanha` quando vazio, velho, de outra conta ou a pedido do aluno. `ja_vende` liga o CPA máximo calculado e os tetos de sinal e de demanda; `iniciante` deixa tudo como antes. |
 | `historico_da_conta_disponivel` | `false`. Se `true`, usa média histórica da conta como referência em vez dos benchmarks fixos. |
 
 ### 1.3 Escopo

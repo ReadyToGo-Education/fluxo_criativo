@@ -81,23 +81,29 @@ Comportamento: skill assume defaults para campos não declarados, monta o previe
 
 Regra do time para quem está começando. Vale nesta skill e no `/trafego-testes`, no `/trafego-escalar`, no `/trafego-otimizar` e no agente `criador-de-campanhas`, que apontam para esta seção.
 
-**Momento da conta.** Fica salvo no `.env` em duas variáveis que não são segredo (podem aparecer na tela): `META_MOMENTO_CONTA` (`iniciante` ou `ja_vende`) e `META_MOMENTO_CONTA_EM` (data da contagem, AAAA-MM-DD).
+**Momento da conta.** Fica salvo no `.env` em quatro variáveis que não são segredo (podem aparecer na tela): `META_MOMENTO_CONTA` (`iniciante` ou `ja_vende`), `META_MOMENTO_CONTA_EM` (data da contagem, AAAA-MM-DD), `META_MOMENTO_CONTA_ID` (a conta de anúncios contada, `act_...`) e `META_MOMENTO_CONTA_COMPRAS` (quantas compras foram contadas).
 
-1. **Ler antes da Fase 1:**
-   ```bash
-   grep "^META_MOMENTO_CONTA=" .env | cut -d= -f2-
-   grep "^META_MOMENTO_CONTA_EM=" .env | cut -d= -f2-
-   ```
-2. **Contar de novo** se a variável estiver vazia, se a data tiver mais de 7 dias ou se o aluno trocou de conta de anúncios. A contagem é das compras da conta de anúncios nos últimos 28 dias (a mesma régua do `/lt-otimizar`): no `MCP_CONECTOR`, `ads_get_ad_entities` no nível da conta com o campo `omni_purchase`; no `APP`, `GET /act_<id>/insights?date_preset=last_28d&fields=actions` (compras em `actions`). Sem leitura possível (conta nova, campo vazio), perguntar ao aluno quantas vendas os anúncios fizeram nos últimos 28 dias. Resultado: `iniciante` (menos de 50 compras) ou `ja_vende` (50 ou mais).
-3. **Gravar no `.env`** sem abrir o arquivo, no padrão do CLAUDE.md (LEITURA SEGURA DO .env, item 4), uma chamada por variável:
-   ```bash
-   touch .env && sed -i '/^META_MOMENTO_CONTA=/d' .env && { [ -z "$(tail -c1 .env)" ] || echo >> .env; } && printf 'META_MOMENTO_CONTA=%s\n' "ja_vende" >> .env
-   touch .env && sed -i '/^META_MOMENTO_CONTA_EM=/d' .env && { [ -z "$(tail -c1 .env)" ] || echo >> .env; } && printf 'META_MOMENTO_CONTA_EM=%s\n' "2026-12-14" >> .env
-   ```
-   No Mac, trocar `sed -i` por `sed -i ''`.
-4. Registrar no preview `momento_conta: iniciante` ou `ja_vende`.
+**Precisa ser rápido.** Ler é instantâneo e é o caso de quase todas as vezes. A recontagem é uma chamada só e acontece no máximo uma vez por semana. Nada aqui pode travar a skill.
 
-**Esta seção é a fonte única da regra.** O `/trafego-escalar`, o `/trafego-otimizar`, o `/trafego-testes`, o `/trafego-pixel` e o `/estrategia-lancamento` leem essas duas variáveis e, se estiverem vazias ou com mais de 7 dias, fazem a contagem e a gravação desta seção.
+1. **Ler, numa chamada só, antes da Fase 1:**
+   ```bash
+   grep -E "^(META_MOMENTO_CONTA|META_MOMENTO_CONTA_EM|META_MOMENTO_CONTA_ID|META_MOMENTO_CONTA_COMPRAS|FB_AD_ACCOUNT_ID)=" .env
+   ```
+2. **Usar o que está salvo** quando houver valor, a data tiver 7 dias ou menos e `META_MOMENTO_CONTA_ID` for a conta em uso (`FB_AD_ACCOUNT_ID` ou a conta escolhida na conversa). Sem chamada à Meta.
+3. **Contar de novo** só se a variável estiver vazia, se a data tiver mais de 7 dias, se a conta contada for outra ou se o aluno pedir ("reconta o momento da minha conta", "atualiza o momento da conta"). A contagem é das compras da conta de anúncios nos últimos 28 dias (a mesma régua do `/lt-otimizar`), numa chamada só: no `MCP_CONECTOR`, `ads_get_ad_entities` no nível da conta com o campo `omni_purchase`; no `APP`, `GET /act_<id>/insights?date_preset=last_28d&fields=actions` (compras em `actions`). Resultado: `iniciante` (menos de 50 compras) ou `ja_vende` (50 ou mais).
+   - **Se a chamada falhar ou demorar,** seguir com o valor salvo (ou com `iniciante`, se não houver nenhum) e avisar numa linha que a contagem fica para a próxima vez. Nunca parar a skill por causa disso.
+   - **Sem leitura possível** (conta nova, campo vazio), perguntar ao aluno quantas vendas os anúncios fizeram nos últimos 28 dias.
+4. **Gravar no `.env`** sem abrir o arquivo, numa chamada só. O comando funciona igual no Windows, no Linux e no Mac (o `-i.bak` vale nos dois tipos de `sed`, e a cópia `.env.bak` é apagada em seguida):
+   ```bash
+   touch .env && sed -i.bak -E '/^META_MOMENTO_CONTA(_EM|_ID|_COMPRAS)?=/d' .env && rm -f .env.bak && { [ -z "$(tail -c1 .env)" ] || echo >> .env; } && printf 'META_MOMENTO_CONTA=%s\nMETA_MOMENTO_CONTA_EM=%s\nMETA_MOMENTO_CONTA_ID=%s\nMETA_MOMENTO_CONTA_COMPRAS=%s\n' "ja_vende" "2026-12-14" "act_123" "63" >> .env
+   ```
+5. **Mostrar sempre, numa linha,** no topo da resposta da skill de tráfego: `Momento da conta: já vende (63 compras nos últimos 28 dias, contado em 14/12).` Sem chamada a mais: a linha sai do que foi lido no passo 1.
+6. **Avisar quando mudar.** Se a recontagem trocar o momento, avisar em duas linhas o que muda dali para frente:
+   - de `iniciante` para `ja_vende`: "Sua conta passou de 50 compras em 28 dias. A partir de agora entram as regras de quem já vende: CPA máximo calculado, custo de cada aumento de verba, espera maior entre aumentos e os tetos de sinal e de demanda.";
+   - de `ja_vende` para `iniciante`: "Sua conta ficou abaixo de 50 compras em 28 dias. Voltam as regras de quem está começando: meta pelo ticket e espera de 48h entre aumentos."
+7. Registrar no preview `momento_conta: iniciante` ou `ja_vende`.
+
+**Esta seção é a fonte única da regra.** O `/trafego-escalar`, o `/trafego-otimizar`, o `/trafego-testes`, o `/trafego-pixel` e o `/estrategia-lancamento` leem essas variáveis pelo passo 1 e, nos casos do passo 3, fazem a contagem e a gravação desta seção, com a linha do passo 5 e o aviso do passo 6.
 
 As regras para conta que já vende nas outras skills (CPA máximo calculado, custo de cada aumento de verba, espera maior entre aumentos, tetos de sinal e de demanda) só aparecem com `ja_vende`. Na conta iniciante, tudo segue como está.
 

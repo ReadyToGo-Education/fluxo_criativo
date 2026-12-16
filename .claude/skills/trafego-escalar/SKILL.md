@@ -268,10 +268,9 @@ Três itens vêm de leitura; três são perguntados, **uma pergunta por vez**.
 
 **Momento da conta (lido do `.env`, antes de tudo):** a régua é a da seção 1.3 de `.claude/skills/trafego-criar-campanha/SKILL.md`: `iniciante` (menos de 50 compras nos últimos 28 dias) ou `ja_vende` (50 ou mais). Ler, sem segredo envolvido:
 ```bash
-grep "^META_MOMENTO_CONTA=" .env | cut -d= -f2-
-grep "^META_MOMENTO_CONTA_EM=" .env | cut -d= -f2-
+grep -E "^(META_MOMENTO_CONTA|META_MOMENTO_CONTA_EM|META_MOMENTO_CONTA_ID|META_MOMENTO_CONTA_COMPRAS|FB_AD_ACCOUNT_ID)=" .env
 ```
-Se vier vazio, se a data (`AAAA-MM-DD`) tiver mais de 7 dias ou se a conta escolhida no Passo 0.5 não for a da última contagem, contar de novo e gravar como manda a seção 1.3 da `/trafego-criar-campanha` (lá estão a contagem e o método de gravação). Salvar `momento_conta` na sessão e mostrar no preview. **Com `iniciante`, a skill segue exatamente como sempre foi** (meta informada pelo aluno, freios pelo CPA da janela, espera de 48h); as regras marcadas "conta que já vende" valem só com `ja_vende`.
+Se vier vazio, se a data (`AAAA-MM-DD`) tiver mais de 7 dias se a conta escolhida no Passo 0.5 não for a `META_MOMENTO_CONTA_ID` ou se o aluno pedir, contar de novo e gravar como manda a seção 1.3 da `/trafego-criar-campanha` (lá estão a contagem, a gravação, a linha de "Momento da conta" no topo e o aviso quando o momento mudar; se a contagem falhar, seguir com o valor salvo). Salvar `momento_conta` na sessão e mostrar no preview. **Com `iniciante`, a skill segue exatamente como sempre foi** (meta informada pelo aluno, freios pelo CPA da janela, espera de 48h); as regras marcadas "conta que já vende" valem só com `ja_vende`.
 
 **Item 1. Tipo de funil (inferido):** pelo `objective` das campanhas (venda otimizando por Compra = perpétuo; Lead = lançamento/captação). Só perguntar se o escopo misturar objetivos:
 ```
@@ -550,7 +549,7 @@ A skill roda 4 checagens e imprime um bloco curto de confiabilidade antes do Che
 
 ### Passo 0.8. Checklist de prontidão (gate antes de executar)
 
-**Remarketing não é candidato (toda conta).** Antes do checklist, tirar da lista toda campanha ou conjunto de remarketing (público de quem visitou a página, engajou, assistiu vídeo, iniciou checkout e afins), reconhecido pela nomenclatura (RMKT, remarketing, quente, visitantes) ou pelo público do conjunto quando a leitura trouxer; na dúvida, perguntar ao aluno. Também não entra como conjunto a duplicar ou a consolidar (Horizontal, CBO). Explicar em uma linha: "remarketing só colhe o que o topo plantou: para vender mais, a gente escala o topo, e o público de remarketing cresce junto". Ela aparece nas reprovadas com esse motivo (princípio 15), nunca some.
+**Remarketing não é candidato (toda conta).** Antes do checklist, tirar da lista toda campanha ou conjunto de remarketing (público de quem visitou a página, engajou, assistiu vídeo, iniciou checkout e afins), reconhecido nesta ordem: (1) **pelo público do conjunto**, o sinal principal: o direcionamento do conjunto (`targeting`, lido junto com os conjuntos, sem chamada a mais) usa público personalizado de site, engajamento, vídeo, lista de clientes ou evento do pixel e não tem público aberto ao lado; (2) **pelo nome**, só como pista: "RMKT", "remarketing" ou "retarget" no nome confirmam; "quente", "visitantes" e parecidos nunca tiram a campanha sozinhos. Quando o público e o nome não batem (nome de remarketing com público aberto, ou nome de topo com público personalizado), ou quando a leitura não trouxe o público, perguntar ao aluno numa linha só, listando as campanhas em dúvida de uma vez: "Estas campanhas são de remarketing (falam só com quem já te conhece)? 1. Sim 2. Não". Também não entra como conjunto a duplicar ou a consolidar (Horizontal, CBO). Explicar em uma linha: "remarketing só colhe o que o topo plantou: para vender mais, a gente escala o topo, e o público de remarketing cresce junto". Ela aparece nas reprovadas com esse motivo (princípio 15), nunca some.
 
 Para cada campanha selecionada, rodar o checklist da seção 5 (Critérios de gatilho) E da seção 12 da skill `trafego-otimizar` (Sinal de prontidão para escala). Todas as condições precisam ser verdadeiras simultaneamente:
 
