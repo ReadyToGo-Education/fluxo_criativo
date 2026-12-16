@@ -305,14 +305,22 @@ pode pagar por venda e ainda ficar com o lucro que quer.
 
 Digite o número:
 ```
-Se 1, **uma pergunta por mensagem**, nesta ordem:
-1. "Quanto um cliente paga, em média, em até 30 dias depois da primeira compra, somando produto, order bump e upsell? (ex: R$ 400)"
+Se 1:
+
+**Receita real primeiro.** Se a conferência de vendas do checkout (`.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`) consegue ler as vendas pela API (Hotmart ou Kiwify configuradas no `.env`), calcular a receita do cliente em 30 dias com o que de fato entrou: vendas aprovadas dos últimos 30 dias (produto, order bump e upsell), menos reembolsos e chargebacks, dividido pelo número de compradores do produto principal no mesmo período. É a mesma leitura da conferência, sem chamada a mais quando ela já rodou na sessão. Mostrar o valor e pedir só a confirmação ("Pelas suas vendas, cada cliente deixou R$ {valor} em 30 dias. Uso esse valor? 1. Sim 2. Quero informar outro"). `receita_30d_origem: checkout`.
+
+**Sem acesso às vendas,** não pedir a soma dos preços: perguntar quantos compradores, de cada 10, levam o order bump e o upsell, e calcular `receita_30d_brl = ticket + preço do order bump × (bump ÷ 10) + preço do upsell × (upsell ÷ 10)`. `receita_30d_origem: aluno`.
+
+**Limite até confirmar.** Com `receita_30d_origem: aluno`, se o CPA máximo passar do CPA de equilíbrio da primeira compra (`ticket × margem de contribuição`), a escala usa esse CPA de equilíbrio como limite (`cpa_limite_brl`) até o checkout confirmar a receita de 30 dias. Avisar numa linha: "Seu CPA máximo é R$ {cpa_maximo}, mas, até as vendas confirmarem o order bump e o upsell, a escala vai até R$ {cpa_limite}, que é o que uma venda sozinha paga." Com `receita_30d_origem: checkout`, `cpa_limite_brl = cpa_maximo_brl`.
+
+Depois, **uma pergunta por mensagem**, nesta ordem:
+1. Receita do cliente em 30 dias, pelo checkout ou pela pergunta do bump e do upsell (acima).
 2. "Quanto desse valor vai em taxas e impostos, em reais? (ex: R$ 120)". Se as taxas da Pergunta 4 já vieram, não perguntar: mostrar a conta (receita em 30 dias × (taxa da plataforma + imposto)) em reais e pedir só a confirmação.
 3. "Quanto de lucro você quer por venda, em reais? (ex: R$ 80)"
 
 `cpa_maximo_brl = receita do cliente em 30 dias - taxas e impostos - lucro desejado`. Exemplo: R$ 400 - R$ 120 - R$ 80 = R$ 200, ou seja, CPA abaixo de R$ 200 está liberado para escalar. Resultado zero ou negativo: avisar que, com esses números, não sobra espaço para pagar anúncio e pedir para revisar a receita ou o lucro desejado.
 
-O CPA máximo vira a meta de CPA (`cpa_target`) que o checklist (Passo 0.8), os gatilhos (§5) e os freios (§6) já usam, e fica salvo com `cpa_maximo_origem: calculado`. Se o aluno escolher 2, vale a meta dele: `cpa_maximo_brl` = meta informada, `cpa_maximo_origem: informado`. **Em lançamento (CPL), o CPA máximo não se aplica:** segue a meta de CPL da pergunta acima, mesmo na conta que já vende.
+O CPA máximo (ou o `cpa_limite_brl`, enquanto a receita não estiver confirmada) vira a meta de CPA (`cpa_target`) que o checklist (Passo 0.8), os gatilhos (§5) e os freios (§6) já usam, e fica salvo com `cpa_maximo_origem: calculado`. Se o aluno escolher 2, vale a meta dele: `cpa_maximo_brl` = meta informada, `cpa_maximo_origem: informado`. **Em lançamento (CPL), o CPA máximo não se aplica:** segue a meta de CPL da pergunta acima, mesmo na conta que já vende.
 
 **Pergunta 4. Margem de contribuição (para decidir por lucro, não só por CPA):**
 
