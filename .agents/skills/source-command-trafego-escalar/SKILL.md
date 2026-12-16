@@ -96,7 +96,7 @@ Se o aluno pediu escala sem rodar a otimização antes, executar internamente:
    - Última edição ≥ 48h
    - Histórico mínimo da trilha cumprido
    - Sem evento sazonal perturbador
-   - ≥ 2 criativos saudáveis no conjunto
+   - ≥ 3 ângulos diferentes no conjunto (toda trilha) e ≥ 2 criativos saudáveis
    - Cooldown ≥ 168h (7d perpétuo low/mid), ≥ 336h (14d perpétuo high) ou ≥ 24h (lançamento) desde o último handoff de descida (última linha `freio_total` do histórico da campanha; sem arquivo, não houve descida)
    - Falso vencedor: se o detector da `/trafego-diagnostico` rodou nesta sessão, a entidade saiu `vencedor_real` com score de confiança 50 ou mais (de 50 a 74, só escala gradual, sem velocidade agressiva). Se não rodou, oferecer o detector (`/trafego-diagnostico` opção [4], só leitura); se o aluno recusar, seguir com "falso vencedor não verificado" no plano do Passo 4
 
@@ -189,6 +189,8 @@ Confirmar que há criativos saudáveis disponíveis:
 Quantos criativos saudáveis (CTR ≥ saudável) estão ativos no conjunto
 hoje? Preciso de no mínimo 2 (ou 3 se a velocidade for agressiva).
 ```
+
+Em qualquer conta e trilha, o conjunto precisa de pelo menos 3 ângulos diferentes antes de qualquer incremento (§5 da SKILL). Ângulo diferente muda pelo menos uma destas coisas: gancho, assunto, chamada final, público a quem fala ou formato. Dez anúncios parecidos valem por um.
 
 Se faltar backup, sugerir produzir antes: copy em `/copy-anuncio`, imagem em `/criativo-estatico`, vídeo em `/video-heygen`, `/video-remotion` ou `/video-editar`.
 

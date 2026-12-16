@@ -967,6 +967,7 @@ condicoes_de_handoff_para_escala:
     sem_evento_sazonal_perturbador: true
   backup:
     criativos_saudaveis_no_conjunto: ">=2"       # >=3 para velocidade agressiva
+    angulos_diferentes_no_conjunto: ">=3"         # toda trilha: muda gancho, assunto, chamada final, público ou formato (trafego-escalar §5)
   cooldown:
     horas_desde_ultimo_handoff_de_descida:     # fonte: data da última linha com status freio_total em
                                                # meus-produtos/{ativo}/trafego/escalar/historico-{campaign_id}.md
