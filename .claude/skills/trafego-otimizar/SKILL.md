@@ -284,12 +284,11 @@ Qual é o valor do produto que essa campanha vende, em reais?
 (ex: 97, 297, 997)
 ```
 
-**Item 3. Momento da conta (lido do `.env`):** ler as duas variáveis, que não são segredo e podem aparecer na tela:
+**Item 3. Momento da conta (lido do `.env`):** ler as variáveis numa chamada só (não são segredo e podem aparecer na tela):
 ```bash
-grep "^META_MOMENTO_CONTA=" .env | cut -d= -f2-
-grep "^META_MOMENTO_CONTA_EM=" .env | cut -d= -f2-
+grep -E "^(META_MOMENTO_CONTA|META_MOMENTO_CONTA_EM|META_MOMENTO_CONTA_ID|META_MOMENTO_CONTA_COMPRAS|FB_AD_ACCOUNT_ID)=" .env
 ```
-Se estiver vazio, se a data tiver mais de 7 dias ou se o aluno trocou de conta de anúncios, contar de novo e gravar como manda a seção 1.3 de `.claude/skills/trafego-criar-campanha/SKILL.md` (régua única: menos de 50 compras nos últimos 28 dias é `iniciante`; 50 ou mais é `ja_vende`). Não criar outra régua aqui. Salvar como `momento_conta`.
+Se estiver vazio, se a data tiver mais de 7 dias, se `META_MOMENTO_CONTA_ID` for outra conta ou se o aluno pedir, contar de novo e gravar como manda a seção 1.3 (com a linha de "Momento da conta" no topo e o aviso quando o momento mudar; se a contagem falhar, seguir com o valor salvo) de `.claude/skills/trafego-criar-campanha/SKILL.md` (régua única: menos de 50 compras nos últimos 28 dias é `iniciante`; 50 ou mais é `ja_vende`). Não criar outra régua aqui. Salvar como `momento_conta`.
 
 > **Regra de ouro do momento da conta.** O CPA máximo calculado (Pergunta 1b) e os tetos de sinal e de demanda (§5.2, itens 0 e 4b) só valem com `momento_conta: ja_vende`. Com `iniciante`, a skill segue exatamente como antes: meta informada ou 50% do ticket, e o diagnóstico de gargalo com os itens 1 a 6. A regra da conta iniciante em §8.1 usa este mesmo `momento_conta`.
 
@@ -316,13 +315,14 @@ Se o aluno informar o valor, salvar como `meta_cpa_cpl_declarada` (na conta `ja_
 
 O CPA máximo é quanto dá para pagar por um cliente sem perder o lucro que o aluno quer. Conta: `cpa_maximo_brl = receita_30d_brl - taxas_impostos_brl - lucro_desejado_brl`. Uma pergunta por mensagem, nesta ordem:
 
-1. Receita do cliente em 30 dias:
-   ```
-   Quanto um cliente paga, em média, em até 30 dias depois da primeira compra?
-   Some produto, order bump e upsell.
-   (ex: R$ 400)
-   ```
-   Salvar como `receita_30d_brl`. Se o aluno não souber, usar o ticket do resumo e avisar que o CPA máximo sai mais baixo do que o real.
+1. Receita do cliente em 30 dias. Salvar como `receita_30d_brl`, com a origem.
+
+   **Receita real primeiro.** Se a conferência de vendas do checkout (`.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`) consegue ler as vendas pela API (Hotmart ou Kiwify configuradas no `.env`), calcular a receita do cliente em 30 dias com o que de fato entrou: vendas aprovadas dos últimos 30 dias (produto, order bump e upsell), menos reembolsos e chargebacks, dividido pelo número de compradores do produto principal no mesmo período. É a mesma leitura da conferência, sem chamada a mais quando ela já rodou na sessão. Mostrar o valor e pedir só a confirmação ("Pelas suas vendas, cada cliente deixou R$ {valor} em 30 dias. Uso esse valor? 1. Sim 2. Quero informar outro"). `receita_30d_origem: checkout`.
+
+   **Sem acesso às vendas,** não pedir a soma dos preços: perguntar quantos compradores, de cada 10, levam o order bump e o upsell, e calcular `receita_30d_brl = ticket + preço do order bump × (bump ÷ 10) + preço do upsell × (upsell ÷ 10)`. `receita_30d_origem: aluno`.
+
+   **Limite até confirmar.** Com `receita_30d_origem: aluno`, se o CPA máximo passar do CPA de equilíbrio da primeira compra (`ticket × margem de contribuição`), a escala usa esse CPA de equilíbrio como limite (`cpa_limite_brl`) até o checkout confirmar a receita de 30 dias. Avisar numa linha: "Seu CPA máximo é R$ {cpa_maximo}, mas, até as vendas confirmarem o order bump e o upsell, a escala vai até R$ {cpa_limite}, que é o que uma venda sozinha paga." Com `receita_30d_origem: checkout`, `cpa_limite_brl = cpa_maximo_brl`.
+   Se o aluno não souber nem a frequência do bump e do upsell, usar o ticket do resumo e avisar que o CPA máximo sai mais baixo do que o real.
 2. Taxas e impostos: **reaproveitar a Pergunta 2** (as 3 taxas, uma por mensagem), feita aqui no lugar de depois. Calcular `taxas_impostos_brl = receita_30d_brl × (taxa_plataforma + reembolso + imposto_faturamento)`. Se o aluno escolher "Não sei agora", perguntar o valor direto em reais:
    ```
    Desses R$ {receita_30d}, quanto vai em taxas e impostos, em reais?
@@ -349,7 +349,7 @@ Digite o número:
 ```
 Exemplo: R$ 400 - R$ 120 - R$ 80 = **R$ 200** de CPA máximo.
 
-- Se 1: `meta_cpa_cpl_declarada = cpa_maximo_brl`, `cpa_maximo_origem: calculado`.
+- Se 1: `meta_cpa_cpl_declarada = cpa_limite_brl` (igual ao CPA máximo quando a receita veio do checkout), `cpa_maximo_origem: calculado`.
 - Se 2: pedir o valor; ele vira `meta_cpa_cpl_declarada` e `cpa_maximo_brl`, com `cpa_maximo_origem: informado`.
 - Resultado zero ou negativo: o lucro desejado não cabe na receita. Avisar, perguntar de novo o lucro ou, se o aluno preferir, cair nos 50% do ticket.
 - Esta mesma conta, com a mesma variável `cpa_maximo_brl`, é usada pelo `/trafego-escalar`; no handoff, ela vai no payload.
@@ -441,7 +441,7 @@ Com as respostas do aluno e as leituras em mãos, a skill mapeia os dados para o
 | `ticket_brl` | Lido do `resumo-produto.md`. Sem resumo ou sem preço: inferido como `meta_cpa_cpl_declarada ÷ 0,5` (perpétuo) quando a meta foi declarada (nunca a partir do CPA máximo calculado, que não depende do ticket). Em lançamento, usado apenas para classificar a trilha; se ausente, perguntar. |
 | `fase_lancamento` | `captacao_inicial` (se lançamento) |
 | `sazonalidade_ativa` | `nenhuma`. Outras opções: `black_friday`, `data_comemorativa`, `lancamento_competidor`. Ajusta tolerâncias de CPM e frequência. |
-| `momento_conta` | Lido do `.env` (`META_MOMENTO_CONTA`, Passo 0.7, item 3); recontado pela seção 1.3 da `trafego-criar-campanha` quando vazio, velho ou com troca de conta. `ja_vende` liga o CPA máximo calculado e os tetos de sinal e de demanda; `iniciante` deixa tudo como antes. |
+| `momento_conta` | Lido do `.env` (`META_MOMENTO_CONTA`, Passo 0.7, item 3); recontado pela seção 1.3 da `trafego-criar-campanha` quando vazio, velho, de outra conta ou a pedido do aluno. `ja_vende` liga o CPA máximo calculado e os tetos de sinal e de demanda; `iniciante` deixa tudo como antes. |
 | `historico_da_conta_disponivel` | `false`. Se `true`, usa média histórica da conta como referência em vez dos benchmarks fixos. |
 
 ### 1.3 Escopo
@@ -636,7 +636,7 @@ A zona **amarela** é a novidade: campanha acima da meta de CPA que **ainda dá 
 
 **Ordem de teste da zona (por campanha):** primeiro a vermelha (lucro/dia negativo, ou seja, ROAS abaixo do break-even), depois a verde (CPA ≤ meta), e o resto é amarela. Assim, se a meta declarada passar do CPA de break-even, a campanha com prejuízo continua vermelha.
 
-**CPA máximo acima do CPA de break-even (só `ja_vende`):** o CPA máximo conta 30 dias de receita (produto, order bump e upsell); o AOV da Meta só enxerga a compra rastreada. Quando o CPA máximo passar do CPA de break-even, avisar essa diferença e marcar como **borda** ("veredito depende da receita depois da primeira compra") a campanha cujo CPA fica entre os dois.
+**CPA máximo acima do CPA de break-even (só `ja_vende`):** o CPA máximo conta 30 dias de receita (produto, order bump e upsell); o AOV da Meta só enxerga a compra rastreada. Quando o CPA máximo passar do CPA de break-even: com `receita_30d_origem: checkout`, a receita depois da primeira compra está confirmada e a campanha entre os dois segue a meta normalmente; com `receita_30d_origem: aluno`, a meta usada é o `cpa_limite_brl` (o próprio break-even) e a campanha cujo CPA fica entre os dois é marcada como **borda** ("veredito depende da receita depois da primeira compra"), sem recomendação de escala até o checkout confirmar.
 
 **Duas visões, nunca misturadas:**
 - **Decisão de campanha:** margem de contribuição (sem custo fixo). Decide escalar/manter/conter.
@@ -1178,6 +1178,8 @@ meta_cpa:                                  # Passo 0.7, Perguntas 1 e 1b
   origem: informada | cpa_maximo_calculado | default_50_ticket
   cpa_maximo_brl: ...                      # só ja_vende; mesma variável do /trafego-escalar
   cpa_maximo_origem: calculado | informado # só ja_vende
+  receita_30d_origem: checkout | aluno | null # só ja_vende com CPA máximo calculado
+  cpa_limite_brl: float | null               # meta usada até o checkout confirmar a receita de 30 dias
   receita_30d_brl: ...                     # só quando calculado
   taxas_impostos_brl: ...                  # só quando calculado
   lucro_desejado_brl: ...                  # só quando calculado
