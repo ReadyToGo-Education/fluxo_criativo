@@ -576,6 +576,15 @@ Para cada campanha selecionada, rodar o checklist da seção 5 (Critérios de ga
 
 > **Zona amarela explícita.** Campanha em zona amarela (CPA acima do target × 0,9 mas ROAS ≥ break-even) **não passa** neste checklist e é devolvida pra `/trafego-otimizar` otimizar criativo. Escalar zona amarela sobe verba em campanha que ainda não consolidou margem. A otimizar diz, na §3.6, que "zona amarela se otimiza, não se contém"; aqui a tradução é "zona amarela se otimiza, não se escala".
 
+> **Aviso de CPA baixo demais (só conta que já vende, perpétuo).** Na campanha que passou no checklist, se o CPA da janela longa estiver na metade do CPA máximo (`cpa_maximo_brl`) ou abaixo, mostrar o aviso. A metade é a referência do projeto para esse gatilho. Exemplo: CPA máximo de R$ 215 com a venda saindo a R$ 50.
+> ```
+> 💡 Tem lucro ficando na mesa. Sua venda sai a R$ {cpa_janela_longa} e você
+> pode pagar até R$ {cpa_maximo_brl}. Recomendo subir a verba em degraus até o
+> CPA chegar perto do máximo. O retorno por real investido (ROAS) cai um pouco,
+> mas o lucro total sobe, porque entram mais vendas que ainda dão lucro.
+> ```
+> O aviso não muda a velocidade nem pula degraus (princípio 1): só deixa claro que há espaço para crescer. Na conta iniciante, não se aplica.
+
 ### Passo 0.85. Score de risco por incremento
 
 Para cada campanha/adset que passou no checklist de prontidão (0.8), ou que chegou por handoff da otimização, calcular o score de risco de incremento antes de montar o plano. Ver sub-skill `sub-skills/risco-incremento.md` para variáveis, faixas e regras.
