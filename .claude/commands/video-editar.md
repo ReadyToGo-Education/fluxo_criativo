@@ -35,6 +35,8 @@ Se não estiver instalado, oriente o aluno:
 
 Não prossiga sem confirmar que o FFmpeg está instalado.
 
+**Mac: legenda e texto na imagem.** O `ffmpeg` do Homebrew vem sem as partes que escrevem texto no vídeo (filtros `ass`, `subtitles` e `drawtext`). Para legenda queimada e para os efeitos com texto (gancho, lower third, CTA final), o aluno precisa também da versão completa: peça autorização e rode `brew install ffmpeg-full`. Ela fica separada do `ffmpeg` atual e não muda nada no que o aluno já usa. O script da edição automática encontra a versão completa sozinho. Nos comandos manuais da seção OUTRAS EDIÇÕES que escrevem texto na imagem, use `/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg` no lugar de `ffmpeg` (em Mac Intel, `/usr/local/opt/ffmpeg-full/bin/ffmpeg`).
+
 ### Python (para a edição automática)
 
 A edição automática usa o script `scripts/video-edicao-automatica.py`, que só precisa da biblioteca padrão do Python. Descubra o comando do Python da sessão como manda o `CLAUDE.md` (`python3 --version` ou `py -3 --version`) e use o mesmo em todos os comandos abaixo. Nos exemplos está `python3`.
@@ -49,7 +51,7 @@ O corte de silêncios não precisa do whisper.cpp: ele mede o volume do áudio. 
 python3 scripts/video-edicao-automatica.py verificar
 ```
 
-A saída diz, em português, o que está ok e o que falta. Código de saída 0: tudo pronto. Código 3: falta o whisper.cpp ou o modelo. Código 2: falta o FFmpeg.
+A saída diz, em português, o que está ok e o que falta. Código de saída 0: tudo pronto. Código 2: falta o FFmpeg. Código 3: falta o whisper.cpp ou o modelo. Código 4: o FFmpeg não escreve legenda na imagem (o corte e o `.srt` funcionam; para queimar a legenda, instale a versão completa como a saída indica, com autorização do aluno; no Mac, `brew install ffmpeg-full`).
 
 2. Se faltar o whisper.cpp ou o modelo, avise o aluno que vai instalar uma única vez (cerca de 480 MB, de 2 a 5 minutos conforme a internet) e rode:
 

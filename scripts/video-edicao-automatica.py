@@ -138,12 +138,74 @@ def parecidas(a, b):
     return False
 
 
+# Versão completa do FFmpeg pelo Homebrew (Mac e Linux). Ela fica fora do PATH de propósito
+# (keg-only), então o script procura nela quando o FFmpeg do PATH não escreve legenda na imagem.
+PASTAS_FFMPEG_COMPLETO = [
+    Path("/opt/homebrew/opt/ffmpeg-full/bin"),
+    Path("/usr/local/opt/ffmpeg-full/bin"),
+    Path("/home/linuxbrew/.linuxbrew/opt/ffmpeg-full/bin"),
+]
+_FFMPEG_ACHADO = {}
+
+
+def tem_filtro_legenda(ffmpeg):
+    """O filtro "ass" (biblioteca libass) é o que queima a legenda no vídeo."""
+    r = rodar([ffmpeg, "-hide_banner", "-filters"])
+    return r.returncode == 0 and re.search(r"^\s*\S+\s+ass\s", r.stdout, re.M) is not None
+
+
+def achar_ffmpeg():
+    """Devolve {"ffmpeg", "ffprobe", "legenda"} ou None se não houver FFmpeg.
+
+    Prefere o FFmpeg do PATH; se ele não escreve legenda na imagem (o "ffmpeg" do Homebrew
+    vem sem a libass), usa a versão completa ("ffmpeg-full") quando ela está instalada.
+    """
+    if "achado" in _FFMPEG_ACHADO:
+        return _FFMPEG_ACHADO["achado"]
+    candidatos = []
+    f, p = shutil.which("ffmpeg"), shutil.which("ffprobe")
+    if f and p:
+        candidatos.append((f, p))
+    for pasta in PASTAS_FFMPEG_COMPLETO:
+        f, p = pasta / "ffmpeg", pasta / "ffprobe"
+        if f.is_file() and p.is_file():
+            candidatos.append((str(f), str(p)))
+    achado = None
+    for f, p in candidatos:
+        if tem_filtro_legenda(f):
+            achado = {"ffmpeg": f, "ffprobe": p, "legenda": True}
+            break
+    if achado is None and candidatos:
+        achado = {"ffmpeg": candidatos[0][0], "ffprobe": candidatos[0][1], "legenda": False}
+    _FFMPEG_ACHADO["achado"] = achado
+    return achado
+
+
 def ffmpeg_ok():
-    return shutil.which("ffmpeg") and shutil.which("ffprobe")
+    return achar_ffmpeg() is not None
+
+
+def bin_ffmpeg():
+    return achar_ffmpeg()["ffmpeg"]
+
+
+def bin_ffprobe():
+    return achar_ffmpeg()["ffprobe"]
+
+
+def como_instalar_ffmpeg_com_legenda():
+    sistema = platform.system()
+    if sistema == "Darwin":
+        return ("No Mac, instale a versão completa pelo Homebrew: brew install ffmpeg-full "
+                "(fica separada do ffmpeg atual; o script encontra sozinho).")
+    if sistema == "Windows":
+        return "No Windows, instale a versão completa: winget install Gyan.FFmpeg"
+    return ("No Linux, instale o FFmpeg da distribuição (sudo apt install ffmpeg) "
+            "ou, com o Homebrew, brew install ffmpeg-full.")
 
 
 def versao_ffmpeg():
-    r = rodar(["ffmpeg", "-version"])
+    r = rodar([bin_ffmpeg(), "-version"])
     m = re.search(r"version\s+n?(\d+)\.", r.stdout)
     return int(m.group(1)) if m else 99  # versões de desenvolvimento são novas
 
@@ -159,7 +221,7 @@ def threads_padrao():
 
 def info_video(caminho):
     r = rodar([
-        "ffprobe", "-v", "error", "-show_entries",
+        bin_ffprobe(), "-v", "error", "-show_entries",
         "format=duration:stream=index,codec_type,width,height,avg_frame_rate,r_frame_rate"
         ":stream_side_data=rotation:stream_tags=rotate",
         "-of", "json", caminho,
@@ -260,8 +322,15 @@ def baixar(url, destino):
 
 def cmd_verificar(a):
     tudo_ok = True
-    if ffmpeg_ok():
+    achado = achar_ffmpeg()
+    if achado:
         print("FFmpeg: ok (versão %s)" % versao_ffmpeg())
+        if achado["legenda"]:
+            completo = Path(achado["ffmpeg"]).parent in PASTAS_FFMPEG_COMPLETO
+            print("Legenda queimada no vídeo: ok" + (" (usa a versão completa do FFmpeg)" if completo else ""))
+        else:
+            print("Legenda queimada no vídeo: FALTA (este FFmpeg não escreve legenda na imagem)")
+            print(como_instalar_ffmpeg_com_legenda())
     else:
         print("FFmpeg: FALTA")
         tudo_ok = False
@@ -274,6 +343,8 @@ def cmd_verificar(a):
         sys.exit(2)
     if not w or not modelo_ok(a.modelo):
         sys.exit(3)
+    if not achado["legenda"]:
+        sys.exit(4)
 
 
 def cmd_instalar_whisper(a):
@@ -442,7 +513,7 @@ def ajustar_tempos(palavras, silencios, duracao):
 
 def extrair_audio(video, wav):
     r = rodar([
-        "ffmpeg", "-y", "-v", "error", "-i", video, "-vn", "-ac", "1", "-ar", "16000",
+        bin_ffmpeg(), "-y", "-v", "error", "-i", video, "-vn", "-ac", "1", "-ar", "16000",
         "-af", "aresample=async=1:first_pts=0", "-c:a", "pcm_s16le", wav,
     ])
     if r.returncode != 0:
@@ -1115,6 +1186,11 @@ def cmd_renderizar(a):
         largura, altura = novo_l, novo_a
 
     queimar = a.queimar_legenda
+    if queimar and not achar_ffmpeg()["legenda"]:
+        falhar("o FFmpeg deste computador não escreve legenda na imagem do vídeo. "
+               + como_instalar_ffmpeg_com_legenda()
+               + " Sem isso, dá para gerar o vídeo só com os cortes (sem --queimar-legenda) "
+               "e usar o .srt separado.", 4)
     if queimar:
         srt = pasta / "legendas.srt"
         if not srt.is_file():
@@ -1148,7 +1224,7 @@ def cmd_renderizar(a):
     opcao_filtro = ["-/filter_complex", "filtro.txt"] if versao_ffmpeg() >= 7 else \
         ["-filter_complex_script", "filtro.txt"]
     saida.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["ffmpeg", "-y", "-hide_banner", "-v", "error", "-i", str(video)] + opcao_filtro + [
+    cmd = [bin_ffmpeg(), "-y", "-hide_banner", "-v", "error", "-i", str(video)] + opcao_filtro + [
         "-map", "[vout]", "-map", "[ac]", "-c:v", "libx264", "-preset", a.preset, "-crf", str(a.crf),
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(saida),
     ]
