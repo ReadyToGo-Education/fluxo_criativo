@@ -549,7 +549,7 @@ button{font-family:inherit;}
   .acc-list{grid-template-columns:1fr;}
 }
 @media print{
-  .sidebar,.topbar,.tabstrip{display:none;}
+  .sidebar,.topbar,.tabstrip,.sala-wrap{display:none!important;}
   .app{grid-template-columns:1fr;}
   .section{display:block!important;}
   .acc-body,.objecao-body{display:block!important;}
@@ -659,6 +659,21 @@ _JS = """\
   };
   document.head.appendChild(s);
 })();"""
+
+
+# O PDF vive em painel/exportar-pdf.js, fora do HTML gravado em cada produto,
+# para que uma correcao nele chegue tambem aos paineis ja criados.
+SCRIPT_EXPORTAR_PDF = '<script src="../../painel/exportar-pdf.js"></script>'
+
+
+def garantir_exportar_pdf(html_txt: str) -> str:
+    """Liga o exportador de PDF a um painel criado antes de ele existir."""
+    if "exportar-pdf.js" in html_txt or 'class="btn-export"' not in html_txt:
+        return html_txt
+    inicio, fim, resto = html_txt.rpartition("</body>")
+    if not fim:
+        return html_txt
+    return f"{inicio}{SCRIPT_EXPORTAR_PDF}\n{fim}{resto}"
 
 
 def _escape(value: str | None) -> str:
@@ -845,6 +860,7 @@ def build_shell(nome_produto: str, owner: str = "", timestamp: str = "") -> str:
 <script>
 {_JS}
 </script>
+{SCRIPT_EXPORTAR_PDF}
 </body>
 </html>
 """

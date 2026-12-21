@@ -61,6 +61,8 @@ Em seguida, recarregue a página do navegador.
 ```
 painel/
   index.html                     ← shell que monta a navegação e carrega o painel do produto ativo
+  exportar-pdf.js                ← botão "Exportar PDF": monta o PDF do produto e abre a janela de salvar
+  vendor/pdf-lib.min.js          ← biblioteca que desenha o PDF (licença MIT)
   sala-assets/
     bonecos/{prod,copy,...}.png  ← sprite sheets dos 7 agentes (4 direções de caminhar)
 workshop-live-office.html        ← Sala dos Agentes (mapa, móveis, polling, diff handler)

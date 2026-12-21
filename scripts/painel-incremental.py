@@ -1630,6 +1630,8 @@ def main() -> int:
         count=1,
     )
 
+    existente = tmpl.garantir_exportar_pdf(existente)
+
     painel_path.write_text(existente, encoding="utf-8")
 
     caminho_rel = painel_path.relative_to(REPO_ROOT)

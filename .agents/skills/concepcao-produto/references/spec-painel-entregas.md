@@ -36,7 +36,7 @@ PESQUISA                    <- FIXO (rotulo de grupo)
 
 - Item ativo: borda verde na esquerda + texto verde bold
 - Clique em item: chama `showPanel(id)` que esconde todos e exibe o painel correspondente
-- Botao Exportar: `window.print()`, CSS @media print expande accordions, esconde sidebar
+- Botao Exportar (e Ctrl+P / Cmd+P): `painel/exportar-pdf.js` monta o PDF com as secoes preenchidas e abre a janela de salvar, sem tela de impressao. Secao nova no painel precisa entrar na lista `TITULOS` desse arquivo para sair no PDF
 
 ### Versao mobile (< 768px)
 
