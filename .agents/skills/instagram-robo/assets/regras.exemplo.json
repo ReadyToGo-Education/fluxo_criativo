@@ -1,0 +1,100 @@
+{
+  "conta": "@seu_perfil",
+  "ignorar_respostas_de_comentario": true,
+  "comentarios": [
+    {
+      "nome": "Material gratuito",
+      "ativa": true,
+      "palavras_chave": [
+        "eu quero",
+        "quero"
+      ],
+      "modo": "contem",
+      "posts": [],
+      "respostas_publicas": [
+        "{usuario} te mandei no direct 📩",
+        "Enviado, {usuario}. Confere o seu direct.",
+        "{usuario} acabei de te mandar o link no direct."
+      ],
+      "mensagem_direct": "Oi, {nome}. Aqui está o material que você pediu: https://seusite.com/material"
+    }
+  ],
+  "direct": [
+    {
+      "nome": "Semana 1, carta 1",
+      "abertura": "Aqui está a sua carta da semana, {nome}.",
+      "ativa": true,
+      "origem": "story",
+      "ativa_de": "2026-12-14",
+      "ativa_ate": "2026-12-20",
+      "palavras_chave": [
+        "1",
+        "carta 1"
+      ],
+      "modo": "exata",
+      "resposta": [
+        "Primeira parte do texto que explica a carta 1.",
+        "Segunda parte do texto da carta 1."
+      ],
+      "imagem": "carta-1.png",
+      "botao": {
+        "cartao": "Conheça a imersão",
+        "titulo": "Quero conhecer",
+        "url": "https://seusite.com/imersao"
+      }
+    },
+    {
+      "nome": "Semana 1, carta 2",
+      "ativa": true,
+      "origem": "story",
+      "ativa_de": "2026-12-14",
+      "ativa_ate": "2026-12-20",
+      "palavras_chave": [
+        "2",
+        "carta 2"
+      ],
+      "modo": "exata",
+      "resposta": [
+        "Texto da carta 2. Se essa carta falou com você, toque no botão abaixo."
+      ],
+      "respostas_rapidas": [
+        {
+          "titulo": "Quero o convite",
+          "envia": "CONVITE"
+        }
+      ]
+    },
+    {
+      "nome": "Semana 1, convite",
+      "ativa": true,
+      "ativa_de": "2026-12-14",
+      "ativa_ate": "2026-12-22",
+      "palavras_chave": [
+        "convite"
+      ],
+      "modo": "contem",
+      "resposta": "Que bom que a carta chegou até você. O próximo passo é o evento.",
+      "botao": {
+        "cartao": "Convite para o evento",
+        "titulo": "Garantir minha vaga",
+        "url": "https://seusite.com/evento"
+      }
+    },
+    {
+      "nome": "Preço",
+      "ativa": true,
+      "palavras_chave": [
+        "preco",
+        "valor",
+        "quanto custa"
+      ],
+      "modo": "contem",
+      "resposta": "O investimento está na página, junto com tudo o que você recebe.",
+      "botao": {
+        "cartao": "Veja o que está incluído",
+        "titulo": "Abrir a página",
+        "url": "https://seusite.com/pagina"
+      }
+    }
+  ]
+}
