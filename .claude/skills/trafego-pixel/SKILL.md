@@ -231,6 +231,23 @@ Eventos personalizados são listados separadamente, sem categoria fixa.
 - **`Lead` zero em conta de lançamento:** mesma lógica.
 - **`InitiateCheckout` cai mais de 50%** vs a janela anterior: o fluxo de checkout quebrou. Cruzar com o output [8] Problemas Ocultos da `/trafego-analise` e, para a etapa de checkout, com a `/trafego-oferta-funil`.
 
+### 4.2 Meta de qualidade dos eventos (vale para toda conta)
+
+Sempre que a nota de qualidade de correspondência estiver disponível (`event_match_quality` no modo App, `ads_get_dataset_quality` no MCP), mostre a nota de cada evento ao lado da meta de referência do projeto:
+
+| Evento | Meta de referência |
+|---|---|
+| `Purchase` (Compra) | 9,3 ou mais |
+| `InitiateCheckout` (Início de checkout) | 9,3 ou mais |
+| `Lead` | 9,3 ou mais |
+| `PageView` (Visualização de página) | 7,5 já é bom |
+
+Regras de apresentação:
+- **É uma meta de referência do projeto, não uma exigência da Meta.** Diga isso ao mostrar a tabela, e diga também que muitas contas ainda não chegam lá.
+- **Abaixo da meta é objetivo a alcançar, nunca reprovação nem bloqueio.** Escreva no formato "Sua Compra está em {nota}. Seu objetivo é chegar a 9,3." Não muda o status do pixel (seção 3), não vira sinal crítico (seção 4.1) e não trava nenhuma outra skill.
+- **Mostre o caminho para subir a nota:** enviar os eventos também pelo servidor, com a API de Conversões. Para quem vende pela Hotmart, o `/rastreamento-servidor` monta esse envio da compra direto para a Meta. Em outras plataformas, a API de Conversões é ligada na própria plataforma.
+- Sem a nota na leitura, não estime: registre "nota de qualidade não disponível" e siga.
+
 ---
 
 ## 5. Taxa de deduplicação (pixel no navegador × API de Conversões)
@@ -281,6 +298,10 @@ pixels:
         ultimo_disparo: <ISO>
 
     deduplicate_rate: <0.0 a 1.0> | null
+    qualidade_eventos:   # seção 4.2; meta de referência, nunca reprovação
+      - evento: Purchase | InitiateCheckout | Lead | PageView
+        nota: <0 a 10> | null
+        meta: 9.3 | 7.5
     sinais_criticos:
       - <descrição curta>
 
@@ -303,6 +324,7 @@ resumo:
 | Pixel com `PageView` mas sem `Purchase` (perpétuo) | Investigar a CAPI e a integração com o checkout. Conferir no Gerenciador de Eventos se o checkout dispara `Purchase` (Hotmart e Kiwify configuram a CAPI pela própria plataforma). `/pagina-checkout` ajuda a revisar a ligação da página com o checkout |
 | Pixel inativo + público de remarketing secando | Resolver o pixel primeiro; depois `/trafego-publicos` (recriar o público) + `/trafego-analise` [8] |
 | Taxa de deduplicação < 30% com CAPI ativa | Investigação manual no Gerenciador de Eventos (chaves de correspondência) |
+| Nota de qualidade abaixo da meta de referência (seção 4.2) | API de Conversões; na Hotmart, `/rastreamento-servidor` |
 | Vários pixels duplicados | Limpeza manual no Gerenciador de Negócios (não é função desta skill) |
 | Aluno quer criar evento personalizado para alimentar público | `/trafego-publicos`, opção de evento personalizado |
 | Pixel saudável mas atribuição ainda em dúvida | `/trafego-diagnostico` (score de confiança, variável de qualidade da atribuição) |
@@ -316,7 +338,7 @@ Se o aluno ainda não tem pixel criado, orientar a criar o Gerenciador de Negóc
 - A Graph API não expõe o **conteúdo** de cada disparo (os parâmetros enviados). Para auditar parâmetros (ex: `value`, `currency`, `content_ids` na compra), o aluno abre o Gerenciador de Eventos manualmente. No MCP, `ads_pixel_parameter_read` pode mostrar a configuração dos parâmetros (seção 2.0), mas não o conteúdo de cada disparo.
 - `last_fired_time` pode ter atraso de até 30 minutos em relação ao tempo real.
 - Pixels que pertencem a outro Gerenciador de Negócios exigem a permissão `business_management`. Sem ela, retornam apenas `id` e `name`.
-- Eventos com qualidade de correspondência baixa não são separados nesta skill. O diagnóstico detalhado dessa qualidade é manual no Gerenciador de Eventos.
+- A skill mostra a nota de qualidade de correspondência de cada evento contra a meta de referência da seção 4.2, mas não aponta qual dado do cliente (e-mail, telefone, cookie) está faltando em cada disparo. Esse diagnóstico detalhado é manual no Gerenciador de Eventos.
 
 ---
 
