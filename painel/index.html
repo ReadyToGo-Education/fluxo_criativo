@@ -338,6 +338,19 @@
     });
   }
 
+  // Painéis criados antes do exportar-pdf.js não carregam o exportador sozinhos.
+  // No app, o painel é lido do disco e dá para ligar o exportador por aqui.
+  // No navegador o acesso ao iframe é bloqueado e vale a ligação feita pelos scripts.
+  $frame.addEventListener('load', () => {
+    try {
+      const doc = $frame.contentDocument;
+      if (!doc || !doc.querySelector('.btn-export') || doc.querySelector('script[src*="exportar-pdf.js"]')) return;
+      const script = doc.createElement('script');
+      script.src = new URL('exportar-pdf.js', location.href).href;
+      doc.body.appendChild(script);
+    } catch (_) {}
+  });
+
   let _currentAbsPath = null;
 
   async function trocarProduto(slug) {

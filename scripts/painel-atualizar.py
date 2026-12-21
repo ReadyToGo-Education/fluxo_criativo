@@ -34,6 +34,8 @@ Regras:
 - O nome do produto vem do primeiro titulo H1 do perfil.md; se nao existir,
   cai numa versao "Title Case" do slug.
 - O produto ativo e lido de meus-produtos/.ativo.
+- Paineis criados antes do painel/exportar-pdf.js recebem a ligacao com ele,
+  para o botao Exportar PDF funcionar. O resto do HTML nao muda.
 """
 
 from __future__ import annotations
@@ -45,7 +47,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import painel_template as tmpl  # noqa: E402
+
+REPO_ROOT = SCRIPT_DIR.parent
 PRODUTOS_DIR = REPO_ROOT / "meus-produtos"
 MANIFEST_OUT = PRODUTOS_DIR / "index.js"
 ATIVO_FILE = PRODUTOS_DIR / ".ativo"
@@ -147,6 +155,24 @@ def gerar_manifest() -> dict:
     }
 
 
+def ligar_exportar_pdf(dados: dict) -> int:
+    """Liga o exportador de PDF aos paineis antigos. Devolve quantos mudaram."""
+    ligados = 0
+    for produto in dados["produtos"]:
+        if not produto["url"]:
+            continue
+        painel = PRODUTOS_DIR / produto["url"]
+        try:
+            antes = painel.read_text(encoding="utf-8")
+            depois = tmpl.garantir_exportar_pdf(antes)
+            if depois != antes:
+                painel.write_text(depois, encoding="utf-8")
+                ligados += 1
+        except (OSError, UnicodeDecodeError) as erro:
+            print(f"Aviso: nao consegui atualizar o botao de PDF em {painel.name}: {erro}", file=sys.stderr)
+    return ligados
+
+
 def escrever_manifest(dados: dict) -> None:
     PRODUTOS_DIR.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(dados, ensure_ascii=False, indent=2)
@@ -162,12 +188,15 @@ def escrever_manifest(dados: dict) -> None:
 def main() -> int:
     dados = gerar_manifest()
     escrever_manifest(dados)
+    ligados = ligar_exportar_pdf(dados)
     total = len(dados["produtos"])
     com_painel = sum(1 for p in dados["produtos"] if p["url"])
     ativo = dados["ativo"] or "(nenhum)"
     print(f"Manifest gerado: {MANIFEST_OUT.relative_to(REPO_ROOT)}")
     print(f"Produtos: {total} (com painel: {com_painel}, sem painel: {total - com_painel})")
     print(f"Ativo: {ativo}")
+    if ligados:
+        print(f"Botao Exportar PDF corrigido em {ligados} painel(is)")
     return 0
 
 
