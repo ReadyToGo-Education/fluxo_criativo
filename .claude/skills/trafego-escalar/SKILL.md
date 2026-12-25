@@ -529,7 +529,7 @@ Para cada campanha selecionada, rodar o checklist da seção 5 (Critérios de ga
 - Pelo menos 1 anúncio com CTR único saudável
 - Conjunto fora de fase de aprendizado
 - Última edição ≥ 48h
-- ≥ 2 criativos saudáveis (≥ 3 se velocidade recomendada/escolhida for agressiva)
+- ≥ 3 ângulos diferentes no conjunto (toda trilha, §5) e, entre os anúncios, ≥ 2 criativos saudáveis (≥ 3 se velocidade recomendada/escolhida for agressiva)
 - Cooldown respeitado se houver handoff de descida anterior (≥ 7d perpétuo low/mid, ≥ 14d perpétuo high, ≥ 24h lançamento), contado a partir da última linha com status `freio_total` em `meus-produtos/{ativo}/trafego/escalar/historico-{campaign_id}.md` (Leitura 3 do Passo 0.75; sem arquivo, não houve descida)
 - **Falso vencedor e score de confiança** (freio da `/trafego-diagnostico`): se o detector de falso vencedor rodou nesta sessão para a entidade, só seguir quando ela saiu `vencedor_real` com score de confiança 50 ou mais; com score de 50 a 74, só de forma gradual (nunca velocidade agressiva). Se saiu outra classificação ou score abaixo de 50, não escalar e devolver com o motivo, **inclusive no handoff do Passo 0.1**. Se não rodou, oferecer o detector (`/trafego-diagnostico` opção [4], só leitura) antes do plano; se o aluno recusar, mostrar "falso vencedor não verificado" no plano da §11, ao lado do score de risco.
 - **ROAS sustentado ≥ ROAS de break-even** (`1 ÷ margem_contribuicao` da Pergunta 4 do Passo 0.7) nas janelas média e longa, ou seja, **lucro/dia ≥ 0**. Espelhada da camada de lucro da otimizar (§3.6), garante que a escala só cresça campanha **lucrativa de verdade**: não basta o CPA estar abaixo do target se a margem do produto não suporta. Em modo faixa (margem 60 a 80%), exigir lucro/dia ≥ 0 no extremo conservador da faixa (margem 60%).
@@ -718,6 +718,7 @@ Antes de **cada incremento**, **todas** as condições abaixo devem permanecer v
 - CPA/CPL na janela longa ≤ target
 - Frequência atual ≤ 2,5 (perpétuo) ou ≤ 3,0 (lançamento)
 - Pelo menos 1 anúncio com CTR ≥ saudável da trilha
+- **Pelo menos 3 ângulos diferentes no conjunto (toda conta e toda trilha).** Ângulo diferente é anúncio que muda pelo menos uma destas coisas: gancho, assunto, chamada final, público a quem fala ou formato. Dez anúncios parecidos valem por um. Faltou ângulo: não escalar e pedir criativo novo (`/copy-anuncio` com ângulo novo da Mandala em `/mandala-de-anuncios`, imagem em `/criativo-estatico`). No lançamento, a §8.2 pede mais (5 antes da captação final).
 - Conjunto fora de fase de aprendizado
 - Última edição ≥ janela mínima da velocidade escolhida
 - Lucro/dia ≥ 0 (ROAS ≥ break-even), quando a margem foi coletada
@@ -778,7 +779,7 @@ Qualquer:
 - Velocidade default: conservadora (+15% / 72h).
 - Janela de referência: 14d ou 30d, **nunca 1d**.
 - Modo preferido: horizontal puro com lookalikes e Advantage+ (audiência pequena de high ticket satura rápido em vertical).
-- **Backup criativo obrigatório:** ≥ 3 ângulos diferentes no conjunto antes de qualquer incremento.
+- **Backup criativo obrigatório:** ≥ 3 ângulos diferentes no conjunto antes de qualquer incremento, como em toda trilha (§5, com a definição de ângulo diferente).
 
 ---
 

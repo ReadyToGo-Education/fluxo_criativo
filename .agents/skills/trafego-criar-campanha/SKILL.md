@@ -562,6 +562,15 @@ Se já existe copy aprovada em `meus-produtos/{ativo}/entregas/anuncios/` (gerad
 
 **Uma legenda por anúncio (regra dura).** Se o aluno quiser várias legendas para a mesma imagem ou vídeo, criar **um anúncio por legenda**, com a mesma mídia, nomeados com sufixo (`AD - {tipo} - {formato} - L1`, `- L2`...). Cada legenda ganha o próprio resultado, e a contagem da Fase 3 sobe junto (o aviso de mais de 5 anúncios por conjunto, seção 7.3, continua valendo). Nunca várias legendas dentro do mesmo anúncio (Fase 7.6).
 
+**Variedade real entre os anúncios (vale para toda conta).** Antes do preview, conferir os anúncios do mesmo conjunto ou do mesmo teste: dez anúncios parecidos valem por um. Cada anúncio precisa mudar pelo menos uma destas coisas em relação aos outros:
+- o gancho (os primeiros segundos do vídeo ou a frase de abertura);
+- o assunto;
+- a chamada final;
+- o público a quem fala;
+- o formato (vídeo, estático ou carrossel).
+
+Dois anúncios que só trocam cor, fundo ou uma palavra contam como um só. Nesse caso, avisar o aluno e sugerir outro tipo da Mandala da Criatividade para o lugar (lista oficial em `.claude/skills/mandala-de-anuncios/SKILL.md`), com a copy pelo `/copy-anuncio`. As legendas diferentes da mesma mídia (regra acima) passam se a legenda mudar o gancho, o assunto, a chamada ou o público.
+
 **UTMs obrigatórios em todos os anúncios (Sales e Leads):** a skill monta a URL final concatenando a URL de destino com os parâmetros dinâmicos do Meta:
 
 ```
