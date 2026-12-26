@@ -119,6 +119,12 @@ Anuncie: `🔍 Próximo passo: gerar briefing compacto e montar shell HTML com 1
 - **Windows:** `py -3 scripts/playbook-briefing.py --slug {produto-escolhido}` e depois `py -3 scripts/playbook-montar.py --slug {produto-escolhido}`
 - **Mac/Linux:** `python3 scripts/playbook-briefing.py --slug {produto-escolhido}` e depois `python3 scripts/playbook-montar.py --slug {produto-escolhido}`
 
+**Dados do produto que o assistente de respostas usa.** Na chamada do `playbook-montar.py`, acrescentar `--formas-pagamento "{formas}" --caso-real "{caso}"`, com os valores abaixo (vazio quando não houver):
+- `--formas-pagamento`: as formas de pagamento aceitas (ex: "Pix, cartão em até 12x e boleto"). Procurar no `preco.md` e no `perfil.md`; se não houver, perguntar ao aluno uma vez, antes da aprovação: "Quais formas de pagamento você aceita? (ex: Pix, cartão em até 12x e boleto)". Nunca inventar parcelamento.
+- `--caso-real`: um caso de cliente tirado de um depoimento aprovado do `depoimentos.md` (nome, perfil, antes e resultado, numa frase: "Ana, mãe de dois, lia 1 livro por ano e hoje lê 2 por mês"). Sem depoimento aprovado, deixar vazio. Nunca criar um caso.
+
+O diferencial sai sozinho do perfil.
+
 Se `py -3` não estiver disponível no Windows (raro), use `python` no lugar.
 
 **Proibido** hardcodar caminho absoluto do Python (ex: `C:/Users/NOME/...python.exe`). O comando precisa funcionar em qualquer máquina do aluno.
@@ -574,6 +580,17 @@ Se o usuário pedir ajuste, refaça só o trecho pedido e volte à aprovação. 
 - Aplicar checklist da skill `playbook-comercial` (arquivo único, CSS embutido, `lang="pt-BR"`, `@media print`, capa, índice clicável no topo, 12 seções, tabelas, accordions de objeções com sub-accordion de argumentos, bolhas de mensagem, timeline de recuperação, rodapé com instrução de PDF). O template já entrega 100% desse checklist, exceto o conteúdo das 6 criativas.
 
 **Para o usuário:** não colar o código HTML no chat. Após `playbook-montar.py` rodar, informar o caminho do shell e que os 6 subagentes Haiku paralelos foram disparados. Ao terminar o `playbook-aplicar-criativas.py` (e o `painel-incremental.py` da Etapa 4), informar o caminho final do HTML e, em uma linha, como gerar PDF (abrir no navegador, Ctrl+P, Salvar como PDF, retrato).
+
+**Campos para preencher (obrigatório na entrega).** O `playbook-montar.py` escreve no fim da saída uma linha `PREENCHER:` com os campos do produto que ficaram entre colchetes. Mostrar ao aluno, logo depois do caminho do arquivo:
+
+```
+Antes de usar o playbook com cliente, preencha estes campos (eles aparecem entre colchetes nas mensagens):
+- {um item por campo da linha PREENCHER}
+
+Os campos [NOME] e as palavras do lead entre colchetes são diferentes: você troca na hora, em cada conversa.
+```
+
+Se a linha `PREENCHER:` trouxer só o `[COLE O LINK]`, mostrar só esse item.
 
 ### 6. Próximo Passo
 
