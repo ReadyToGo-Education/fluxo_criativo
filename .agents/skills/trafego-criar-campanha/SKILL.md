@@ -176,11 +176,27 @@ Mapeamento:
 - Venda direta → `objective: OUTCOME_SALES`, `tipo_funil: perpetuo_venda_direta`
 - Captação de leads → `objective: OUTCOME_LEADS`, `tipo_funil: lancamento_captacao`
 
+**Tipo de venda (vale para toda conta).** Na venda direta (otimização por Compra), perguntar uma vez:
+```
+Essa campanha vende o ano todo ou faz parte de um pico de vendas?
+
+1. Perpétuo (vende o ano todo)
+2. Pico de vendas (período com data para acabar)
+
+Digite o número:
+```
+- **1** → `tipo_venda: PERPETUO`.
+- **2** → `tipo_venda: PICO` e perguntar o mês do pico (`pico_mes`, AAAA-MM).
+- Captação de lançamento → `tipo_venda: LANCAMENTO`, com o mês do pico, sem perguntar.
+- Black Friday (captação ou venda) → `tipo_venda: BLACK`, com o mês do pico, sem perguntar.
+
+O tipo de venda abre o nome da campanha (Fase 9): é o que permite separar depois, nos relatórios e na gestão do negócio, o que veio do perpétuo e o que veio de cada pico.
+
 Se o aluno declarar outro objetivo (Awareness, Traffic, Engagement, App Promotion), recusar com mensagem clara: "Esta skill cobre apenas Sales e Leads. Para outros objetivos, use o Gerenciador de Anúncios diretamente."
 
 **Black Friday e outras datas marcadas.** Captação para a Black (lista VIP, grupo de espera) é `OUTCOME_LEADS`; venda na abertura do carrinho é `OUTCOME_SALES`. As duas cabem nesta skill. Quando o aluno citar Black Friday, uma Black com nome próprio (ex.: "Black do Curso X"), data comemorativa ou evento com data:
 - registrar `sazonalidade` no preview (`black_friday`, `data_comemorativa` ou `evento`);
-- usar o nome da ação no lugar do tipo de funil na nomenclatura (Fase 9);
+- abrir o nome da campanha com o tipo de venda (Fase 9): `BLACK` na Black Friday (com ou sem nome próprio) e `PICO` em data comemorativa ou evento com venda, sempre com o mês do pico;
 - perguntar o período na Fase 4.3;
 - no resultado (seção 5), lembrar de marcar a mesma sazonalidade no `/trafego-otimizar` (pergunta "Sazonalidade ativa") e de declarar a janela sazonal no `/trafego-escalar`.
 
@@ -629,12 +645,19 @@ Override: se aluno declarar "só Feed" ou "só Reels e Stories", aceitar e confi
 ### Fase 9. Nome da campanha
 Padrão automático:
 ```
-[Tipo de funil] - [Produto] - [Estrutura] - [Data]
+PERPETUO - [Produto] - [Objetivo] - [Estrutura] - [Data]
+[PICO | LANCAMENTO | BLACK] [AAAA-MM] - [Produto] - [Objetivo] - [Estrutura]
 ```
 
-Exemplo: `Perpétuo - Curso X - 1-1-3 - 2026-05-04`
+O primeiro termo vem de uma lista fechada, em maiúsculas e sem acento: `PERPETUO`, `PICO`, `LANCAMENTO` ou `BLACK` (Fase 1, "Tipo de venda"). `PICO`, `LANCAMENTO` e `BLACK` levam o mês do pico (AAAA-MM) logo depois; o `PERPETUO` leva a data de criação no fim. Assim os relatórios e a gestão do negócio separam o que veio do perpétuo e o que veio de cada pico. Vale para toda conta, iniciante ou não.
 
-Em campanha com `sazonalidade`, o nome da ação entra no lugar do tipo de funil: `Black - Captação - Curso X - 1-1-5 - 2026-11-03`.
+Exemplos:
+- `PERPETUO - Curso X - Vendas - 1-1-3 - 2026-05-04`
+- `PICO 2026-03 - Curso X - Vendas - 1-1-3`
+- `LANCAMENTO 2026-08 - Curso X - Captação - 1-1-3`
+- `BLACK 2026-11 - Curso X - Captação - 1-1-5`
+
+Nada de "Perpétuo" em campanha de pico: o nome errado mistura os números dos dois no relatório.
 
 Para conjuntos e anúncios, padrão similar:
 - Conjunto: `AS - [Audiência] - [Apelido]`
@@ -674,7 +697,9 @@ preview_campanha:
     instagram_user_id: "..."
 
   campanha:
-    nome: "Perpétuo - Curso X - 1-1-3 - 2026-05-04"
+    nome: "PERPETUO - Curso X - Vendas - 1-1-3 - 2026-05-04"
+    tipo_venda: PERPETUO                    # PERPETUO | PICO | LANCAMENTO | BLACK (Fase 1); abre o nome (Fase 9)
+    pico_mes: null                          # AAAA-MM em PICO, LANCAMENTO e BLACK; null no PERPETUO
     objective: OUTCOME_SALES
     status: PAUSED                          # sempre PAUSED por default
     special_ad_categories: []
@@ -843,7 +868,7 @@ Em teste real, o conector criou os anúncios como **rascunho** no Gerenciador: q
 status: criado_com_sucesso | criado_parcialmente | falha
 campanha:
   id: "120203456789"
-  nome: "Perpétuo - Curso X - 1-1-3 - 2026-05-04"
+  nome: "PERPETUO - Curso X - Vendas - 1-1-3 - 2026-05-04"
   status: PAUSED
   ad_account_id: "act_1234567890"
   url_gerenciador: "https://business.facebook.com/adsmanager/manage/campaigns?act=1234567890&selected_campaign_ids=120203456789"
@@ -918,7 +943,7 @@ Skill executa:
    - Status PAUSED
    - Nomenclatura padrão
 3. **Validar tracking**: pixel e evento, em segundo plano.
-4. **Conferir a vitrine do perfil** (Fase 0): se a mensagem não disser, perguntar na mesma mensagem do preview.
+4. **Conferir a vitrine do perfil** (Fase 0) e o **tipo de venda** (Fase 1, perpétuo ou pico): se a mensagem não disser, perguntar na mesma mensagem do preview.
 5. **Mostrar o preview completo** (resumo em texto, seção 3).
 6. **Pedir aprovação única** (bloco 🛡️ do lote).
 7. **Criar** após o `sim`.
