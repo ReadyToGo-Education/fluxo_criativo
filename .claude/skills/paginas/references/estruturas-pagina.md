@@ -135,6 +135,7 @@ Coletar o contato (email ou WhatsApp) em troca de um material gratuito.
 - Máximo 2 cores + branco/preto
 - Botão grande e contrastante
 - Pode ter 1 seção com fundo diferente (imagem ou cor vibrante)
+- Com o lead que mais compra salvo (seção `## Lead que mais compra (análise de MQL)` no `idconsumidor.md` do produto ativo), a headline usa o mesmo corte do filtro de copy (`.claude/skills/revisora/references/filtro-de-copy.md`), para atrair esse lead. Sem essa seção, a headline segue como está.
 
 ### Taxa de conversão esperada: 25-45%
 
@@ -158,6 +159,7 @@ Captar inscrições para evento online (ao vivo ou gravado).
 - Formulário simples (nome + email + WhatsApp)
 - Destaque que é GRATUITO (se for)
 - Senso de exclusividade ("Vagas limitadas")
+- Com o lead que mais compra salvo (mesma seção do `idconsumidor.md`), a headline do Hero usa o mesmo corte do filtro de copy, como na página de captura. Sem essa seção, segue como está.
 
 ### Taxa de conversão esperada: 30-50%
 

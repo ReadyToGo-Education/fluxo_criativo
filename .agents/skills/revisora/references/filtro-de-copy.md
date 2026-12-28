@@ -51,12 +51,14 @@ Escolher o filtro pelo público do produto, lido no `resumo-produto.md` (públic
 - **Imagem e carrossel:** no cenário e nos objetos da imagem (descrever no prompt visual) e na primeira linha do texto.
 - **Post e legenda:** nas primeiras frases.
 - **Ordem da peça:** filtro no começo, prova e desenvolvimento depois, CTA no fim.
+- **Com o perfil do lead que mais compra (análise de MQL) gravado:** o filtro continua no começo e volta ao longo da peça, em mais um ou dois momentos, para quem ficou ter certeza de que é com ele.
 
 ---
 
 ## Como achar os filtros do produto
 
 1. **Ler o que o Severino já tem:** no `resumo-produto.md`, o público, as Urgências Ocultas e a Identidade do Consumidor. As frases que o público diria e o tom de comunicação já são palavras e frases de filtro.
+   - **Com o lead que mais compra salvo:** procure no `idconsumidor.md` do produto ativo a seção `## Lead que mais compra (análise de MQL)` (busque só o título e leia só essa seção). Se ela existir, o perfil dela vira o filtro principal da peça, repetido ao longo do anúncio e não só na abertura. Exemplo: "se você já tem uma carteira acima de 60 mil". Sem essa seção, nada muda.
 2. **Completar com o público real** quando o resumo não bastar: comentários de vídeos do nicho, conversa com alunos e clientes, conteúdo que o público consome. Pedir ao aluno só o que faltar.
 3. **Listar por elemento** (ambiente, palavras, objetos, frases, sons) o que só esse público reconhece. Uma IA ajuda a levantar a lista, mas cada item é conferido com quem é do nicho.
 4. **Testar no orgânico:** se a peça engaja o público certo (comentário de quem é do nicho, compartilhamento entre pares), ela vira anúncio.
