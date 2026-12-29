@@ -84,6 +84,7 @@ Use esta tabela de mapeamento como referência:
 | Produzir vídeo com avatar IA | skill `video-heygen` |
 | Produzir vídeo animado Meta Ads | skill `video-remotion` |
 | Editar vídeo existente | skill `video-editar` |
+| Editar vídeo em pé com animação que acompanha a fala | skill `video-estilos` |
 | Criar carrossel para Instagram | skill `copy-carrossel` |
 | Criar variações de um post existente | skill `copy-variacao-post` |
 | Criar produto low ticket (quiz, low ticket) | skill `lt-funil`, `lt-quiz`, `lt-pagina` |

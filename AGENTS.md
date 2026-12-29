@@ -719,6 +719,7 @@ Quando o usuário pedir "o que posso fazer", "quais comandos existem" ou quando 
 - `/video-heygen`: criar vídeo com avatar IA.
 - `/video-remotion`: criar vídeo para Meta Ads com Remotion.
 - `/video-editar`: editar vídeos existentes.
+- `/video-estilos`: editar vídeo em pé num estilo animado (Rabisco, Colagem, Cenário desenhado ou Sem rosto).
 - `/video-efeitos`: criar efeitos e variações quando o command pedir.
 
 ### Infraestrutura de Página

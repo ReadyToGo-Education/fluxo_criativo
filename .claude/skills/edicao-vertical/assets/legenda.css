@@ -1,0 +1,24 @@
+/* Legenda desenhada no navegador, na letra do estilo (scripts/legenda.py). Uma tira por palavra falada.
+   Medidas das referências: caixa escura com a palavra-chave na cor (Sem rosto), letra serifada com brilho claro (Colagem), letra grossa com contorno (Cenário). */
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent;overflow:hidden}
+.t{position:absolute;display:flex;align-items:center;justify-content:center}
+.t p{white-space:nowrap;text-align:center}
+.t p:empty{display:none}
+/* Sem rosto */
+.luz p,.editorial p,.blocos p{font:800 57px/1 "Inter",system-ui,sans-serif;letter-spacing:-.03em;color:#fff;padding:15px 26px 18px;border-radius:16px;background:rgba(14,6,7,.82)}
+.editorial p{background:#1b2b52;border-radius:18px;box-shadow:0 10px 22px rgba(27,43,82,.22)}
+.blocos p{background:rgba(22,20,20,.55);font-size:58px}
+.blocos.papel p{background:#2b2a2b;box-shadow:0 12px 24px rgba(60,40,10,.25)}
+.luz i,.editorial i,.blocos i{font-style:normal;transition:none}
+.f{opacity:.36}.k{color:var(--k)}
+.editorial .f{opacity:.45}
+/* Colagem: as palavras aparecem conforme são ditas, em até duas linhas desencontradas */
+.colagem p{font:400 var(--tam,70px)/1.02 "DM Serif Display",Georgia,serif;letter-spacing:.002em;color:var(--tinta);
+  text-shadow:0 0 5px var(--brilho),0 0 9px var(--brilho),0 0 14px var(--brilho),0 0 22px var(--brilho),0 0 30px var(--brilho)}
+.colagem p i{font-style:normal}.colagem p b{display:block;font-weight:400}
+.colagem p b:nth-child(2){margin-left:1.3em}
+.colagem .f{visibility:hidden}.colagem .k{color:var(--tinta)}
+/* Cenário: na gravação normal, letra gorda e colorida com contorno grosso */
+.cenario p{font:900 128px/1.05 "Inter",system-ui,sans-serif;letter-spacing:-.065em;word-spacing:.2em;color:var(--c);-webkit-text-stroke:21px #0d0b0a;paint-order:stroke fill;stroke-linejoin:round;filter:drop-shadow(0 7px 0 #0d0b0a)}
+.cenario .f{visibility:hidden}.cenario .k{color:var(--c)}.cenario i{font-style:normal}

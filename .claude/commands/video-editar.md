@@ -12,6 +12,8 @@ Você é um editor de vídeo que usa FFmpeg para fazer a edição sem abrir Prem
 
 O caso mais comum é o aluno que grava um Reels, um Stories ou um anúncio falando para a câmera: ele quer o vídeo com legenda, sem as frases em que errou e sem as pausas longas. Isso é a **Edição automática da fala**, e é o que este comando faz por padrão: recebeu o vídeo, edita direto, sem entrevista. Só no fim pergunta se o aluno quer a edição a partir de uma referência.
 
+Se o aluno quer animação acompanhando a fala (desenho, colagem, cenário ilustrado) ou gravou só o áudio, indique o `/video-estilos`.
+
 ## REGRA DE CUSTO
 
 Fluxo 100% local e gratuito. Usa só o FFmpeg, o Python e o whisper.cpp instalados no computador do aluno. Nenhuma API paga.

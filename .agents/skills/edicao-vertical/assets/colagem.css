@@ -1,0 +1,99 @@
+/* Colagem: papel estampado, objetos recortados, peças de tela e o boneco de papel. Carregado por graficos.html.
+   Cores e medidas da referência 05: papéis pastel, tinta azul-escura, rosa, letra serifada grossa. */
+.sc{--t1:#16385a;--rosa:#ee8fab;--oliva:#b4b554;--tc:var(--t1);--letra-c:"Inter",system-ui,sans-serif;--ser:"DM Serif Display",Georgia,serif;
+  --tinta-c:var(--t1);--fraca:rgba(22,56,90,.6);--acento:var(--rosa);--acento-b:#e27c9b;--acento-letra:#d65f84;--sobre:#fff;--cartao:#fff;--cartao2:rgba(22,56,90,.07);--borda:transparent;--sombra:none;--avesso:#fff;--r:26px;--vao:20px;
+  --bom:#8f9a35;--ruim:#d65f84;color:var(--t1);font-family:var(--letra-c)}
+.papel{position:absolute;inset:0;background:var(--p)}
+.papel svg{position:absolute;inset:0;width:100%;height:100%}
+.area{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+.area .fila{display:flex;align-items:center;justify-content:center;gap:30px;width:100%;flex:none}
+.item{position:relative;flex:none;transform-origin:50% 60%}
+.sombra{filter:drop-shadow(0 5px 3px rgba(20,16,10,.16)) drop-shadow(0 16px 16px rgba(20,16,10,.24))}
+.cartaz{background:#fff;border-radius:26px;box-shadow:0 6px 10px rgba(20,16,10,.1),0 20px 34px rgba(20,16,10,.2)}
+.objk{display:block;overflow:visible}
+/* etiqueta com fita adesiva */
+.eti-f{position:relative;background:var(--ef,#ef93ad);color:var(--t1);padding:26px 50px 34px;font:400 var(--et,118px)/1 var(--ser);white-space:nowrap;border-radius:5px;box-shadow:7px 9px 0 rgba(22,56,90,.16),0 18px 22px rgba(20,16,10,.16);transform:rotate(-4deg)}
+.eti-f small{display:block;font-size:.44em;margin-top:10px;white-space:normal;text-align:center}
+.fita{position:absolute;left:50%;top:-34px;width:172px;height:56px;margin-left:-86px;background:repeating-linear-gradient(115deg,var(--f1,#c9c98a) 0 13px,var(--f2,#b3b466) 13px 24px);opacity:.93;clip-path:polygon(0 6%,2% 22%,0 38%,2% 54%,0 70%,2% 86%,0 100%,100% 96%,98% 80%,100% 64%,98% 48%,100% 32%,98% 16%,100% 0)}
+/* rótulo de papel rasgado, em cima dos objetos */
+.rasgo{position:absolute;left:50%;z-index:3;white-space:nowrap;transform:translateX(-50%) rotate(var(--rg,-7deg));filter:drop-shadow(0 6px 6px rgba(20,16,10,.28))}
+.rasgo b{display:block;padding:18px 40px 20px;font:400 var(--rt,62px)/1 "Permanent Marker","Segoe Print",cursive;color:#33204a;background:var(--rf,#eba9cd);clip-path:var(--corte)}
+.rasgo::before{content:"";position:absolute;inset:-6px -7px;background:#fbf6e6;clip-path:var(--corte2);z-index:-1}
+/* régua de progresso com a cabeça da pessoa */
+.faixa{position:absolute;left:-400px;right:-400px;top:-70px;bottom:-60px;background:#bcd7db;clip-path:var(--serra);z-index:-1}
+.reg{position:relative;width:var(--lg);padding:10px 0 0;font-family:var(--ser);color:var(--t1)}
+.reg .n{text-align:right;font-size:76px;line-height:1;margin-bottom:36px}
+.reg .tr{position:relative;height:104px;border-radius:52px;border:9px solid var(--t1);background:#fff;overflow:hidden}
+.reg .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--rosa)}
+.reg .ex{display:flex;justify-content:space-between;font-size:64px;line-height:1;margin-top:28px;padding:0 20px}
+.reg .cab-p{position:absolute;bottom:96px;width:196px;transform:translateX(-50%)}
+.cab-p img,.cab-p svg{display:block;width:100%;height:auto;filter:url(#adesivo)}
+/* perfil de rede social */
+.prf{width:var(--lg);padding:44px 44px 46px;transform:rotate(-2deg)}
+.prf .a{display:flex;align-items:center;gap:26px}
+.prf .av{width:206px;height:206px;border-radius:50%;padding:7px;background:linear-gradient(200deg,#b9a6dc,#ef8fab);flex:none}
+.prf .av>div{width:100%;height:100%;border-radius:50%;background:#f1eff3;border:7px solid #fff;overflow:hidden;display:grid;place-items:center}
+.prf .av img{width:78%;margin-top:6%}
+.prf .nu{flex:1;display:flex;justify-content:space-around;text-align:center;color:#16181c}
+.prf .nu b{display:block;font-size:100px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.prf .nu span{font-size:36px;font-weight:500;color:#4c4f55}
+.prf .no{font-size:46px;font-weight:700;color:#16181c;margin:26px 0 28px}
+.prf .bs{display:flex;gap:22px}.prf .bs b{flex:1;display:grid;place-items:center;height:92px;border-radius:18px;font:400 44px/1 var(--ser);background:#e8e8ee;color:#16181c}.prf .bs b:first-child{background:var(--t1);color:#fff}
+/* computador com o vídeo da pessoa */
+.not{position:relative;width:var(--lg)}
+.not .te{position:relative;margin:0 auto;width:84%;aspect-ratio:1.5;background:linear-gradient(180deg,#cfd9e8,#cdbfe0);border:18px solid #1a2028;border-radius:26px 26px 6px 6px;overflow:hidden;outline:4px solid #b9bec6}
+.not .te .ba{height:44px;background:#eef1f5;display:flex;gap:11px;align-items:center;padding-left:20px}.not .te .ba i{width:17px;height:17px;border-radius:50%;background:#f0605a}.not .te .ba i:nth-child(2){background:#f5bd4f}.not .te .ba i:nth-child(3){background:#5fc454}
+.not .te img,.not .te>svg{position:absolute;left:50%;bottom:-24%;width:48%;transform:translateX(-50%)}
+.not .te .nm{position:absolute;left:20px;bottom:20px;background:var(--t1);color:#fff;font-size:34px;font-weight:600;padding:8px 20px;border-radius:12px}
+.not .pe{height:44px;border-radius:0 0 40px 40px;background:linear-gradient(180deg,#e6e9ee,#a9afb8);box-shadow:0 18px 22px rgba(20,16,10,.25)}
+.not .pe::after{content:"";display:block;width:16%;height:15px;margin:0 auto;border-radius:0 0 14px 14px;background:#8f959e}
+.not .rec{position:absolute;right:34px;bottom:34px;width:52px;height:52px;border-radius:50%;background:#f2555a;padding:0}
+.setac{position:absolute;width:104px;height:128px;filter:drop-shadow(0 7px 6px rgba(20,16,10,.35));z-index:4}
+/* busca e aplicativos */
+.busc{width:var(--lg);height:134px;border-radius:32px;display:flex;align-items:center;gap:26px;padding:0 42px;font-size:62px;font-weight:500;color:var(--cb,#fff);background:var(--fb,rgba(255,255,255,.2));border:3px solid var(--bb,rgba(255,255,255,.5))}
+.busc svg{width:58px;height:58px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.busc.claro{--cb:var(--t1);--fb:#fff;--bb:#fff;box-shadow:0 18px 30px rgba(20,16,10,.18)}
+.apps{width:var(--lg);display:grid;grid-template-columns:repeat(3,1fr);gap:60px 0;justify-items:center}
+.apps div{width:204px;height:204px;border-radius:48px;display:grid;place-items:center;box-shadow:0 16px 26px rgba(10,10,20,.28)}
+.apps svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* linhas com chave */
+.lin{display:flex;flex-direction:column;gap:44px;width:var(--lg)}
+.lin .cartaz{display:flex;align-items:center;justify-content:space-between;gap:26px;min-height:154px;padding:18px 40px 20px;font:400 66px/1.06 var(--ser);border-radius:28px;text-align:left}
+.lin .cha{width:240px;height:102px;border-radius:51px;background:#d3d7dd}.lin .cha.on{background:var(--cl,var(--oliva))}
+.lin .cha::after{width:84px;height:84px;top:9px;left:calc(9px + var(--v)*138px);box-shadow:none}
+/* folha de caderno com a lista */
+.fol{position:relative;width:var(--lg);padding:46px 50px 54px 128px;background:repeating-linear-gradient(180deg,transparent 0 95px,#c6dadf 95px 98px) 0 34px,#fffdf7;font:400 64px/98px var(--ser);text-align:left;border-radius:6px;transform:rotate(-1.2deg);box-shadow:0 20px 34px rgba(20,16,10,.22)}
+.fol::before{content:"";position:absolute;left:96px;top:0;bottom:0;width:4px;background:#f09bb3}
+.fol .tt{font-size:78px}
+.fol .li{display:flex;gap:22px;align-items:center;min-height:98px;line-height:1.05}
+.fol .li svg{position:absolute;left:22px;width:62px;height:62px;fill:none;stroke:var(--rosa);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.fol .li span:nth-of-type(2){margin-left:auto;color:var(--fraca);font-size:54px}
+.fol s{color:var(--fraca);text-decoration-color:var(--rosa);text-decoration-thickness:8px}
+/* calendário de espiral */
+.cale{position:relative;width:var(--lg);margin-top:30px}
+.cale .cal{box-shadow:0 22px 34px rgba(20,16,10,.22);border-radius:20px}
+.cale .cal .topo{--topo:var(--t1);background:var(--t1);font:400 88px/1 var(--ser);padding:46px 0 38px}
+.cale .cal .dias i{font:400 40px/1 var(--ser);color:var(--t1)}
+.cale .cal .dias i svg{stroke:var(--rosa);stroke-width:7}
+.cale .esp{position:absolute;left:0;right:0;top:-34px;display:flex;justify-content:space-evenly;padding:0 22px;z-index:2}
+.cale .esp i{width:21px;height:66px;border-radius:11px;background:linear-gradient(90deg,#8e9aa6,#f3f6f8 45%,#7f8b97);box-shadow:0 3px 3px rgba(0,0,0,.3)}
+/* valor grande */
+.val{text-align:center;font-family:var(--ser);color:var(--t1);white-space:nowrap}
+.val b{display:block;font-weight:400;font-size:var(--vt,236px);line-height:.95;letter-spacing:-.005em}
+.val span{display:block;font-size:92px;line-height:1.05;margin-top:12px;white-space:normal}
+.val s{display:block;font-size:112px;line-height:1.1;opacity:.72;text-decoration-color:var(--rosa);text-decoration-thickness:12px}
+.val+.objk,.val .objk{margin:14px auto 0}
+/* foto com borda, papel carimbado, tecla, passo, peça das cenas num cartaz */
+.pol{position:relative;background:#fffefb;padding:32px 32px 96px;transform:rotate(-3.5deg);box-shadow:0 8px 10px rgba(20,16,10,.14),0 24px 36px rgba(20,16,10,.26)}
+.pol img{display:block;object-fit:cover}
+.pol .fita{--f1:#f3b3c4;--f2:#e88fab}
+.pol p{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:400 54px/1 "Permanent Marker","Segoe Print",cursive;color:#33204a}
+.kar{position:relative;padding:44px 50px 48px;background:radial-gradient(circle at 30% 20%,#f7e694,#efd76e);clip-path:var(--serrilha);transform:rotate(-5deg)}
+.kar b{display:block;border:10px solid #c93a5b;color:#c93a5b;font:400 var(--kt,104px)/1 "Anton","Impact",sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:18px 30px 20px;white-space:nowrap;transform:rotate(-4deg);mix-blend-mode:multiply}
+.kar span{display:block;text-align:center;font:400 88px/1 "Permanent Marker","Segoe Print",cursive;color:#33204a;margin-top:26px}
+.pas{position:relative;display:flex;flex-direction:column;align-items:center;gap:0}
+.pas i{font:400 420px/.86 var(--ser);color:var(--rosa);-webkit-text-stroke:20px #fffdf6;paint-order:stroke fill;filter:drop-shadow(0 14px 14px rgba(20,16,10,.25))}
+.czc{width:var(--lg);padding:40px 44px 44px}
+.czc .ct{box-shadow:none}
+.emo{font-size:var(--em);line-height:1.12;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.disco-c{width:var(--em);height:var(--em);border-radius:50%;background:var(--rosa);color:#fff;display:grid;place-items:center}.disco-c svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}

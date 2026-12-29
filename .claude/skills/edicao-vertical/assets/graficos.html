@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gráfico</title>
+<!-- Templates de gráfico do vídeo. Uso: graficos.html#<json codificado> com {"tipo":..., "dados":{...}, "design":{...}, "ate":n}
+     O script scripts/graficos.py abre este arquivo no Chrome sem janela e salva um PNG de cada etapa: 1920x1080, ou 1080x1920 com formato vertical. -->
+<style id="fonte"></style>
+<style>
+:root{--fonte-mao:"Caveat","Segoe Print","Comic Sans MS",cursive;--tinta:#fff;--fundo:#0d0f10;--fundo2:#16191b;--texto:#ffffff;--suave:#9aa3a8;--destaque:#1fc8b6;--sobre-destaque:#0d0f10;--fonte:"Poppins",system-ui,sans-serif;--raio:28px}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:var(--fonte);color:var(--texto);background:transparent;-webkit-font-smoothing:antialiased}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:120px 160px;text-align:center}
+.cheia{background:var(--fundo)}
+.cheia.grade{background-color:var(--fundo);background-image:linear-gradient(color-mix(in srgb,var(--texto) 6%,transparent) 2px,transparent 2px),linear-gradient(90deg,color-mix(in srgb,var(--texto) 6%,transparent) 2px,transparent 2px);background-size:96px 96px;background-position:center}
+.cheia.cor{background-color:var(--destaque);color:var(--sobre-destaque)}
+.cheia.cor.grade{background-image:linear-gradient(color-mix(in srgb,var(--sobre-destaque) 7%,transparent) 2px,transparent 2px),linear-gradient(90deg,color-mix(in srgb,var(--sobre-destaque) 7%,transparent) 2px,transparent 2px)}
+em{font-style:normal;color:var(--destaque)}
+.cor em{white-space:nowrap;color:var(--destaque);background:var(--sobre-destaque);padding:0 .2em;border-radius:.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.rot{font-size:56px;font-weight:600;color:var(--suave)}
+.cor .rot{color:color-mix(in srgb,var(--sobre-destaque) 70%,transparent)}
+.h{font-size:110px;font-weight:800;line-height:1.05;letter-spacing:-.02em;max-width:1500px}
+.num{font-size:260px;font-weight:800;line-height:.95;letter-spacing:-.04em;color:var(--destaque)}
+.cor .num{color:var(--sobre-destaque)}
+.sub{font-size:52px;font-weight:600;color:var(--suave);max-width:1300px}
+.icone{width:220px;height:220px;color:var(--destaque)}
+.icone svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* passo */
+.passo{flex-direction:row;gap:90px;text-align:left}
+.moldura{width:360px;height:460px;border:6px dashed currentColor;border-radius:var(--raio);display:grid;place-items:center;font-size:340px;font-weight:800;flex:none;opacity:.95}
+.passo .h{font-size:120px}
+/* comparação */
+.lados{display:grid;grid-template-columns:1fr 6px 1fr;gap:90px;align-items:center;width:100%}
+.lados .barra{height:420px;background:color-mix(in srgb,var(--texto) 20%,transparent);border-radius:3px}
+.lado .num{font-size:180px;white-space:nowrap}
+.lado:first-child .num{color:var(--texto);opacity:.75}
+/* lista */
+.lista{display:flex;flex-direction:column;gap:34px;align-items:flex-start;text-align:left}
+.lista div{display:flex;align-items:center;gap:36px;font-size:84px;font-weight:700}
+.lista i{width:84px;height:84px;border-radius:50%;border:6px solid var(--destaque);display:grid;place-items:center;flex:none}
+.lista i.ok{background:var(--destaque)}
+.lista i.ok::after{content:"";width:30px;height:16px;border-left:8px solid var(--fundo);border-bottom:8px solid var(--fundo);transform:rotate(-45deg) translate(3px,-4px)}
+.lista div.vez{opacity:.35}
+/* oferta */
+.pilha{display:flex;flex-direction:column;gap:22px;width:1300px}
+.pilha div{display:flex;justify-content:space-between;align-items:center;font-size:62px;font-weight:700;padding:26px 40px;border-radius:var(--raio);background:var(--fundo2);text-align:left}
+.pilha p.n{margin:0}
+.pilha div span{color:var(--suave);font-weight:600}
+.pilha .total{background:transparent;border-top:4px solid color-mix(in srgb,var(--texto) 25%,transparent);border-radius:0;padding-top:34px}
+.pilha .total span{text-decoration:line-through;text-decoration-thickness:6px}
+.ancora{font-size:110px;font-weight:700;color:var(--suave);text-decoration:line-through;text-decoration-color:var(--destaque);text-decoration-thickness:10px}
+.preco{font-size:250px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.preco small{font-size:110px;vertical-align:.9em;margin-right:12px}
+.selo{width:520px;height:520px;border-radius:50%;border:14px solid var(--destaque);display:flex;flex-direction:column;align-items:center;justify-content:center;outline:6px dashed color-mix(in srgb,var(--destaque) 50%,transparent);outline-offset:24px}
+.selo b{font-size:230px;line-height:.9;font-weight:800}
+.selo span{font-size:58px;font-weight:700;color:var(--suave)}
+.seta{width:200px;height:200px;border-radius:50%;background:var(--destaque);display:grid;place-items:center}
+.seta::after{content:"";width:62px;height:62px;border-right:16px solid var(--sobre-destaque);border-bottom:16px solid var(--sobre-destaque);transform:rotate(45deg) translate(-10px,-10px)}
+.cor .seta{background:var(--sobre-destaque)}.cor .seta::after{border-color:var(--destaque)}
+.metodo{padding:70px 110px;border-radius:calc(var(--raio)*1.6);border:6px solid var(--destaque);background:var(--fundo2)}
+.metodo .h{font-size:130px}
+/* bolinhas: uma bolinha por unidade (perguntas, dias, clientes) */
+.bol{display:grid;grid-template-columns:repeat(var(--c),auto);gap:26px 22px;justify-content:center}
+.bol i{width:76px;height:76px;border-radius:50%;background:var(--destaque);box-shadow:0 0 0 7px color-mix(in srgb,var(--destaque) 30%,transparent)}
+.bol i.vazia{background:transparent;box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--texto) 30%,transparent)}
+/* linha do tempo: ícones ligados por um fio, um por etapa */
+.linha{display:flex;align-items:flex-start;justify-content:center}
+.linha .no{display:flex;flex-direction:column;align-items:center;gap:22px;width:250px}
+.linha .no .icone{width:150px;height:150px;color:var(--suave)}
+.linha .no.novo .icone{color:var(--destaque)}
+.linha .no span{font-size:46px;font-weight:700;color:var(--suave)}
+.linha .no.novo span{color:var(--texto)}
+.linha .fio{width:110px;height:6px;margin-top:72px;border-radius:3px;background:color-mix(in srgb,var(--texto) 25%,transparent);flex:none}
+/* cartão: recibo (papel claro, borda de baixo picotada) e ficha (título e 2 a 4 linhas) */
+/* o cartão fica acima da faixa da legenda (references/legenda.md) */
+.tela.cartao{padding-bottom:250px}
+.recibo{--papel:#f5f2ea;--tinta-r:#17191b;width:780px;padding:44px 58px 66px;background:var(--papel);color:var(--tinta-r);transform:rotate(-1.5deg);text-align:left;box-shadow:0 28px 60px rgba(0,0,0,.35)}
+.recibo .topo{font:700 36px/1.2 ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding-bottom:20px;border-bottom:4px dashed color-mix(in srgb,var(--tinta-r) 35%,transparent)}
+.recibo .it{display:flex;align-items:baseline;gap:18px;font:600 40px/1.25 ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;margin-top:18px}
+.recibo .it i{flex:1;border-bottom:4px dotted color-mix(in srgb,var(--tinta-r) 40%,transparent);transform:translateY(-10px)}
+.recibo .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:26px;padding-top:20px;border-top:4px dashed color-mix(in srgb,var(--tinta-r) 35%,transparent)}
+.recibo .tot span{font:700 40px ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;letter-spacing:.14em;text-transform:uppercase}
+.recibo .tot b{font-size:92px;font-weight:800;letter-spacing:-.03em;line-height:1;padding:0 .14em;background:linear-gradient(transparent 52%,color-mix(in srgb,var(--destaque) 70%,transparent) 52%)}
+.recibo .barras{height:60px;margin-top:26px;background:repeating-linear-gradient(90deg,var(--tinta-r) 0 4px,transparent 4px 9px,var(--tinta-r) 9px 11px,transparent 11px 15px,var(--tinta-r) 15px 21px,transparent 21px 25px,var(--tinta-r) 25px 27px,transparent 27px 33px)}
+.ficha{width:980px;padding:46px 64px 54px;border-radius:calc(var(--raio)*1.4);background:var(--fundo2);border:3px solid color-mix(in srgb,var(--texto) 12%,transparent);text-align:left}
+.ficha .cab{display:flex;align-items:center;gap:30px;padding-bottom:28px;border-bottom:3px solid color-mix(in srgb,var(--texto) 12%,transparent)}
+.ficha .cab .icone{width:104px;height:104px}
+.ficha .cab b{font-size:84px;font-weight:800;letter-spacing:-.02em}
+.ficha .ln{display:flex;align-items:center;gap:30px;font-size:56px;font-weight:700;margin-top:28px}
+.ficha .ln .icone{width:72px;height:72px;flex:none}
+.ficha .ln i{width:22px;height:22px;border-radius:50%;background:var(--destaque);flex:none;margin:0 25px}
+.ficha .ics{display:flex;justify-content:center;gap:56px;margin-top:44px}
+.ficha .ics .icone{width:150px;height:150px}
+/* mapa: folha com todas as cenas do rabisco, para a câmera se afastar e voltar */
+.folha{position:absolute;inset:0;overflow:hidden}
+.folha div{position:absolute;overflow:hidden}
+.folha img{position:absolute;max-width:none}
+/* sobre o rosto (fundo transparente) */
+.letreiro{position:absolute;left:110px;bottom:210px;padding:28px 46px;border-radius:var(--raio);background:color-mix(in srgb,var(--fundo) 88%,transparent);border-left:12px solid var(--destaque);text-align:left}
+.letreiro b{display:block;font-size:58px;font-weight:800}
+.letreiro span{display:block;font-size:40px;font-weight:600;color:var(--suave);margin-top:4px}
+.palavra{position:absolute;left:50%;top:15%;transform:translateX(-50%);padding:24px 54px;border-radius:var(--raio);background:var(--fundo);color:var(--texto);font-size:96px;font-weight:800;white-space:nowrap}
+.logo{position:absolute;right:110px;bottom:90px;height:90px;opacity:.9}
+/* rabisco: desenho branco à mão sobre degradê escuro, por cima do rosto */
+.rab{position:absolute;inset:0}
+.rab svg{position:absolute;inset:0;width:1920px;height:1080px;overflow:visible}
+.rab .fundo{position:absolute;inset:0}
+.rab .fundo::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.05) 2px,transparent 2px);background-size:80px 80px;-webkit-mask-image:var(--mascara);mask-image:var(--mascara)}
+.rab .traco{fill:none;stroke:var(--tinta);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.rab .traco.realce{stroke:var(--destaque)}
+.rab text{fill:var(--tinta);font-family:var(--fonte-mao)}
+.rab .fundo.limpo::after{display:none}
+.oculto{visibility:hidden}
+/* vídeo vertical (1080x1920): coluna estreita, nada importante nos 250 px de cima nem nos 340 px de baixo (a tela do Instagram cobre) */
+html.vert,html.vert body{width:1080px;height:1920px}
+.vert .tela{padding:270px 80px 400px;gap:40px}
+.vert .h{font-size:90px;max-width:920px}
+.vert .num{font-size:210px}
+.vert .sub{font-size:46px;max-width:900px}
+.vert .rot{font-size:48px}
+.vert .passo{flex-direction:column;gap:50px;text-align:center}
+.vert .moldura{width:280px;height:360px;font-size:260px}
+.vert .passo .h{font-size:96px}
+.vert .lados{grid-template-columns:1fr;gap:44px}
+.vert .lados .barra{height:6px;width:60%;margin:0 auto}
+.vert .lado .num{font-size:150px}
+.vert .lista div{font-size:64px;gap:26px}
+.vert .lista i{width:68px;height:68px}
+.vert .pilha{width:100%}
+.vert .pilha div{font-size:46px;padding:22px 30px}
+.vert .ancora{font-size:84px}
+.vert .preco{font-size:200px}
+.vert .preco small{font-size:84px}
+.vert .selo{width:440px;height:440px}
+.vert .selo b{font-size:190px}
+.vert .metodo{padding:56px 56px}
+.vert .metodo .h{font-size:100px}
+.vert .letreiro{left:70px;right:auto;max-width:940px;top:300px;bottom:auto}
+.vert .letreiro b{font-size:54px}
+/* no Cenário desenhado o nome vem numa placa pintada, na letra do título */
+.placa .letreiro{background:#fbe9d0;border:11px solid #cb1f2c;border-radius:14px 20px 12px 22px;padding:24px 44px 22px;transform:rotate(-1.2deg);box-shadow:0 14px 30px rgba(60,20,10,.28)}
+.vert.placa .letreiro{top:200px}
+.placa .letreiro b{font:400 118px/.92 "League Gothic","Anton",sans-serif;text-transform:uppercase;color:#1d57b8}
+.placa .letreiro span{font:400 62px/1 "League Gothic","Anton",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#c8202c;margin-top:8px}
+.vert .palavra{top:290px;font-size:78px}
+.vert .logo{right:70px;bottom:400px;height:72px}
+.vert .rab svg{width:1080px;height:1920px}
+.vert .bol{gap:20px 16px}
+.vert .bol i{width:60px;height:60px}
+.vert .linha .no{width:160px}
+.vert .linha .no .icone{width:104px;height:104px}
+.vert .linha .no span{font-size:34px}
+.vert .linha .fio{width:30px;margin-top:50px}
+.vert .tela.cartao{padding-bottom:700px}
+.vert .recibo{width:880px;padding:44px 54px 66px}
+.vert .recibo .it{font-size:40px;margin-top:22px}
+.vert .recibo .tot b{font-size:84px}
+.vert .ficha{width:920px;padding:48px 54px 56px}
+.vert .ficha .cab b{font-size:72px}
+.vert .ficha .ln{font-size:50px}
+.vert .ficha .ics{gap:36px}
+.vert .ficha .ics .icone{width:120px;height:120px}
+</style>
+<link rel="stylesheet" href="cenas.css">
+<link rel="stylesheet" href="colagem.css">
+</head>
+<body>
+<div id="raiz"></div>
+<script>
+/* ícones de traço simples (mesmo traço para todos); o design system do aluno pode trazer os próprios em design.icones */
+const ICONES = {
+  alvo:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  relogio:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+  calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  carteira:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2M3 10h18"/>',
+  pasta:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  grafico:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  pessoas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/>',
+  cadeado:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  escudo:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  raio:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  olho:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  alerta:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+  coracao:'<path d="M12 20s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.5-8 11-8 11z"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',
+  presente:'<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 13h18M12 9v12M12 9s-1.5-5-4.5-5a2 2 0 0 0 0 4c3 0 4.5 1 4.5 1zM12 9s1.5-5 4.5-5a2 2 0 0 1 0 4c-3 0-4.5 1-4.5 1z"/>',
+  livro:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>',
+  x:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'
+};
+const P = JSON.parse(decodeURIComponent(location.hash.slice(1) || '%7B%7D'));
+if (P.formato === 'vertical') document.documentElement.classList.add('vert');
+if (P.estilo === 'cenario') document.documentElement.classList.add('placa');
+/* estilo de edição (references/estilos/): muda o desenho do rabisco (rabisco, quadro) e o fundo das cenas (sem-rosto). */
+const QUADRO = P.estilo === 'quadro';
+const caixa = t => QUADRO ? String(t ?? '').toUpperCase() : t;   // no Quadro a letra de mão é de forma, em maiúsculas
+const d = P.dados || {}, ds = P.design || {}, ate = P.ate ?? 99;
+const R = document.documentElement.style;
+[['fundo','--fundo'],['fundo2','--fundo2'],['texto','--texto'],['suave','--suave'],['destaque','--destaque'],['sobreDestaque','--sobre-destaque'],['raio','--raio']].forEach(([k,v])=>{ if(ds[k]) R.setProperty(v, ds[k]); });
+/* no Sem rosto, na Colagem e no Cenário a letra é a do estilo (cenas.js); a cor continua sendo a da marca */
+const LETRA_DO_ESTILO = ['sem-rosto', 'colagem', 'cenario'].includes(P.estilo) && !ds.fonteNoEstilo;
+if (ds.fonte && !LETRA_DO_ESTILO) R.setProperty('--fonte', `"${ds.fonte}", system-ui, sans-serif`);
+if (ds.fonteUrl) document.getElementById('fonte').textContent = `@import url("${ds.fonteUrl}");`;
+if (ds.fonteArquivo) document.getElementById('fonte').textContent = `@font-face{font-family:"${ds.fonte}";src:url("${ds.fonteArquivo}");font-weight:100 900}`;
+const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* *palavra* vira destaque */
+const hl = s => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+/* ícone de traço: os do design system, os daqui ou os do rabisco (casa, pessoa, dinheiro...) */
+const ic = n => { const svg = (ds.icones && ds.icones[n]) || ICONES[n] || RAB[n]; return svg ? `<div class="icone"><svg viewBox="0 0 24 24">${svg}</svg></div>` : ''; };
+const fundo = (cor) => `tela cheia ${ds.grade === false ? '' : 'grade'} ${cor ? 'cor' : ''}`;
+const vis = i => i < ate ? '' : 'oculto';
+const logo = ds.logo && P.tipo !== 'palavra' && P.tipo !== 'letreiro' ? `<img class="logo" src="${esc(ds.logo)}">` : '';
+const tamCmp = () => Math.min(180, Math.floor(1150 / Math.max(String((d.a||{}).valor||"").length, String((d.b||{}).valor||"").length, 1)));
+
+const T = {
+  numero: () => `<div class="${fundo()}">${d.rotulo?`<div class="rot ${vis(0)}">${hl(d.rotulo)}</div>`:''}<div class="num ${vis(1)}">${esc(d.numero)}</div>${d.sub?`<div class="sub ${vis(2)}">${hl(d.sub)}</div>`:''}</div>`,
+  frase: () => `<div class="${fundo(d.cor)}">${d.icone?ic(d.icone):''}<div class="h">${hl(d.texto)}</div>${d.sub?`<div class="sub ${vis(1)}">${hl(d.sub)}</div>`:''}</div>`,
+  passo: () => `<div class="${fundo(true)} passo"><div class="moldura">${esc(d.numero)}</div><div class="h ${vis(1)}">${hl(d.texto)}</div></div>`,
+  // o maior valor cabe na metade da tela (cerca de 680 px)
+  comparacao: () => `<div class="${fundo()}">${d.titulo?`<div class="rot">${hl(d.titulo)}</div>`:''}<div class="lados"><div class="lado ${vis(0)}"><div class="num" style="font-size:${tamCmp()}px">${esc(d.a.valor)}</div><div class="sub">${hl(d.a.rotulo)}</div></div><div class="barra"></div><div class="lado ${vis(1)}"><div class="num" style="font-size:${tamCmp()}px">${esc(d.b.valor)}</div><div class="sub">${hl(d.b.rotulo)}</div></div></div></div>`,
+  lista: () => `<div class="${fundo()}">${d.titulo?`<div class="rot">${hl(d.titulo)}</div>`:''}<div class="lista">${(d.itens||[]).map((t,i)=>`<div class="${i<ate?'':'vez'}"><i class="${i<ate?'ok':''}"></i><span>${hl(t)}</span></div>`).join('')}</div></div>`,
+  icone: () => `<div class="${fundo(d.cor)}">${ic(d.icone)}<div class="h ${vis(1)}">${hl(d.texto)}</div></div>`,
+  metodo: () => `<div class="${fundo()}">${d.rotulo?`<div class="rot">${hl(d.rotulo)}</div>`:''}<div class="metodo ${vis(1)}"><div class="h">${hl(d.nome)}</div></div>${d.sub?`<div class="sub ${vis(2)}">${hl(d.sub)}</div>`:''}</div>`,
+  pilha: () => `<div class="${fundo()}">${d.titulo?`<div class="rot">${hl(d.titulo)}</div>`:''}<div class="pilha">${(d.itens||[]).map((x,i)=>`<div class="${vis(i)}"><p class="n">${hl(x.nome)}</p>${x.valor?`<span>${esc(x.valor)}</span>`:''}</div>`).join('')}${d.total?`<div class="total ${vis((d.itens||[]).length)}">Tudo isso valeria<span>${esc(d.total)}</span></div>`:''}</div></div>`,
+  preco: () => `<div class="${fundo()}">${d.ancora?`<div class="ancora">${esc(d.ancora)}</div>`:''}<div class="preco ${vis(1)}"><small>R$</small>${esc(d.preco)}</div>${d.sub?`<div class="sub ${vis(2)}">${hl(d.sub)}</div>`:''}</div>`,
+  garantia: () => `<div class="${fundo()}"><div class="selo"><b>${esc(d.dias)}</b><span>dias</span></div><div class="h ${vis(1)}" style="font-size:84px">${hl(d.texto || 'de garantia incondicional')}</div></div>`,
+  botao: () => `<div class="${fundo(true)}"><div class="h">${hl(d.texto || 'Clique no botão *abaixo do vídeo*')}</div><div class="seta"></div></div>`,
+  letreiro: () => `<div class="letreiro"><b>${esc(d.nome)}</b><span>${esc(d.credencial)}</span></div>`,
+  palavra: () => `<div class="palavra">${hl(d.texto)}</div>`,
+  // bolinhas: "quantas perguntas?" com uma bolinha por unidade; "marcadas" pinta só as primeiras
+  bolinhas: () => {
+    const n = Math.max(1, Math.min(40, parseInt(d.total) || 0)), max = P.formato === 'vertical' ? 7 : 12;
+    const lin = Math.ceil(n / max), col = Math.ceil(n / lin), m = d.marcadas == null ? n : +d.marcadas;
+    return `<div class="${fundo()}">${d.titulo?`<div class="h" style="font-size:96px">${hl(d.titulo)}</div>`:''}<div class="bol ${vis(1)}" style="--c:${col}">${Array.from({length:n},(_,i)=>`<i class="${i<m?'':'vazia'}"></i>`).join('')}</div>${d.sub?`<div class="sub ${vis(1)}">${hl(d.sub)}</div>`:''}</div>`;
+  },
+  // linha do tempo: um ícone por etapa (pasta, calendário...), ligados por um fio; o último que entrou fica na cor de destaque
+  linha: () => {
+    const its = (d.itens || []).slice(0, 5);
+    const no = (t, i) => `${i ? `<div class="fio ${vis(i + 1)}"></div>` : ''}<div class="no ${vis(i + 1)} ${i === ate - 2 ? 'novo' : ''}">${ic(d.icone || 'pasta')}<span>${hl(t)}</span></div>`;
+    return `<div class="${fundo()}">${d.titulo?`<div class="h" style="font-size:96px">${hl(d.titulo)}</div>`:''}<div class="linha">${its.map(no).join('')}</div></div>`;
+  },
+  // cartão: "recibo" (linhas de item e valor entrando uma a uma, total contando no fim) ou "ficha" (título e 2 a 4 linhas ou ícones)
+  cartao: () => d.formato === 'ficha' ? ficha() : recibo()
+};
+function recibo() {
+  const its = (d.itens || []).slice(0, 6);
+  const it = (x, i) => `<div class="it ${vis(i + 1)}"><span>${esc(x.nome ?? x)}</span><i></i><span>${esc(x.valor ?? '')}</span></div>`;
+  const tot = d.total ? `<div class="tot ${vis(its.length + 1)}"><span>${esc(d.rotuloTotal || 'Total')}</span><b>${esc(d.total)}</b></div>` : '';
+  // borda de baixo picotada: dentes de 22 px na largura do papel
+  const L = P.formato === 'vertical' ? 880 : 780, dente = 22, pts = [];
+  for (let x = L, k = 0; x >= 0; x -= dente, k++) pts.push(`${x}px calc(100% - ${k % 2 ? 0 : 18}px)`);
+  const papel = ds.papel ? `--papel:${ds.papel};` : '';
+  return `<div class="${fundo()} cartao"><div class="recibo" style="${papel}clip-path:polygon(0 0,100% 0,${pts.join(',')},0 calc(100% - 18px))"><div class="topo">${esc(d.titulo || 'Recibo')}</div>${its.map(it).join('')}${tot}<div class="barras"></div></div></div>`;
+}
+function ficha() {
+  const its = (d.itens || []).slice(0, 4).map(x => typeof x === 'string' ? {texto: x} : x);
+  const soIcones = its.length && its.every(x => x.icone && !x.texto);
+  const ln = (x, i) => `<div class="ln ${vis(i + 1)}">${x.icone ? ic(x.icone) : '<i></i>'}<span>${hl(x.texto)}</span></div>`;
+  const corpo = soIcones ? `<div class="ics">${its.map((x, i) => `<div class="${vis(i + 1)}">${ic(x.icone)}</div>`).join('')}</div>` : its.map(ln).join('');
+  return `<div class="${fundo()} cartao"><div class="ficha"><div class="cab">${d.icone ? ic(d.icone) : ''}<b>${hl(d.titulo)}</b></div>${corpo}</div></div>`;
+}
+/* mapa: a folha com as cenas do rabisco lado a lado (graficos.py calcula onde vai cada uma) */
+function folha() {
+  const html = document.documentElement.style, b = document.body.style;
+  html.width = b.width = d.largura + 'px'; html.height = b.height = d.altura + 'px';
+  const e = d.escala || 1, linha = Math.max(1, 2 * e), passo = 80 * e;   // a mesma grade da faixa do rabisco (80 px), na escala da folha
+  const grade = d.grade === false ? '' : `background-image:linear-gradient(rgba(255,255,255,.05) ${linha}px,transparent ${linha}px),linear-gradient(90deg,rgba(255,255,255,.05) ${linha}px,transparent ${linha}px);background-size:${passo}px ${passo}px;`;
+  const cena = c => `<div style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px"><img src="${esc(c.src)}" style="left:${-c.sx}px;top:${-c.sy}px;width:${c.fw}px;height:${c.fh}px"></div>`;
+  return `<div class="folha" style="background-color:${esc(d.fundo || '#08090b')};${grade}">${(d.cenas || []).map(cena).join('')}</div>`;
+}
+
+/* ---------- rabisco: ícones e setas desenhados à mão (traço branco), entrando no ritmo da fala ---------- */
+const RAB = {
+  ...ICONES,
+  despertador:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5.5l3-2.5M20 5.5l-3-2.5M7 19.5l-1.5 2M17 19.5l1.5 2"/>',
+  lua:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  sol:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  cama:'<path d="M2 18V6M2 14h20v4M22 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="11" r="2"/>',
+  lampada:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  casa:'<path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-5h4v5"/>',
+  celular:'<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/>',
+  nuvem:'<path d="M7 18h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.6 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  sobe:'<path d="M3 20l6-6 4 4 8-9M15 9h6v6"/>',
+  desce:'<path d="M3 6l6 6 4-4 8 9M15 17h6v-6"/>',
+  pessoa:'<circle cx="12" cy="6.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+  dinheiro:'<circle cx="12" cy="12" r="9.5"/><path d="M15 8.5c-.5-1-1.7-1.5-3-1.5-1.8 0-3 1-3 2.4 0 3.2 6 1.8 6 5 0 1.5-1.3 2.6-3 2.6-1.4 0-2.6-.6-3.1-1.7M12 5.5v13"/>',
+  pergunta:'<path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.3-1.5 2.3v1M12 19h.01"/>',
+  cafe:'<path d="M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-.6 1 .6 2-.2 3M12 2.5c-.6 1 .6 2-.2 3"/>',
+  remedio:'<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.3 8.1l5.4 7.8"/>',
+  cerebro:'<path d="M12 5a3 3 0 0 0-5.6-1.3A3 3 0 0 0 4 8.5a3.5 3.5 0 0 0 .5 6A3 3 0 0 0 9 19a3 3 0 0 0 3 1.5zM12 5a3 3 0 0 1 5.6-1.3A3 3 0 0 1 20 8.5a3.5 3.5 0 0 1-.5 6A3 3 0 0 1 15 19a3 3 0 0 1-3 1.5z"/>',
+  fabrica:'<path d="M2 21V11l6 3.5V11l6 3.5V7h3V3h2v4h1v14zM6 18h2M11 18h2M16 18h2"/>',
+  aviao:'<path d="M2.5 13.5l7-1.5 6-7c1-1.2 3.2-1.5 3.8-.9s.3 2.8-.9 3.8l-7 6-1.5 7-2-1-1-5-4.5-1z"/>',
+  roda:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/>'
+};
+function rabisco() {
+  const lugar = d.lugar || 'cheio';
+  const VERT = P.formato === 'vertical';
+  // no vídeo em pé, fora do "cheio", os desenhos vão na faixa de cima, acima da cabeça (até 3)
+  const FAIXA = VERT && lugar !== 'cheio';
+  const itens = (d.itens || []).slice(0, FAIXA || /esquerda|direita/.test(lugar) ? 3 : 4);
+  const prog = P.prog ?? 1;                      // quanto do item atual já foi desenhado (0 a 1)
+  // itens "pronto" (a lista que volta com um item a mais) já aparecem desenhados; os outros entram um por etapa
+  const ordem = []; itens.forEach((it, i) => { if (!it.pronto) ordem.push(i); });
+  const fase = i => { if (itens[i].pronto) return 1; const j = ordem.indexOf(i); return j < ate - 1 ? 1 : (j === ate - 1 ? prog : 0); };
+  // degradê escuro (cobre só onde vão os desenhos) e área útil
+  const G = {
+    cheio:   {bg:'radial-gradient(ellipse at 50% 50%,rgba(6,7,9,.70),rgba(6,7,9,.90))', m:'linear-gradient(#000,#000)', x0:120, x1:1800, y:520, col:false},
+    topo:    {bg:'linear-gradient(180deg,rgba(6,7,9,.93) 0%,rgba(6,7,9,.86) 38%,rgba(6,7,9,0) 66%)', m:'linear-gradient(180deg,#000 30%,transparent 60%)', x0:140, x1:1780, y:250, col:false},
+    esquerda:{bg:'linear-gradient(90deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.86) 40%,rgba(6,7,9,0) 62%)', m:'linear-gradient(90deg,#000 36%,transparent 56%)', x:430, y0:90, y1:990, col:true},
+    direita: {bg:'linear-gradient(270deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.86) 40%,rgba(6,7,9,0) 62%)', m:'linear-gradient(270deg,#000 36%,transparent 56%)', x:1490, y0:90, y1:990, col:true},
+    // pontas: coluna estreita na beirada, para quem grava no meio da tela (o texto vai embaixo do desenho)
+    'ponta-esquerda':{bg:'linear-gradient(90deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.84) 22%,rgba(6,7,9,0) 34%)', m:'linear-gradient(90deg,#000 22%,transparent 32%)', x:270, y0:110, y1:990, col:true, estreito:true},
+    'ponta-direita': {bg:'linear-gradient(270deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.84) 22%,rgba(6,7,9,0) 34%)', m:'linear-gradient(270deg,#000 22%,transparent 32%)', x:1650, y0:110, y1:990, col:true, estreito:true}
+  }[lugar] || {};
+  // vídeo vertical: no "cheio", coluna no meio; no resto, a faixa de cima (de 300 a 800 px), acima da cabeça.
+  // Nos dois casos, longe das faixas que o Instagram cobre em cima e embaixo.
+  if (VERT && !FAIXA) Object.assign(G, {bg:'radial-gradient(ellipse at 50% 50%,rgba(6,7,9,.72),rgba(6,7,9,.92))', m:'linear-gradient(#000,#000)', x:480, y0:300, y1:1500, col:true, tx:540});
+  if (FAIXA) Object.assign(G, {bg:'linear-gradient(180deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.88) 30%,rgba(6,7,9,0) 47%)', m:'linear-gradient(180deg,#000 26%,transparent 44%)', x0:70, x1:1010, y:600, col:false, tx:540, ty:380});
+  // estilo Quadro: tinta escura direto na parede clara, sem degradê nem grade; no "cheio", a tela vira um quadro branco
+  if (QUADRO) G.bg = lugar === 'cheio' ? (ds.papel || '#f6f6f2') : 'none';
+  const n = Math.max(1, itens.length);
+  const tit = d.titulo ? 110 : 0;
+  const LADO = G.col && !G.estreito;            // coluna larga: o texto vai ao lado do desenho; na estreita, embaixo
+  const pos = itens.map((_, i) => G.col
+    ? [G.estreito ? G.x : G.x - 230, G.y0 + tit + (G.y1 - G.y0 - tit) * (i + .5) / n]
+    : [G.x0 + (G.x1 - G.x0) * (i + .5) / n, G.y + tit / 2]);
+  const tam = G.col ? Math.min(G.estreito ? 140 : 170, (G.y1 - G.y0 - tit) / n - (G.estreito ? 140 : 110)) : Math.min(230, (G.x1 - G.x0) / n - 150);
+  // largura que cada texto pode ocupar; a letra diminui para caber (a letra de mão tem cerca de 0,45 em por caractere)
+  // na faixa do vídeo em pé o rótulo pode ocupar quase a fatia toda, senão a letra fica pequena demais no celular
+  const larg = G.col ? (G.estreito ? 440 : 620) : (G.x1 - G.x0) / n - (n > 1 ? (FAIXA ? 30 : 110) : 0);
+  const cabe = (t, base) => Math.round(Math.min(base, larg / (Math.max(1, String(t).length) * (QUADRO ? 0.56 : 0.45))));   // maiúscula é mais larga
+  const R = tam / 2;                              // raio do desenho
+  // lista só de palavras: todas no mesmo tamanho (o da mais comprida)
+  const soTexto = itens.filter(it => it.texto && !it.icone && !it.balao && !it.imagem);
+  const tamSo = soTexto.length > 1 ? Math.min(...soTexto.map(it => cabe(it.texto, 100))) : 0;
+  // traço que se desenha: pathLength=1 e o tracejado corre de 1 até 0
+  const corre = (p) => p >= 1 ? '' : `pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - Math.max(0, p)).toFixed(3)}"`;
+  const parte = (p, a, b) => (p - a) / (b - a);  // progresso dentro de uma fatia
+  let svg = '';
+  // conector antes do item i (do item anterior até este)
+  const liga = (i, p) => {
+    if (i === 0 || p <= 0) return '';
+    const tipo = itens[i].liga || 'seta';
+    if (tipo === 'nada') return '';
+    const [ax, ay] = pos[i - 1], [bx, by] = pos[i];
+    if (tipo === 'seta') {
+      let x1, y1, x2, y2, cx, cy;
+      if (G.estreito) { x1 = ax - 4; y1 = ay + R + 62; x2 = bx + 4; y2 = by - R - 44; cx = ax - 60; cy = (y1 + y2) / 2; }
+      else if (G.col) { x1 = ax - 6; y1 = ay + R + 18; x2 = bx + 6; y2 = by - R - 18; cx = ax - 70; cy = (y1 + y2) / 2; }
+      else { x1 = ax + R + 40; y1 = ay - 10; x2 = bx - R - 40; y2 = by - 10; cx = (x1 + x2) / 2; cy = ay - 70; }
+      const ang = Math.atan2(y2 - cy, x2 - cx), k = 34;
+      const pa = `M${x2} ${y2}L${x2 - k * Math.cos(ang - .5)} ${y2 - k * Math.sin(ang - .5)}M${x2} ${y2}L${x2 - k * Math.cos(ang + .5)} ${y2 - k * Math.sin(ang + .5)}`;
+      return `<path class="traco" d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}" ${corre(parte(p, 0, .75))}/>` +
+             `<path class="traco" d="${pa}" ${corre(parte(p, .7, 1))}/>`;
+    }
+    const mx = (ax + bx) / 2, my = (ay + by) / 2 + (G.col ? 0 : -10), s = 34;
+    const formas = {
+      igual: [`M${mx - s} ${my - 14}L${mx + s} ${my - 16}`, `M${mx - s} ${my + 16}L${mx + s} ${my + 14}`],
+      mais:  [`M${mx - s} ${my}L${mx + s} ${my - 2}`, `M${mx} ${my - s}L${mx + 2} ${my + s}`],
+      nao:   [`M${mx - s} ${my - 14}L${mx + s} ${my - 16}`, `M${mx - s} ${my + 16}L${mx + s} ${my + 14}`, `M${mx + 18} ${my - s - 6}L${mx - 18} ${my + s + 6}`],
+      vira:  [`M${mx - s * 1.4} ${my}L${mx + s * 1.4} ${my}`, `M${mx + s * .5} ${my - s * .7}L${mx + s * 1.4} ${my}L${mx + s * .5} ${my + s * .7}`]
+    }[tipo] || [];
+    return formas.map((f, j) => `<path class="traco" d="${f}" ${corre(parte(p, j / formas.length, (j + 1) / formas.length))}/>`).join('');
+  };
+  const rotulos = [];
+  let fotos = '';
+  // print (notícia, resultado, depoimento) pequeno dentro da faixa, com moldura desenhada à mão em volta
+  const foto = (i, it, x, y, pn) => {
+    const nat = FOTOS[i], cx = LADO ? (G.tx || G.x) : x;
+    const bw = G.col ? (G.estreito ? 380 : 560) : Math.min(larg - 40, FAIXA ? 820 : 900);
+    const bh = G.col ? Math.max(160, (G.y1 - G.y0 - tit) / n - (it.texto ? 120 : 60)) : (FAIXA ? 400 : lugar === 'topo' ? 330 : 520) - (it.texto ? 70 : 0);
+    const ar = nat ? nat.w / nat.h : 4 / 3;
+    let w = bw, h = bw / ar; if (h > bh) { h = bh; w = bh * ar; }
+    const cy = y - (it.texto ? 40 : 0), x0 = cx - w / 2, y0 = cy - h / 2, m = 16, rot = `rotate(-2 ${cx} ${cy})`;
+    const op = Math.max(0, Math.min(1, parte(pn, .2, .7)));
+    if (nat && op > 0) fotos += `<image href="${esc(it.imagem)}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" opacity="${op}" transform="${rot}"/>`;
+    if (!nat) rotulos.push({i, x: cx, y: cy + 20, txt: 'print', p: parte(pn, .3, .8), tam: 64});   // sem o arquivo: o lugar do print fica marcado
+    if (it.texto) rotulos.push({i, x: cx, y: y0 + h + m + 62, txt: it.texto, p: parte(pn, .7, 1), tam: cabe(it.texto, 72)});
+    const a = [x0 - m, y0 - m], b = [x0 + w + m, y0 + h + m];
+    return `<path class="traco" d="M${a[0] + 4} ${a[1]}L${b[0]} ${a[1] + 3}L${b[0] - 3} ${b[1]}L${a[0]} ${b[1] - 2}Z" transform="${rot}" ${corre(parte(pn, 0, .6))}/>`;
+  };
+  itens.forEach((it, i) => {
+    const p = fase(i); if (p <= 0) return;
+    const temLiga = i > 0 && (it.liga || 'seta') !== 'nada';
+    const pl = temLiga ? parte(p, 0, .3) : 1, pn = temLiga ? parte(p, .3, 1) : p;   // 30% para o conector, 70% para o desenho
+    svg += liga(i, pl);
+    if (pn <= 0) return;
+    const [x, y] = pos[i];
+    if (it.imagem) { svg += foto(i, it, x, y, pn); return; }
+    if (it.balao) {
+      // a palavra do chamado se escreve dentro de um balão; balão e seta são desenhados depois que a letra carrega (terminaRabisco)
+      const tb = Math.round(Math.min(130, (larg - 130) / (Math.max(1, String(it.texto).length) * (QUADRO ? .56 : .45))));
+      rotulos.push({i, x: LADO ? (G.tx || G.x) : x, y: y + 22, txt: it.texto, p: parte(pn, .3, .78), tam: tb, balao: Math.min(1, pn / .35), seta: parte(pn, .78, 1)});
+      return;
+    }
+    const icone = it.icone && ((ds.icones && ds.icones[it.icone]) || RAB[it.icone]);
+    let g = '';
+    if (icone) {
+      // cada forma do ícone se desenha numa fatia do tempo, uma depois da outra
+      const formas = icone.match(/<(path|circle|rect|ellipse|line|polyline)[^>]*\/>/g) || [];
+      const fim = it.texto ? .72 : 1;
+      formas.forEach((f, j) => {
+        const pf = parte(pn, fim * j / formas.length, fim * (j + 1) / formas.length);
+        if (pf > 0) g += f.replace(/\/>$/, ` class="traco" style="stroke-width:${(7 * 24 / tam).toFixed(2)}" ${corre(pf)}/>`);
+      });
+      const sobe = it.texto && !LADO ? 30 : 0;
+      svg += `<g transform="translate(${x - R} ${y - R - sobe}) scale(${tam / 24})">${g}</g>`;
+      if (it.texto) rotulos.push(LADO
+        ? {i, x: x + R + 50, y: y + 22, txt: it.texto, p: parte(pn, .72, 1), tam: cabe(it.texto, 76), ini: true}
+        : {i, x, y: y + R + 40, txt: it.texto, p: parte(pn, .72, 1), tam: cabe(it.texto, Math.min(72, tam * (FAIXA ? .45 : .38)))});
+    } else if (it.texto) {
+      rotulos.push({i, x: LADO ? x - R : x, y: y + 22, txt: it.texto, p: parte(pn, 0, it.risca ? .65 : 1), tam: tamSo || cabe(it.texto, 100), risca: it.risca ? parte(pn, .7, 1) : 0, ini: LADO});
+    }
+    // círculo de destaque em volta do desenho (sem cortar o texto embaixo); no mapa, a ideia central ganha o círculo na volta (P.circulo)
+    const pc = it.circula && pn > .85 ? parte(pn, .85, 1) * 1.05 : (P.circulo != null && i === P.central ? P.circulo : 0);
+    if (pc > 0) {
+      const cy = icone ? y - (it.texto && !LADO ? 30 : 0) : y;
+      const rx = icone ? R * 1.3 : Math.min(larg / 2 + 24, String(it.texto).length * (tamSo || cabe(it.texto, 100)) * (QUADRO ? .3 : .25) + 40), ry = icone ? R * 1.22 : R * .75;
+      svg += `<ellipse class="traco ${QUADRO ? 'realce' : ''}" cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(-6 ${x} ${cy})" ${corre(pc)}/>`;
+    }
+  });
+  const titulo = d.titulo ? `<text id="tit" x="${G.tx || (G.col ? G.x - (G.estreito ? 0 : 60) : 960)}" y="${G.ty || (G.col ? G.y0 : (lugar === 'topo' ? 60 : 150)) + 60}" text-anchor="middle" font-size="76">${esc(caixa(d.titulo))}</text>` : '';
+  const txt = rotulos.map(r => `<text data-p="${r.p}" data-risca="${r.risca || 0}" data-balao="${r.balao ?? ''}" data-seta="${r.seta || 0}" x="${r.x}" y="${r.y}" text-anchor="${r.ini ? 'start' : 'middle'}" font-size="${r.tam}">${esc(caixa(r.txt))}</text>`).join('');
+  // o print fica fora do filtro de mão (senão a foto treme); a moldura, por cima, treme como o resto
+  return `<div class="rab"><div class="fundo ${QUADRO ? 'limpo' : ''}" style="background:${G.bg};--mascara:${G.m}"></div>
+    <svg viewBox="${VERT ? '0 0 1080 1920' : '0 0 1920 1080'}"><defs><filter id="mao" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="${(d.semente || 7)}"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></defs>
+    <g id="fotos">${fotos}</g><g filter="url(#mao)">${titulo}${svg}<g id="rot">${txt}</g><g id="riscos"></g></g></svg></div>`;
+}
+/* depois que a fonte de mão carrega: o texto se escreve da esquerda para a direita e o risco passa por cima */
+function terminaRabisco() {
+  // Quadro: o título ganha um sublinhado feito à mão na cor de destaque
+  const tt = document.getElementById('tit');
+  if (QUADRO && tt) {
+    const b = tt.getBBox(), y = b.y + b.height + 6;
+    tt.insertAdjacentHTML('afterend', `<path class="traco realce" d="M${b.x - 6} ${y + 4}C${b.x + b.width * .35} ${y - 4} ${b.x + b.width * .7} ${y + 6} ${b.x + b.width + 8} ${y - 2}"/>`);
+  }
+  document.querySelectorAll('#rot text').forEach((t, k) => {
+    const p = +t.dataset.p, b = t.getBBox();
+    if (p < 1) {
+      const id = 'c' + k;
+      t.insertAdjacentHTML('beforebegin', `<clipPath id="${id}"><rect x="${b.x - 4}" y="${b.y - 10}" width="${Math.max(0, (b.width + 8) * p)}" height="${b.height + 20}"/></clipPath>`);
+      t.setAttribute('clip-path', `url(#${id})`);
+    }
+    if (t.dataset.balao !== '') balao(t, b, +t.dataset.balao, +t.dataset.seta);
+    const r = +t.dataset.risca;
+    if (r > 0) {
+      // um risco de caneta, levemente torto, passando pelo meio da palavra
+      const y0 = b.y + b.height * .62, y1 = b.y + b.height * .5;
+      const dd = `M${b.x - 14} ${y0}C${b.x + b.width * .3} ${y0 - 10} ${b.x + b.width * .6} ${y1 + 12} ${b.x + b.width + 14} ${y1}`;
+      document.getElementById('riscos').insertAdjacentHTML('beforeend', `<path class="traco" d="${dd}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - r).toFixed(3)}"/>`);
+    }
+  });
+}
+
+/* balão do chamado: contorno à mão em volta da palavra, com a ponta e uma seta para onde a pessoa vai clicar.
+   Em pé, a seta desce para os comentários (embaixo à direita); deitado, aponta para baixo, para o botão embaixo do vídeo. */
+function balao(t, b, pb, ps) {
+  const VERT = P.formato === 'vertical', riscos = document.getElementById('riscos');
+  const cx = b.x + b.width / 2, cy = b.y + b.height / 2, rx = b.width / 2 + 48, ry = b.height / 2 + 34;
+  const th = (VERT ? 50 : 100) * Math.PI / 180, da = .22;
+  const pt = (a, k = 0) => [cx + (rx + k) * Math.cos(a), cy + (ry + k) * Math.sin(a)];
+  const [ax, ay] = pt(th - da), [bx, by] = pt(th + da), [px, py] = pt(th, 58);
+  const corre = p => p >= 1 ? '' : `pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - Math.max(0, p)).toFixed(3)}"`;
+  if (pb > 0) riscos.insertAdjacentHTML('beforeend', `<path class="traco" d="M${ax} ${ay}A${rx} ${ry} 0 1 0 ${bx} ${by}L${px} ${py}Z" ${corre(pb)}/>`);
+  if (ps <= 0) return;
+  const [sx, sy] = pt(th, 84);
+  const [tx, ty] = VERT ? [1000, Math.max(sy + 220, 1230)] : [sx + 30, Math.min(1000, Math.max(sy + 160, 850))];
+  const [qx, qy] = VERT ? [(sx + tx) / 2 + 120, (sy + ty) / 2 - 60] : [(sx + tx) / 2 + 50, (sy + ty) / 2];
+  const ang = Math.atan2(ty - qy, tx - qx), k = 40;
+  const ponta = `M${tx} ${ty}L${tx - k * Math.cos(ang - .5)} ${ty - k * Math.sin(ang - .5)}M${tx} ${ty}L${tx - k * Math.cos(ang + .5)} ${ty - k * Math.sin(ang + .5)}`;
+  const parte = (p, a, z) => (p - a) / (z - a);
+  riscos.insertAdjacentHTML('beforeend', `<path class="traco" d="M${sx} ${sy}Q${qx} ${qy} ${tx} ${ty}" ${corre(parte(ps, 0, .75))}/>` +
+    (ps > .7 ? `<path class="traco" d="${ponta}" ${corre(parte(ps, .7, 1))}/>` : ''));
+}
+/* a imagem já vem recortada (canto transparente)? Na colagem ela vira adesivo; a que tem fundo vira foto com borda branca */
+function recortada(im) {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 24;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 24);
+    return [[0, 0], [23, 0], [0, 23], [23, 23]].filter(([a, b]) => x.getImageData(a, b, 1, 1).data[3] < 40).length >= 2;
+  } catch (e) { return /\.(png|webp)$/i.test(im.src); }
+}
+/* tamanho natural de cada print, para a moldura abraçar a foto */
+const FOTOS = {};
+function carregaFotos() {
+  const its = ['rabisco', 'colagem'].includes(P.tipo) ? (d.itens || []) : [];
+  return Promise.all(its.map((it, i) => !it.imagem ? null : new Promise(ok => {
+    const im = new Image();
+    im.onload = () => { const col = P.tipo === 'colagem'; FOTOS[i] = {src: it.imagem, w: im.naturalWidth, h: im.naturalHeight, alfa: col && recortada(im)};
+      if (col && !FOTOS[i].alfa) FOTOS[i] = semFundo(im) || FOTOS[i]; ok(); };
+    im.onerror = ok; im.src = it.imagem; setTimeout(ok, 2000);
+  })));
+}
+
+T.rabisco = rabisco;
+/* a fonte de mão (Caveat, ou design.fonteMao) carrega antes de desenhar, para o texto ser medido nela; sem internet cai na letra de mão do sistema */
+function carregaMao() {
+  if (QUADRO) R.setProperty('--tinta', ds.tinta || '#161616');
+  else if (ds.tinta) R.setProperty('--tinta', ds.tinta);
+  const fam = ds.fonteMao || (QUADRO ? 'Patrick Hand' : 'Caveat');
+  R.setProperty('--fonte-mao', `"${fam}", "Segoe Print", "Comic Sans MS", cursive`);
+  if (ds.fonteMaoUrl === false) return Promise.resolve();
+  return new Promise(ok => {
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = ds.fonteMaoUrl || `https://fonts.googleapis.com/css2?family=${QUADRO && !ds.fonteMao ? 'Patrick+Hand' : 'Caveat:wght@600'}&display=block`;
+    l.onload = () => document.fonts.load(`600 80px "${fam}"`).then(ok, ok); l.onerror = ok;
+    document.head.appendChild(l); setTimeout(ok, 2000);
+  });
+}
+</script>
+<script src="cenas.js"></script>
+<script src="colagem.js"></script>
+<script src="cenario.js"></script>
+<script>
+if (P.tipo === 'rabisco') Promise.all([carregaMao(), carregaFotos()]).then(() => {
+  document.getElementById('raiz').innerHTML = rabisco(); terminaRabisco(); document.title = 'pronto';
+});
+else if (P.tipo === 'mapa') { document.getElementById('raiz').innerHTML = folha(); document.title = 'pronto'; }
+else if (P.tipo === 'colagem') Promise.all([carregaLetras(), carregaFotos()]).then(() => {
+  document.getElementById('raiz').innerHTML = T.colagem(); terminaColagem();
+  document.fonts.ready.then(() => { terminaColagem(); document.title = 'pronto'; });
+});
+else if (['parede', 'moveis', 'enfeite', 'sala', 'lustre', 'riscos', 'tituloCenario'].includes(P.tipo)) carregaLetras().then(() => {
+  const r = document.getElementById('raiz'); r.innerHTML = T[P.tipo]();
+  if (P.pagina) Object.assign(document.documentElement.style, {width: P.pagina[0] + 'px', height: P.pagina[1] + 'px'}), Object.assign(document.body.style, {width: P.pagina[0] + 'px', height: P.pagina[1] + 'px'}), Object.assign(r.style, {width: P.pagina[0] + 'px', height: P.pagina[1] + 'px'});
+  if (P.tipo === 'tituloCenario') terminaTitulo();
+  document.fonts.ready.then(() => { if (P.tipo === 'tituloCenario') terminaTitulo(); document.title = 'pronto'; });
+});
+else carregaLetras().then(() => {
+  document.getElementById('raiz').innerHTML = (T[P.tipo] || T.frase)() + carimbo() + (['fundo', 'papel', 'barra', 'ponto'].includes(P.tipo) || LETRA_DO_ESTILO ? '' : logo);
+  terminaCena(); document.fonts.ready.then(() => { terminaCena(); document.title = 'pronto'; });
+});
+</script>
+</body>
+</html>
