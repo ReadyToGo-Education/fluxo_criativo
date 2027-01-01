@@ -76,6 +76,8 @@ def normaliza(el, est):
         'pecas': [q for q in p if q], **x}.items() if v}}
     if t in CENAS - {'cena'}:
         return so([{**{k: v for k, v in d.items() if k not in ('titulo', 'fundo', 'carimbo', 'rodape')}, 'peca': t}])
+    if est == 'rabisco':
+        return na_mao(el)
     if est == 'colagem':
         return em_papel(el)
     if est == 'cenario' and t in TELA_CHEIA and t != 'mapa':
@@ -126,6 +128,51 @@ def em_papel(el):
     if t == 'letreiro': return so({'peca': 'etiqueta', 'texto': d.get('nome'), 'sub': d.get('credencial')})
     if t == 'palavra': return so({'peca': 'etiqueta', 'texto': d.get('texto')})
     return so({k: v for k, v in d.items()})
+
+
+def na_mao(el):
+    """No Rabisco tudo é escrito à mão: preço, garantia, lista e os outros gráficos viram desenho na faixa de cima."""
+    t, d = el['tipo'], dict(el.get('dados') or {})
+    if t not in TELA_CHEIA - CENAS - {'mapa'}: return el
+    lim = lambda x: re.sub(r'\*', '', str(x if x is not None else '')).strip()
+    nome = lambda x: lim(x.get('texto') or x.get('nome') or x.get('titulo')) if isinstance(x, dict) else lim(x)
+    itens, marcas, tit = d.get('itens') or [], list(el.get('etapas') or []), None
+    pula = 0                                                # a primeira etapa da Grade é só o fundo ou o título: à mão, ela não existe
+    if t == 'preco':
+        pula = not d.get('ancora')
+        its = [{'texto': lim(d.get('ancora')), 'risca': True}, {'texto': 'R$ ' + re.sub(r'^R\$\s*', '', lim(d.get('preco'))), 'liga': 'seta', 'grande': True, 'circula': True},
+               {'texto': lim(d.get('sub')), 'liga': 'nada', 'pequeno': True}]
+    elif t == 'garantia': its = [{'icone': 'escudo', 'texto': f"{lim(d.get('dias'))} dias", 'circula': True}, {'texto': lim(d.get('texto')) or 'de garantia', 'liga': 'nada'}]
+    elif t == 'botao': its = [{'texto': lim(d.get('chamado')) or 'clique aqui', 'balao': True}]
+    elif t == 'numero':
+        pula = not d.get('rotulo')
+        its = [{'texto': lim(d.get('rotulo'))}, {'texto': lim(d.get('numero')), 'liga': 'nada', 'grande': True, 'circula': True}, {'texto': lim(d.get('sub')), 'liga': 'nada'}]
+    elif t == 'passo': its = [{'texto': lim(d.get('numero')), 'grande': True, 'circula': True}, {'texto': lim(d.get('texto')), 'liga': 'nada', 'marca': True}]
+    elif t == 'metodo':
+        pula = not d.get('rotulo')
+        its = [{'texto': lim(d.get('rotulo'))}, {'texto': lim(d.get('nome')), 'liga': 'igual', 'caixa': True}, {'texto': lim(d.get('sub')), 'liga': 'nada'}]
+    elif t == 'frase': its = [{'icone': d.get('icone'), 'texto': lim(d.get('texto'))}, {'texto': lim(d.get('sub')), 'liga': 'seta'}]
+    elif t == 'icone': its = [{'icone': d.get('icone')}, {'texto': lim(d.get('texto')), 'liga': 'nada'}]
+    elif t == 'bolinhas':
+        tit, its = lim(d.get('titulo')), [{'texto': f"{lim(d.get('marcadas') or d.get('total'))} de {lim(d.get('total'))}", 'grande': True, 'circula': True}]
+        pula = 1
+    elif t == 'comparacao':
+        lado = lambda k: '\n'.join(filter(None, (lim((d.get(k) or {}).get('valor')), lim((d.get(k) or {}).get('rotulo')))))
+        tit, its = lim(d.get('titulo')), [{'texto': lado('a')}, {'texto': lado('b'), 'liga': 'nada', 'circula': True}]
+    elif t == 'prova':
+        pula, tit = 1, lim(d.get('nome'))
+        its = [{'texto': '\n'.join(filter(None, (lim(x.get('numero')), lim(x.get('rotulo'))))), 'liga': 'nada', 'marca': True} for x in itens[:3]]
+    else:                                                   # lista, pilha, linha, cartao
+        pula, tit = t in ('linha', 'cartao'), lim(d.get('titulo'))
+        its = [{**({'icone': x['icone']} if isinstance(x, dict) and x.get('icone') else {'icone': d.get('icone', 'pasta')} if t == 'linha' else {'numero': k + 1} if t == 'lista' else {'icone': 'check'} if t == 'pilha' else {}),
+                'texto': nome(x) + (f" {lim(x['valor'])}" if t == 'cartao' and isinstance(x, dict) and x.get('valor') else ''), 'liga': 'seta' if t == 'linha' else 'nada'} for k, x in enumerate(itens)]
+        if d.get('total'): its.append({'texto': lim(d['total']), 'liga': 'igual', 'risca': t == 'pilha', 'marca': t == 'cartao', 'grande': True})
+    its = [{k: v for k, v in i.items() if v} for i in its if i.get('texto') or i.get('icone')]
+    cheio = d.get('lugar') in ('cheio', 'cheia') or len(its) > 3             # mais de três não cabem na faixa de cima
+    if t == 'lista': its = [{**i, 'quebra': True} for i in its]              # um item por linha: lado a lado a letra ficaria pequena
+    novo = {**el, 'tipo': 'rabisco', 'como': t, 'dados': {**({'titulo': tit} if tit else {}), 'lugar': 'cheio' if cheio else 'topo', 'itens': its}}
+    if marcas: novo['etapas'] = marcas[1:] if pula and len(marcas) > len(its) else marcas
+    return novo
 
 
 PAPEIS = ['quadriculado', 'pautado', 'listras', 'riscas', 'noite', 'bolinhas']
@@ -229,7 +276,7 @@ def ler_plano(pasta):
     if all(map(os.path.exists, arq)): poe_duracao(plano, Linha(ler(arq[0]), ler(arq[1])))
     plano['elementos'] = [normaliza(e, est) for e in plano['elementos']]
     if est == 'colagem':
-        if not all(map(os.path.exists, arq)): sys.exit('Falta segmentos.json ou palavras.json: rode transcrever.py e cortar.py antes.')
+        if not all(map(os.path.exists, arq)): sys.exit('Falta segmentos.json ou palavras.json: rode aproveitar.py e cortar.py antes.')
         enche_colagem(plano, Linha(ler(arq[0]), ler(arq[1])))
     if est == 'cenario':
         for i, e in enumerate([e for e in plano['elementos'] if e['tipo'] == 'cenario']): e['vez'] = i
@@ -320,8 +367,8 @@ def cenas_do_mapa(el, plano, pasta):
 
 
 def limite_rabisco(d):
-    """Quantos desenhos cabem num rabisco: 3 nas colunas dos lados e das pontas, 4 no resto."""
-    return 3 if d.get('lugar') in ('esquerda', 'direita', 'ponta-esquerda', 'ponta-direita') else 4
+    """Quantos desenhos cabem num rabisco: 3 na faixa de cima, 6 na tela toda."""
+    return 6 if d.get('lugar') == 'cheio' else 3
 
 
 # Os estilos de edição. Esta skill usa rabisco, colagem, cenario e sem-rosto (references/estilos/); grade e quadro são do vídeo deitado.
@@ -408,6 +455,28 @@ def chrome():
         if c and os.path.exists(c):
             return c
     sys.exit('Chrome ou Edge não encontrado: os gráficos são desenhados com o navegador sem janela.')
+
+
+def letra_local(url, pasta):
+    """Baixa a letra do Google Fonts uma vez por projeto e a embute numa folha de estilo (graficos/_letra-*.css). O navegador sem janela não
+    espera a letra chegar pela internet: sem isso, o texto podia ser medido, ou fotografado, com outra letra. Sem internet, devolve o próprio endereço."""
+    if not str(url).startswith('https://fonts.googleapis.com/'): return url
+    import base64, hashlib, pathlib, urllib.request
+    arq = os.path.join(pasta, 'graficos', f'_letra-{hashlib.sha1(url.encode()).hexdigest()[:10]}.css')
+    if not os.path.exists(arq):
+        # o endereço do navegador faz o Google mandar o formato compacto (woff2)
+        pega = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36'}), timeout=15).read()
+        try:
+            css = pega(url).decode('utf-8')
+            partes_ = re.findall(r'/\* ([\w-]+) \*/\s*(@font-face \{.*?\})', css, re.S) or [('latin', css)]
+            css = '\n'.join(b for nome, b in partes_ if nome in ('latin', 'latin-ext'))
+            css = re.sub(r'url\((https:[^)]+)\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(pega(m[1])).decode() + ')', css)
+            if 'base64' not in css: return url
+            os.makedirs(os.path.dirname(arq), exist_ok=True)
+            with open(arq, 'w', encoding='utf-8') as f: f.write(css)
+        except Exception:
+            return url
+    return pathlib.Path(arq).resolve().as_uri()
 
 
 FOLGA = 200

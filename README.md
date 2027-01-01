@@ -42,9 +42,9 @@ Distribuição empacotada para alunos. O instalador (`instalador/script-windows.
 | Ferramenta | Ativa |
 |---|---|
 | **Vercel CLI** | `/pagina-vercel` (publicar páginas) |
-| **FFmpeg** | `/video-estilos` (montagem) e `/video-editar` (legenda automática, corte de erros e de silêncios, compressão) |
+| **FFmpeg** | `/video-editar` (legenda automática, corte de erros e de silêncios, estilos animados, compressão) |
 | **Remotion** | `/video-remotion` (vídeo animado para Ads) |
-| **faster-whisper** e recorte da pessoa (15 MB) | `/video-estilos` (transcrição com o tempo de cada palavra; o recorte só nos estilos Colagem e Cenário desenhado) |
+| **Recorte da pessoa** (cerca de 45 MB) | `/video-editar`, só nos estilos animados Colagem e Cenário desenhado |
 | **whisper.cpp** | `/video-editar` (transcrição para a legenda e o corte de erros; roda só no processador, instalado sob demanda em `.claude/tools/whisper/`) |
 
 ### APIs (todas opcionais. O toolkit funciona 100% sem nenhuma)
@@ -211,8 +211,7 @@ Toda copy passa obrigatoriamente pela skill `revisora` (Manual da Copy + 4 bloco
 - `/furadeira-visual`. Gera a imagem PNG da Furadeira a partir do que já está escrito no `perfil.md`. Decide o layout sozinho conforme mecânica + nicho, monta prompt em inglês para o aluno colar no ChatGPT, recebe a imagem de volta e salva no projeto + painel de entregas.
 - `/video-heygen`. Vídeo com avatar IA via HeyGen, múltiplas cenas, avatares rotacionados, backgrounds variados, direção baseada em dados reais (Apify/dashboard) ou Urgências Ocultas.
 - `/video-remotion`. Vídeo animado para Meta Ads via Remotion.
-- `/video-editar`. Edita vídeos existentes com FFmpeg. A edição automática da fala coloca a legenda, tira as frases com erro (fica a última tomada) e corta as pausas longas, tudo no computador do aluno, sem placa de vídeo. Também corta, junta, redimensiona e comprime.
-- `/video-estilos`. Edita um vídeo em pé (Reels, Stories ou anúncio) num estilo animado que acompanha a fala: Rabisco, Colagem, Cenário desenhado ou Sem rosto (só a voz). Corta pausas e erros, legenda e monta tudo no computador do aluno, sem API paga.
+- `/video-editar`. Edita vídeos existentes com FFmpeg. A edição automática da fala coloca a legenda, tira as frases com erro (fica a última tomada) e corta as pausas longas, tudo no computador do aluno, sem placa de vídeo. Também refaz o vídeo em pé num estilo animado que acompanha a fala (Rabisco, Colagem, Cenário desenhado ou Sem rosto, só com a voz), copia a edição de um vídeo de referência, corta, junta, redimensiona e comprime.
 - `/video-efeitos`. Aplica efeitos visuais em vídeo (transições, scrub, otimização).
 
 ### Carrossel

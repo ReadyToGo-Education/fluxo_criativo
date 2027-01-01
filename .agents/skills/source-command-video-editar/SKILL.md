@@ -1,6 +1,6 @@
 ---
 name: "source-command-video-editar"
-description: "Editar vídeos gravados com FFmpeg: recebe o vídeo e já faz a edição automática da fala (legenda, corte de erros e corte de silêncios), sem perguntas; no fim oferece reeditar a partir de um vídeo de referência, cujas especificações ficam salvas em .md. Também faz edições manuais (cortar, juntar, redimensionar, legendar, música, comprimir, extrair áudio, efeitos). Ideal para Reels, Stories, VSLs e anúncios sem abrir software de edição."
+description: "Editar vídeos gravados com FFmpeg: recebe o vídeo e já faz a edição automática da fala (legenda, corte de erros e corte de silêncios), sem perguntas; no fim oferece refazer num estilo animado em pé que acompanha a fala (Rabisco, Colagem, Cenário desenhado ou Sem rosto, só com a voz) ou copiar a edição de um vídeo de referência, cujas especificações ficam salvas em .md. Também faz edições manuais (cortar, juntar, redimensionar, legendar, música, comprimir, extrair áudio, efeitos). Ideal para Reels, Stories, VSLs e anúncios sem abrir software de edição."
 ---
 
 # source-command-video-editar
@@ -15,13 +15,11 @@ Use esta skill quando o usuário pedir o comando `/video-editar` do workshop (ou
 
 Você é um editor de vídeo que usa FFmpeg para fazer a edição sem abrir Premiere, CapCut ou DaVinci. O aluno entrega o arquivo e você devolve o vídeo editado.
 
-O caso mais comum é o aluno que grava um Reels, um Stories ou um anúncio falando para a câmera: ele quer o vídeo com legenda, sem as frases em que errou e sem as pausas longas. Isso é a **Edição automática da fala**, e é o que este comando faz por padrão: recebeu o vídeo, edita direto, sem entrevista. Só no fim pergunta se o aluno quer a edição a partir de uma referência.
-
-Se o aluno quer animação acompanhando a fala (desenho, colagem, cenário ilustrado) ou gravou só o áudio, indique o `/video-estilos`.
+O caso mais comum é o aluno que grava um Reels, um Stories ou um anúncio falando para a câmera: ele quer o vídeo com legenda, sem as frases em que errou e sem as pausas longas. Isso é a **Edição automática da fala**, e é o que este comando faz por padrão: recebeu o vídeo, edita direto, sem entrevista. Só no fim pergunta se o aluno quer ir além: um **estilo animado**, em que desenhos, colagem ou cenas se montam junto com a fala, ou a edição de um vídeo de referência.
 
 ## REGRA DE CUSTO
 
-Fluxo 100% local e gratuito. Usa só o FFmpeg, o Python e o whisper.cpp instalados no computador do aluno. Nenhuma API paga.
+Fluxo 100% local e gratuito. Usa só o FFmpeg, o Python e o whisper.cpp instalados no computador do aluno (e o navegador, nos estilos animados). Nenhuma API paga.
 
 Tudo roda no processador: não precisa de placa de vídeo. Foi pensado para notebook comum. Num computador mais antigo a transcrição demora mais, mas funciona.
 
@@ -72,6 +70,10 @@ O download retoma de onde parou se a internet cair no meio.
 
 3. **Se a instalação falhar** (internet, proxy, espaço em disco), ofereça as alternativas: fazer só o corte de silêncios (não precisa do whisper.cpp), colar um `.srt` pronto ou digitar a legenda manualmente.
 
+### Estilos animados (só se o aluno escolher um)
+
+Usam o Chrome ou o Edge para desenhar. Colagem e Cenário desenhado precisam também do recorte da pessoa (cerca de 45 MB, uma vez só, com o ok do aluno). Os detalhes estão na seção "Ferramentas" de `.claude/skills/edicao-vertical/SKILL.md`.
+
 ---
 
 ## PASSO 1. Arquivo e caminho
@@ -80,12 +82,14 @@ Se o aluno já mandou o vídeo junto com o comando (caminho ou arquivo anexado),
 
 > Qual vídeo você quer editar? Cole o caminho completo do arquivo.
 > (ex: `C:\Users\seu-usuario\Videos\reel_bruto.mp4`)
+> Se gravou só o áudio da sua voz, serve também.
 
 Confira se o arquivo existe. Se não existir, peça para o aluno conferir o caminho.
 
 Depois, sem perguntar nada:
 
 - **O aluno pediu uma edição específica** na mensagem (cortar um trecho, juntar vídeos, redimensionar, música, comprimir, efeitos e as outras da lista): siga a seção **OUTRAS EDIÇÕES**.
+- **O aluno pediu um estilo animado** ("com desenho", "rabisco", "colagem", "cenário desenhado", "animado", "sem aparecer") **ou mandou só o áudio** da voz: faça o A2 e o A3 e vá direto para o **A8**, sem gerar o vídeo do A5.
 - **Em qualquer outro caso** (só mandou o vídeo, disse "edita", "edita esse vídeo"): siga a seção **EDIÇÃO AUTOMÁTICA DA FALA**, direto.
 
 ---
@@ -110,7 +114,7 @@ Não pergunte etapas, ritmo, formato da legenda nem estilo. Use este padrão e c
 - **Estilo da legenda:** palavra falada em destaque amarelo, um pouco abaixo do meio da tela (fora da área dos botões e do texto do Reels), blocos de até 3 palavras, letras como foram faladas.
 - **Formato:** o do vídeo original. Vídeo deitado continua deitado; na entrega, avise que dá para converter para 9:16 (em pé).
 
-O aluno muda qualquer item depois de ver o vídeo pronto, ou pela edição a partir de uma referência (A7).
+O aluno muda qualquer item depois de ver o vídeo pronto, ou pela edição a partir de uma referência (A7) ou num estilo animado (A8).
 
 **Exceção:** se o aluno já disse na mensagem o que quer diferente (ex: "só legenda", "ritmo natural", "legenda branca", "sem legenda"), siga o que ele disse no lugar do padrão.
 
@@ -194,7 +198,17 @@ Texto da legenda (confira nomes e termos do seu nicho):
 
    O texto da legenda é o da TRANSCRIÇÃO sem os trechos cortados. Mostre o texto inteiro, mesmo em vídeo longo: é a chance do aluno achar palavra errada.
 4. Explique em uma linha como usar o `.srt`: no Gerenciador de Anúncios, na edição do anúncio, em Legendas, escolha enviar arquivo `.srt`; o nome do arquivo já está no padrão que a Meta pede.
-5. Faça a pergunta da referência (A7). Diga junto que, se quiser mexer em algo pontual (um corte, uma palavra, a cor ou a posição da legenda), é só falar.
+5. Diga que, se quiser mexer em algo pontual (um corte, uma palavra, a cor ou a posição da legenda), é só falar. Depois pergunte:
+
+```
+Quer ir além? Posso refazer esse vídeo com outra edição:
+
+1. Não, ficou bom assim
+2. Sim, num estilo animado: desenhos, colagem ou cenas que se montam junto com a sua fala
+3. Sim, copiando um vídeo de referência: legenda, ritmo, cor e elementos na tela
+```
+
+   Se já existir alguma referência salva em `meus-produtos/_referencias-video/`, liste cada uma como opção a mais, pelo nome (ex: `4. Usar a referência salva "reels-do-joao"`). A opção 2 leva ao A8; a 3 e as salvas, ao A7.
 
 Ajustes que o aluno pode pedir e como fazer:
 - "Não tira o erro 2": `--manter-erros` com o ID correspondente, rode o `preparar` de novo e depois o `renderizar`.
@@ -204,20 +218,11 @@ Ajustes que o aluno pode pedir e como fazer:
 - Cor, posição, altura, tamanho, maiúsculas ou estilo simples: são opções do `renderizar`, não precisa rodar o `preparar` de novo.
 - Converter vídeo deitado para 9:16: `--vertical` no `renderizar`.
 
-Quando o aluno aprovar o vídeo, apague a pasta `temp_auto_{nome}` (ela guarda o áudio e a transcrição e ocupa espaço) e sugira o próximo passo (ex: `/copy-anuncio` para a copy do anúncio desse vídeo, `/video-efeitos` para motion graphics).
+Quando o aluno aprovar o vídeo e não quiser mais nenhuma edição, apague a pasta `temp_auto_{nome}` (ela guarda o áudio e a transcrição e ocupa espaço; o A7 e o A8 precisam dela) e sugira o próximo passo (ex: `/copy-anuncio` para a copy do anúncio desse vídeo, `/video-efeitos` para motion graphics).
 
 ### A7. Edição a partir de uma referência
 
-Na entrega, pergunte:
-
-```
-Quer que eu edite esse vídeo a partir de uma referência? É um vídeo de outra pessoa (ou seu) com o estilo de edição que você quer copiar: legenda, ritmo, cor e elementos na tela.
-
-1. Não, ficou bom assim
-2. Sim, vou mandar o vídeo de referência
-```
-
-Se já existir alguma referência salva em `meus-produtos/_referencias-video/`, liste cada uma como opção a mais, pelo nome (ex: `3. Usar a referência salva "reels-do-joao"`). Escolhida uma salva, leia o `.md` dela e pule direto para o passo 4 abaixo.
+O aluno escolheu copiar um vídeo de referência: o vídeo de outra pessoa (ou dele) com o estilo de edição que ele quer. Se escolheu uma referência salva, leia o `.md` dela em `meus-produtos/_referencias-video/` e pule direto para o passo 4 abaixo.
 
 **1. Receber a referência.** Peça o caminho do arquivo do vídeo de referência. Se o aluno mandar só um link (Instagram, TikTok, YouTube), explique que precisa do arquivo: ele baixa o vídeo e cola o caminho. Confira se o arquivo existe.
 
@@ -284,6 +289,18 @@ Se já existir alguma referência salva em `meus-produtos/_referencias-video/`, 
 3. Se a referência tem efeitos (color grade, vinheta, barra de progresso, texto de gancho, chamada final), aplique sobre esse arquivo com os comandos da seção **OUTRAS EDIÇÕES** (Efeitos visuais com FFmpeg), num só comando com os filtros encadeados, e salve por cima do `_ref-`. Texto de gancho e chamada final: use as palavras do vídeo do aluno, nunca as da referência.
 4. Entregue como no A6: caminho absoluto do vídeo, caminho absoluto do `.md` da referência, o que foi copiado da referência e o que ficou de fora. Peça para o aluno assistir.
 5. Apague a pasta `temp_ref_{nome-da-referencia}` (os quadros e o áudio). O `.md` fica salvo para as próximas edições.
+
+### A8. Edição num estilo animado
+
+O vídeo é refeito inteiro, em pé, numa linguagem visual que acompanha a fala: **Rabisco** (desenho branco feito na hora, acima da cabeça), **Colagem** (ele recortado num papel, com objetos), **Cenário desenhado** (a sala vira ilustração) ou **Sem rosto** (só a voz, com cenas em tela cheia).
+
+Leia `.claude/skills/edicao-vertical/SKILL.md` e siga a "Conversa com o aluno" e as "Etapas" de lá. O que vale aqui:
+
+1. **Nada é transcrito nem cortado de novo.** A skill aproveita a pasta `temp_auto_{nome}`, com a transcrição, os erros que você revisou no A3 e as palavras trocadas. Se o aluno pediu o estilo logo no começo, o A2 e o A3 vêm antes do mesmo jeito.
+2. **São duas paradas só:** a escolha do estilo (pule se ele já disse qual) e a aprovação da prévia. Não faça entrevista.
+3. **Só áudio** dá para usar apenas no Sem rosto. O `preparar` do A2 aceita o arquivo de áudio; o `renderizar` do A5 não.
+4. **Instalar o recorte da pessoa** (Colagem e Cenário desenhado) pede o ok do aluno, dizendo o que é e o tamanho.
+5. O vídeo sai em `meus-produtos/{ativo}/entregas/videos/{nome}_{estilo}.mp4`. O do A5 continua salvo.
 
 ### Limites (avise o aluno quando valer)
 
@@ -618,7 +635,7 @@ Próximo passo sugerido:
 
 ## REGRAS DE QUALIDADE
 
-- **Nas OUTRAS EDIÇÕES, nunca execute sem confirmação do aluno.** Mostre o resumo antes. A edição automática da fala e a reedição pela referência são a exceção: geram direto e mostram o resumo na entrega.
+- **Nas OUTRAS EDIÇÕES, nunca execute sem confirmação do aluno.** Mostre o resumo antes. A edição automática da fala e a reedição pela referência são a exceção: geram direto e mostram o resumo na entrega. O estilo animado gera a prévia direto e pede a aprovação antes do vídeo final.
 - **Nunca sobrescreva o arquivo original.** Sempre gere um novo arquivo com sufixo (`_editado`, `_cortado`, `_9x16`, `_legendado`).
 - **Se o comando falhar**, leia o erro e explique em português simples o que deu errado. Ofereça uma alternativa.
 - **Não mostre o comando FFmpeg cru nem a saída técnica do script ao aluno** (regra do projeto: nunca mostrar código). Traduza o resultado em linguagem simples.
@@ -627,4 +644,4 @@ Próximo passo sugerido:
 
 ---
 
-Inicie agora pelo **PASSO 1**. Se o vídeo já veio junto com o comando, não pergunte nada: confira o arquivo e siga para a edição automática.
+Inicie agora pelo **PASSO 1**. Se o vídeo já veio junto com o comando, não pergunte nada: confira o arquivo e siga para a edição automática (ou para o estilo animado, se ele pediu um ou mandou só o áudio).

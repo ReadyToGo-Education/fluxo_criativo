@@ -11,18 +11,21 @@ Desenho branco, feito à mão na hora, numa faixa escura por cima do vídeo, enq
 | Fundo | O próprio vídeo, sempre visível. Só onde vão os desenhos entra uma faixa escura em degradê (preto a 94%, sumindo até transparente), com uma grade bem fraca (5%). |
 | Onde fica | O terço de cima, acima da cabeça (de 300 a 800 px num quadro de 1920). |
 | Cor | Só branco. O destaque não é cor: é um círculo branco em volta, um sublinhado ou um risco. |
-| Traço | Fino e redondo (7 px num quadro de 1080), com um leve tremido de mão. |
-| Letra | De mão, minúscula (Caveat). De 1 a 3 palavras por rótulo. Números e a palavra principal podem ser maiores. |
-| Ícones | Desenhados com o mesmo traço: avião, fábrica, relógio, dinheiro, loja, pessoa, lâmpada, celular, gráfico subindo... |
+| Traço | Redondo, de caneta (8,5 px num quadro de 1080), com um leve tremido de mão. |
+| Letra | De mão, redonda e minúscula (Gochi Hand). De 1 a 4 palavras por rótulo. Números e a palavra principal podem ser maiores. |
+| Desenhos | Um banco de mais de 45, feitos com o mesmo traço: pessoa feliz e triste, aperto de mão, cachorro, avião, fábrica, loja, relógio, dinheiro, gráfico subindo, funil, megafone, escudo... A lista está em `references/plano.md`. O que não existir, o Claude desenha (`desenhos` no `design.json`). |
 
 ## Elementos
 
-Tudo é `rabisco`, com 1 a 3 desenhos por cena (4 quando `lugar` é `cheio`):
+Tudo é `rabisco`, com 1 a 3 itens por cena (até 6 quando `lugar` é `cheio`, com no máximo 4 desenhos):
 
 | Parte | No plano | Exemplo de uso |
 |---|---|---|
 | Ícone com rótulo | `icone` + `texto` | O personagem da frase ("cliente", "fábrica"). |
-| Conector | `liga`: `seta`, `vira`, `igual`, `mais`, `nao` | Causa e efeito, conta simples ("isso + isso = aquilo"). |
+| Conector | `liga`: `seta`, `voltas`, `igual`, `mais`, `nao`, `maior`, `menor` | Causa e efeito, conta simples ("isso + isso = aquilo"). `voltas` é a seta enrolada do caminho difícil. |
+| Palavra na seta | `ligaTexto` | O que faz uma coisa virar a outra ("1 segundo"). Uma palavra só: a seta é curta em pé. |
+| Lista numerada | `titulo` + itens com `numero` e `quebra` | Os passos, um por linha, com o número numa bola feita à mão. |
+| Escolha | `escolha` | Uma pergunta num losango com o caminho do "não" e o do "sim". Use com `cheio`. |
 | Palavra escrita | só `texto` | Um número ("+180 mil"), um nome, uma porcentagem. |
 | Palavra riscada | `risca: true` | O que não funciona, o jeito antigo. |
 | Círculo | `circula: true` | A ideia principal da cena, ou o preço certo. |
@@ -34,7 +37,9 @@ Além das cenas, há um elemento próprio, o **mapa das cenas** (`mapa`): no fim
 
 Um print que precisa ser lido inteiro (depoimento longo, tela do produto) ainda vai melhor como `broll`, em tela cheia.
 
-**Oferta no Rabisco.** Para não trocar de linguagem no fim, a oferta também pode ser rabisco: a âncora escrita e riscada, uma seta e o preço circulado; um escudo com "7 dias"; o balão com "clica" e a seta para o botão. Os tipos em tela cheia (`pilha`, `preco`, `garantia`, `botao`) continuam permitidos só ali.
+**Oferta no Rabisco.** A linguagem não muda no fim: `pilha`, `preco`, `garantia` e `botao` podem ser escritos no plano com os tipos de sempre e **saem à mão**, na faixa de cima. O preço vira a âncora riscada, uma seta e o valor circulado; a garantia, o escudo com os dias; o botão, o balão com a seta para baixo. Vale também para `numero`, `lista`, `metodo`, `passo` e os outros gráficos. Com mais de 3 itens, a cena usa a tela toda.
+
+**Nome da pessoa.** O `letreiro` aparece embaixo, na altura do peito, e convive com os desenhos.
 
 ## Movimento e tempo
 
@@ -51,8 +56,8 @@ Um print que precisa ser lido inteiro (depoimento longo, tela do produto) ainda 
 ## Evitar
 
 - Cor no traço, mais de uma espessura, ícone colorido ou preenchido.
-- Mais de 4 desenhos numa cena; rótulo com mais de 3 palavras; frase inteira escrita.
-- Desenho por cima do rosto. No em pé, a cabeça precisa ficar no meio da tela.
+- Mais de 4 desenhos numa cena; rótulo com mais de 4 palavras; frase inteira escrita.
+- Desenho por cima do rosto. A cabeça precisa ficar no meio da tela, com espaço em cima: rosto que enche a tela fica coberto pela faixa.
 - Desenho que não corresponde à fala daquele segundo; cena parada mais de 12 s.
 - Parede branca ou muito clara atrás da faixa: o branco some. Recomende outro estilo.
 

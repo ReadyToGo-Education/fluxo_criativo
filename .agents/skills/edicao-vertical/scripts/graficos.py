@@ -8,10 +8,10 @@ No estilo Sem rosto o fundo é uma imagem à parte (_fundo-<tema>.png); na Colag
 _papel-<nome>.png e o corpo do boneco é _corpo.png (o recortar.py aprende antes o rosto e as cores da pessoa).
 Usa assets/graficos.html aberto no Chrome ou Edge sem janela, várias imagens ao mesmo tempo.
 """
-import argparse, glob, html, json, math, os, sys, urllib.parse, pathlib
+import argparse, glob, html, json, math, os, re, sys, urllib.parse, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import (ler, gravar, foto, recorta, etapas, formato, estilo, tela, cenas_do_mapa, quadros, tem_carimbo, tema, visual, ler_plano, em_paralelo, Linha,
-                   pecas, ASSETS, TELA_CHEIA, SOBRE_ROSTO, RECORTE, CONTAGEM, VISUAIS_SR, palco, roteiro_cenario, FPS)
+                   pecas, ASSETS, TELA_CHEIA, SOBRE_ROSTO, RECORTE, CONTAGEM, VISUAIS_SR, palco, roteiro_cenario, letra_local, tempo_elemento, FPS)
 
 ap = argparse.ArgumentParser(); ap.add_argument('pasta'); ap.add_argument('--so', default='')
 a = ap.parse_args()
@@ -49,8 +49,16 @@ if ESTILO == 'cenario' and os.path.exists(os.path.join(a.pasta, 'recortes', 'sal
 _arq = [os.path.join(a.pasta, n) for n in ('segmentos.json', 'palavras.json')]
 LINHA = Linha(ler(_arq[0]), ler(_arq[1])) if all(map(os.path.exists, _arq)) else None
 GW, GH = tela(FMT)
+# as letras vão embutidas: a dos gráficos (a da marca, ou a Poppins) e a de mão (Gochi Hand, ou design.fonteMao)
+if not ds.get('fonte') and not ds.get('fonteArquivo'): ds['fonteUrl'] = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=block'
+if ds.get('fonteUrl'): ds['fonteUrl'] = letra_local(ds['fonteUrl'], a.pasta)
+if any(e['tipo'] == 'rabisco' for e in plano['elementos']) and ds.get('fonteMaoUrl') is not False:
+    ds['fonteMaoUrl'] = letra_local(ds.get('fonteMaoUrl') or 'https://fonts.googleapis.com/css2?family=' +
+                                    (urllib.parse.quote_plus(ds['fonteMao']) if ds.get('fonteMao') else 'Gochi+Hand') + '&display=block', a.pasta)
+# as letras das cenas, da Colagem e do Cenário: o endereço está em LETRAS, no cenas.js
+q_ = re.findall(r"^  '?([\w-]+)'?: '(family=[^']+)'", open(os.path.join(ASSETS, 'cenas.js'), encoding='utf-8').read(), re.M)
+LETRAS = letra_local(f"https://fonts.googleapis.com/css2?{dict(q_).get(ESTILO) or dict(q_)['sem-rosto']}&display=block", a.pasta) if ESTILO in RECORTE | {'sem-rosto'} or any(e['tipo'] == 'cena' for e in plano['elementos']) else ''
 base = pathlib.Path(os.path.join(ASSETS, 'graficos.html')).resolve().as_uri()
-import re
 QUADROS_CONTAGEM = CONTAGEM[0]   # o número conta em 8 quadros (0,6 s na montagem)
 ENTRA, SAI = 5, 4                # quadros da chegada e da saída de cada cena do Sem rosto
 QUADROS_RABISCO = 7              # cada desenho se faz em 7 quadros (cerca de 0,6 s), com cara de mão desenhando
@@ -81,7 +89,7 @@ def contagem(texto):
 
 
 def desenhar(el, k, png, dados=None, prog=None, extra=None, janela=None):
-    par = {'tipo': el['tipo'], 'dados': dados or el.get('dados', {}), 'design': ds, 'ate': k, 'formato': FMT, 'estilo': ESTILO}
+    par = {'tipo': el['tipo'], 'dados': dados or el.get('dados', {}), 'design': ds, 'ate': k, 'formato': FMT, 'estilo': ESTILO, **({'letras': LETRAS} if LETRAS else {})}
     if prog is not None:
         par['prog'] = prog
     if SEM_ROSTO:
@@ -120,11 +128,19 @@ def desenha_fila():
 
 def recorte(el):
     """Onde ficam os desenhos de uma cena de rabisco no quadro (x, y, largura, altura): é o pedaço que vai para a folha do mapa."""
-    lugar = (el.get('dados') or {}).get('lugar', 'cheio')
-    if FMT == 'vertical':
-        return (0, 240, 1080, 1320) if lugar == 'cheio' else (0, 250, 1080, 640)
-    return {'topo': (0, 0, 1920, 640), 'esquerda': (0, 0, 1200, 1080), 'direita': (720, 0, 1200, 1080),
-            'ponta-esquerda': (0, 0, 560, 1080), 'ponta-direita': (1360, 0, 560, 1080)}.get(lugar, (0, 0, 1920, 1080))
+    return (0, 240, 1080, 1320) if (el.get('dados') or {}).get('lugar') == 'cheio' else (0, 250, 1080, 640)
+
+
+def arredores(el):
+    """O que o desenho à mão precisa saber da tela: onde está o rosto, e se há um nome embaixo, para o desenho acabar antes."""
+    d = {'foco': (ler(_arq[0]).get('foco') if LINHA else None) or [.5, .35]}
+    if LINHA:
+        t0, t1 = tempo_elemento(el, LINHA)
+        for e in plano['elementos']:
+            if e['tipo'] != 'letreiro': continue
+            a0, a1 = tempo_elemento(e, LINHA)
+            if a0 < t1 - .05 and a1 > t0 + .05: d['ocupado'] = 'tudo' if (e.get('dados') or {}).get('termo') or d.get('ocupado') == 'tudo' else 'esquerda'
+    return d
 
 
 def mapa(el):
@@ -139,9 +155,9 @@ def mapa(el):
     d = el.get('dados') or {}
     rec = [recorte(c) for c in cenas]
     cw, ch, vao = max(r[2] for r in rec), max(r[3] for r in rec), 80
-    # colunas: a folha fica com o formato mais parecido com o do vídeo
-    N = len(cenas)
-    col = min(range(1, N + 1), key=lambda c: abs(math.log((c * cw) / (math.ceil(N / c) * ch) / (GW / GH))))
+    # colunas: a folha fica com o formato mais parecido com o da área livre, que acaba antes da legenda
+    N, topo, pe = len(cenas), round(GH * .1), round(GH * .64)
+    col = min(range(1, N + 1), key=lambda c: abs(math.log((c * cw) / (math.ceil(N / c) * ch) / (GW / (pe - topo)))))
     lin = math.ceil(N / col)
     fw, fh = col * cw + (col - 1) * vao, lin * ch + (lin - 1) * vao
     lugar = []
@@ -159,8 +175,8 @@ def mapa(el):
     principal = d.get('principal') or next((c['id'] for c in cenas if any(i.get('circula') for i in c['dados'].get('itens', []))), cenas[0]['id'])
     kp = next((k for k, c in enumerate(cenas) if c['id'] == principal), 0)
     margem = 120
-    vw = max(fw + 2 * margem, (fh + 2 * margem) * GW / GH)
-    vistas = {'ultima': vista_cena(N - 1), 'todas': [fw / 2, fh / 2, vw], 'principal': vista_cena(kp)}
+    vw = max(fw + 2 * margem, fh * GW / (pe - topo))
+    vistas = {'ultima': vista_cena(N - 1), 'todas': [fw / 2, fh / 2 + (GH - topo - pe) / 2 * vw / GW, vw], 'principal': vista_cena(kp)}
     # a lona (o que é desenhado) cobre a folha e as três vistas
     caixas = [(0, 0, fw, fh)] + [(cx - v / 2, cy - v * GH / GW / 2, cx + v / 2, cy + v * GH / GW / 2) for cx, cy, v in vistas.values()]
     x0, y0 = math.floor(min(c[0] for c in caixas) / 80) * 80, math.floor(min(c[1] for c in caixas) / 80) * 80
@@ -170,8 +186,8 @@ def mapa(el):
         v[0] -= x0; v[1] -= y0
     esc = min(1.0, math.sqrt(14e6 / (LW * LH)))           # folha grande é desenhada menor (a câmera amplia na montagem)
     iw, ih = round(LW * esc), round(LH * esc)
-    dados = {'largura': iw, 'altura': ih, 'escala': esc, 'grade': ESTILO != 'quadro',
-             'fundo': (ds.get('papel') or '#f6f6f2') if ESTILO == 'quadro' else '#060709',   # a cor da faixa do rabisco
+    dados = {'largura': iw, 'altura': ih, 'escala': esc, 'grade': True,
+             'fundo': '#060709',   # a cor da faixa do rabisco
              'cenas': [{'src': pathlib.Path(f).resolve().as_uri(), 'x': round((x - x0) * esc), 'y': round((y - y0) * esc),
                         'w': round(r[2] * esc), 'h': round(r[3] * esc), 'sx': round(r[0] * esc), 'sy': round(r[1] * esc),
                         'fw': round(GW * esc), 'fh': round(GH * esc)} for f, (x, y), r in zip(finais, lugar, rec)]}
@@ -181,17 +197,16 @@ def mapa(el):
             'cenas': [c['id'] for c in cenas], 'principal': cenas[kp]['id']})
     # volta à cena principal: tudo desenhado e a ideia central ganha um círculo, traço a traço
     pr = cenas[kp]
-    its = [{k: v for k, v in i.items() if k != 'circula'} for i in pr['dados'].get('itens', [])]
+    its = pr['dados'].get('itens', [])
     central = d.get('central')
     if central is None:
         central = next((k for k, i in enumerate(pr['dados'].get('itens', [])) if i.get('circula')), len(its) - 1)
-    pd = {**pr['dados'], 'itens': its}
     n = etapas(pr)
     feitos = 1
     for c in range(0, QUADROS_RABISCO + 2):
         nome = 'volta-0' if c == 0 else ('volta' if c == QUADROS_RABISCO + 1 else f'volta-c{c}')
-        desenhar(pr, n, os.path.abspath(os.path.join(saida, f"{el['id']}-{nome}.png")), pd,
-                 extra={'circulo': round(c / (QUADROS_RABISCO + 1), 3), 'central': central})
+        desenhar(pr, n, os.path.abspath(os.path.join(saida, f"{el['id']}-{nome}.png")),
+                 extra={**arredores(pr), 'semCirculo': True, 'circulo': round(c / (QUADROS_RABISCO + 1), 3), 'central': central})
         feitos += 1
     print(f"{el['id']}: mapa com {N} cenas ({col} x {lin}), folha {iw}x{ih}, volta para {pr['id']}")
     return feitos
@@ -331,6 +346,7 @@ for el in plano['elementos']:
         lugar = palco(el, FMT, PESSOA)
         if not lugar['area']: continue                       # cena só com o papel, a pessoa e a legenda
         vez = {'n': el['vez'], 'area': lugar['area'], 'solto': lugar['solto'], **({'rosto': uri('cabeca.png'), 'pele': PESSOA['cores'].get('pele')} if PESSOA else {})}
+    elif el['tipo'] == 'rabisco': vez = arredores(el)
     # título do cenário: o recortar.py mede onde a pessoa não está e chama este script de novo; antes disso não há o que desenhar
     if el['tipo'] == 'cenario':
         livre = os.path.join(a.pasta, 'recortes', f"{el['id']}-area.json")
@@ -377,11 +393,11 @@ for el in plano['elementos']:
     if el['tipo'] == 'rabisco':
         for k in range(1, n + 1):
             for c in range(1, QUADROS_RABISCO + 1):
-                desenhar(el, k, os.path.abspath(os.path.join(saida, f"{el['id']}-{k}-c{c}.png")), prog=round(c / (QUADROS_RABISCO + 1), 3))
+                desenhar(el, k, os.path.abspath(os.path.join(saida, f"{el['id']}-{k}-c{c}.png")), prog=round(c / (QUADROS_RABISCO + 1), 3), extra=vez)
                 feitos += 1
         # lista que volta com itens "pronto": um quadro só com eles, que fica na tela até o item novo começar
         if any(i.get('pronto') for i in el.get('dados', {}).get('itens', [])):
-            desenhar(el, 1, os.path.abspath(os.path.join(saida, f"{el['id']}-0.png")), prog=0)
+            desenhar(el, 1, os.path.abspath(os.path.join(saida, f"{el['id']}-0.png")), prog=0, extra=vez)
             feitos += 1
 desenha_fila()
 # o mapa vem por último: ele junta as cenas de rabisco já desenhadas

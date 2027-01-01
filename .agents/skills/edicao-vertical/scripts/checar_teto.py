@@ -31,6 +31,10 @@ def bloco_de(t):
     return atual['n'] if atual else 0
 
 
+# desenhos à mão do Rabisco: o banco do desenho.js, mais os ícones simples do graficos.html
+DESENHOS_MAO = set(re.findall(r"^  (\w+): ?(?:\[|boneco)", open(os.path.join(ASSETS, 'desenho.js'), encoding='utf-8').read(), re.M)) | \
+    set(re.findall(r"^  (\w+):'<", open(os.path.join(ASSETS, 'graficos.html'), encoding='utf-8').read(), re.M))
+DESIGN = ler(os.path.join(pasta, 'design.json')) if os.path.exists(os.path.join(pasta, 'design.json')) else {}
 erros, avisos = [], []
 if plano.get('estilo') not in ESTILOS:
     erros.append('Falta "estilo" no plano.json: rabisco, colagem, cenario ou sem-rosto.')
@@ -46,8 +50,10 @@ fortes = sorted(cheia + [e for e in els if e['tipo'] == 'rabisco' or e['tipo'] i
 
 # 1. um elemento por vez
 # a montagem tira o anterior quando o próximo entra; só é erro se o anterior ficar curto demais para ler
+# o nome da pessoa fica embaixo e convive com o desenho à mão
+juntos = lambda x, y: {x['tipo'], y['tipo']} == {'letreiro', 'rabisco'}
 for x, y in zip(visuais, visuais[1:]):
-    if y['t0'] < x['t1'] - 0.05:
+    if y['t0'] < x['t1'] - 0.05 and not juntos(x, y):
         sobra = y['t0'] - x['t0']
         msg = f"{mmss(y['t0'])}: {y['id']} entra antes de {x['id']} acabar; {x['id']} fica {sobra:.1f} s."
         curto = 1.2 if COLAGEM else 2
@@ -184,16 +190,24 @@ for e in els:
     if txt and len(txt.replace('*', '').split()) > 6:
         erros.append(f"{mmss(e['t0'])}: {e['id']} tem {len(txt.split())} palavras na tela (máximo 6).")
     if e['tipo'] == 'rabisco':
-        its = (e.get('dados') or {}).get('itens', [])
         d_ = e.get('dados') or {}
-        lim = 3 if VERT and d_.get('lugar', 'cheio') != 'cheio' else limite_rabisco(d_)
+        its = d_.get('itens', [])
+        lim = limite_rabisco(d_)
         if not its or len(its) > lim:
-            erros.append(f"{mmss(e['t0'])}: {e['id']} tem {len(its)} desenhos (de 1 a {lim}).")
+            erros.append(f"{mmss(e['t0'])}: {e['id']} tem {len(its)} desenhos (de 1 a {lim}" + ('' if lim > 3 else ' na faixa de cima; "lugar": "cheio" usa a tela toda') + ').')
+        if len([i for i in its if i.get('icone')]) > 4:
+            erros.append(f"{mmss(e['t0'])}: {e['id']} tem mais de 4 desenhos numa cena só; divida em duas.")
+        lista_ = d_.get('titulo') and any(i.get('numero') is not None or re.match(r'\d{1,2}[ .)\-]+\D', str(i.get('texto', ''))) for i in its)
         for it in its:
-            if len(str(it.get('texto', '')).split()) > 3:
-                erros.append(f"{mmss(e['t0'])}: {e['id']}: '{it['texto']}' passa de 3 palavras.")
-            if not it.get('icone') and not it.get('texto') and not it.get('imagem'):
+            n_, max_ = len(re.sub(r'^\d{1,2}[ .)\-]+', '', str(it.get('texto', ''))).split()), 6 if lista_ else 4
+            if n_ > max_:
+                erros.append(f"{mmss(e['t0'])}: {e['id']}: '{it['texto']}' passa de {max_} palavras.")
+            if not any(it.get(k) for k in ('icone', 'texto', 'imagem')):
                 erros.append(f"{mmss(e['t0'])}: {e['id']} tem um item sem ícone e sem texto.")
+            if it.get('escolha') and not all(it['escolha'].get(k) for k in ('nao', 'sim')):
+                erros.append(f"{mmss(e['t0'])}: {e['id']}: a escolha precisa de 'nao' e 'sim'.")
+            if it.get('icone') and it['icone'] not in DESENHOS_MAO and it['icone'] not in {**(DESIGN.get('icones') or {}), **(DESIGN.get('desenhos') or {})}:
+                avisos.append(f"{mmss(e['t0'])}: {e['id']}: não existe o desenho '{it['icone']}' no banco; desenhe em design.json, no campo 'desenhos' (references/plano.md), ou troque.")
             if it.get('balao') and not it.get('texto'):
                 erros.append(f"{mmss(e['t0'])}: {e['id']}: o balão precisa da palavra do chamado em 'texto'.")
             if it.get('imagem') and not os.path.exists(os.path.join(pasta, it['imagem'])):
@@ -282,19 +296,13 @@ if len([e for e in els if e['tipo'] == 'letreiro']) > 1:
 gancho = [e for e in visuais if e['t0'] < 30]
 if len(gancho) > E['gancho']:
     erros.append(f"{len(gancho)} elementos nos primeiros 30 s (teto {E['gancho']} no estilo {E['nome']}).")
-# estilos de desenho: tela cheia só na oferta; o resto vira rabisco, para não trocar de linguagem no meio do vídeo
-# (na Colagem e no Cenário desenhado o gráfico da Grade já sai convertido: vira peça de papel ou título na parede)
-if EST in ('rabisco', 'quadro'):
-    for e in cheia:
-        if e['tipo'] not in ('pilha', 'preco', 'garantia', 'botao', 'mapa'):
-            avisos.append(f"{mmss(e['t0'])}: {e['id']} ({e['tipo']}) é gráfico em tela cheia no estilo {E['nome']}. "
-                          f"Prefira um rabisco; tela cheia só na oferta (pilha, preço, garantia, botão).")
 # fechamento: o bloco com esse nome (10 no roteiro de 10 blocos; 8 em plano antigo), senão o último
 fecha = next((b['n'] for b in blocos if b.get('nome', '').lower().startswith('fecha')), blocos[-1]['n'] if blocos else 0)
 if not SEM_ROSTO and not COLAGEM and len(porb.get(fecha, [])) > 1 and not all(e['tipo'] == 'botao' for e in porb[fecha][1:]):
     avisos.append('Fechamento com mais de 1 gráfico: deixe o rosto falar.')
-preco_rabisco = any(e['tipo'] == 'rabisco' and any('R$' in str(i.get('texto', '')) for i in (e.get('dados') or {}).get('itens', [])) for e in els)
-if any('oferta' in b.get('nome', '').lower() for b in blocos) and not any(e['tipo'] == 'preco' for e in els) and not preco_rabisco:
+# o preço pode estar escrito em qualquer desenho; no Cenário o título é a própria fala, e ele já sai na parede
+preco_escrito = CENARIO or any('R$' in str(e.get('dados')) for e in els)
+if any('oferta' in b.get('nome', '').lower() for b in blocos) and not any(e['tipo'] == 'preco' for e in els) and not preco_escrito:
     avisos.append('O preço não aparece na tela no bloco da oferta.')
 sons = [e for e in els if e['tipo'] == 'som']
 for e in sons:

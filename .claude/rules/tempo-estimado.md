@@ -102,13 +102,13 @@ Medido num notebook comum, só com o processador (sem placa de vídeo).
 
 ---
 
-## Vídeo em estilos (/video-estilos)
+## Estilos animados (/video-editar, seção A8)
 
-Medido com um vídeo de 40 segundos, só com o processador. Num notebook mais antigo pode dobrar.
+A transcrição e os cortes já vêm prontos da edição automática. Medido com vídeos de 40 a 60 segundos, só com o processador. Num notebook mais antigo pode dobrar.
 
 | Operação | Tempo estimado | Unidade |
 |----------|----------------|---------|
-| Transcrever, cortar e escrever o plano da edição | 3 a 5 minutos | minutos |
+| Escrever o plano da edição (o que entra na tela em cada fala) | 2 a 4 minutos | minutos |
 | Desenhar e montar a prévia (Rabisco ou Sem rosto) | cerca de 60 segundos | segundos |
 | Desenhar e montar a prévia (Colagem ou Cenário desenhado, com o recorte da pessoa) | cerca de 100 segundos | segundos |
 | Gerar o vídeo final | cerca de 100 segundos | segundos |

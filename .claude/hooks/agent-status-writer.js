@@ -120,8 +120,7 @@ process.stdin.on('end', () => {
       'video-heygen':              { agent: 'video-maker', task: 'criando video com avatar' },
       'video-remotion':            { agent: 'video-maker', task: 'criando video com Remotion' },
       'video-editar':              { agent: 'video-maker', task: 'editando video' },
-      'video-estilos':             { agent: 'video-maker', task: 'editando video em estilo animado' },
-      'edicao-vertical':           { agent: 'video-maker', task: 'consultando estilos de edicao' },
+      'edicao-vertical':           { agent: 'video-maker', task: 'editando video em estilo animado' },
       'vsl-video-vendas':          { agent: 'video-maker', task: 'escrevendo VSL' },
       'video-avancado':            { agent: 'video-maker', task: 'consultando formatos de video' },
 

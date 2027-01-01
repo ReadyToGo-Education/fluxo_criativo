@@ -58,7 +58,7 @@ No Rabisco o desenho é branco, e a marca aparece na legenda e nos gráficos da 
 | `tamanhoLegenda`, `destaqueLegenda`, `textoLegenda`, `contornoLegenda` | Opcionais. Tamanho (padrão 76), cor da palavra falada (padrão: o `destaque`; se ele for escuro, amarelo), cor do texto (branco) e do contorno (preto). Só mude se a marca pedir. |
 | `tinta` | Opcional: a cor do traço do rabisco. Padrão branco. |
 | `papel` | Opcional: a cor do papel do recibo. |
-| `fonteMao`, `fonteMaoUrl` | Opcionais: a letra de mão do rabisco. Padrão Caveat. |
+| `fonteMao`, `fonteMaoUrl` | Opcionais: a letra de mão do rabisco. Padrão Gochi Hand. |
 | `apoio` | Opcional, no Sem rosto: as 4 cores de apoio das pessoas, etiquetas e cartões. |
 | `colagem` | Opcional: as três cores das peças de papel, ex. `{"tinta": "#16385a", "rosa": "#ee8fab", "oliva": "#b4b554"}`. |
 | `cenario` | Opcional: as cores da sala desenhada: `parede`, `movel`, `detalhe`, `traco`, `folha`, `vaso`, `titulo`, `titulo2`, `marca`. Troque uma ou duas (por exemplo, `movel` pela cor da marca) e mantenha o contraste do título com a parede. |

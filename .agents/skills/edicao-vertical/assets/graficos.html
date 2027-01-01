@@ -136,11 +136,11 @@ html.vert,html.vert body{width:1080px;height:1920px}
 .vert .selo b{font-size:190px}
 .vert .metodo{padding:56px 56px}
 .vert .metodo .h{font-size:100px}
-.vert .letreiro{left:70px;right:auto;max-width:940px;top:300px;bottom:auto}
+.vert .letreiro{left:70px;right:auto;max-width:940px;top:auto;bottom:690px}
 .vert .letreiro b{font-size:54px}
 /* no Cenário desenhado o nome vem numa placa pintada, na letra do título */
 .placa .letreiro{background:#fbe9d0;border:11px solid #cb1f2c;border-radius:14px 20px 12px 22px;padding:24px 44px 22px;transform:rotate(-1.2deg);box-shadow:0 14px 30px rgba(60,20,10,.28)}
-.vert.placa .letreiro{top:200px}
+.vert.placa .letreiro{top:200px;bottom:auto}
 .placa .letreiro b{font:400 118px/.92 "League Gothic","Anton",sans-serif;text-transform:uppercase;color:#1d57b8}
 .placa .letreiro span{font:400 62px/1 "League Gothic","Anton",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#c8202c;margin-top:8px}
 .vert .palavra{top:290px;font-size:78px}
@@ -270,7 +270,7 @@ function folha() {
   return `<div class="folha" style="background-color:${esc(d.fundo || '#08090b')};${grade}">${(d.cenas || []).map(cena).join('')}</div>`;
 }
 
-/* ---------- rabisco: ícones e setas desenhados à mão (traço branco), entrando no ritmo da fala ---------- */
+/* ---------- ícones do rabisco que não têm desenho próprio em desenho.js ---------- */
 const RAB = {
   ...ICONES,
   despertador:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5.5l3-2.5M20 5.5l-3-2.5M7 19.5l-1.5 2M17 19.5l1.5 2"/>',
@@ -293,191 +293,13 @@ const RAB = {
   aviao:'<path d="M2.5 13.5l7-1.5 6-7c1-1.2 3.2-1.5 3.8-.9s.3 2.8-.9 3.8l-7 6-1.5 7-2-1-1-5-4.5-1z"/>',
   roda:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/>'
 };
-function rabisco() {
-  const lugar = d.lugar || 'cheio';
-  const VERT = P.formato === 'vertical';
-  // no vídeo em pé, fora do "cheio", os desenhos vão na faixa de cima, acima da cabeça (até 3)
-  const FAIXA = VERT && lugar !== 'cheio';
-  const itens = (d.itens || []).slice(0, FAIXA || /esquerda|direita/.test(lugar) ? 3 : 4);
-  const prog = P.prog ?? 1;                      // quanto do item atual já foi desenhado (0 a 1)
-  // itens "pronto" (a lista que volta com um item a mais) já aparecem desenhados; os outros entram um por etapa
-  const ordem = []; itens.forEach((it, i) => { if (!it.pronto) ordem.push(i); });
-  const fase = i => { if (itens[i].pronto) return 1; const j = ordem.indexOf(i); return j < ate - 1 ? 1 : (j === ate - 1 ? prog : 0); };
-  // degradê escuro (cobre só onde vão os desenhos) e área útil
-  const G = {
-    cheio:   {bg:'radial-gradient(ellipse at 50% 50%,rgba(6,7,9,.70),rgba(6,7,9,.90))', m:'linear-gradient(#000,#000)', x0:120, x1:1800, y:520, col:false},
-    topo:    {bg:'linear-gradient(180deg,rgba(6,7,9,.93) 0%,rgba(6,7,9,.86) 38%,rgba(6,7,9,0) 66%)', m:'linear-gradient(180deg,#000 30%,transparent 60%)', x0:140, x1:1780, y:250, col:false},
-    esquerda:{bg:'linear-gradient(90deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.86) 40%,rgba(6,7,9,0) 62%)', m:'linear-gradient(90deg,#000 36%,transparent 56%)', x:430, y0:90, y1:990, col:true},
-    direita: {bg:'linear-gradient(270deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.86) 40%,rgba(6,7,9,0) 62%)', m:'linear-gradient(270deg,#000 36%,transparent 56%)', x:1490, y0:90, y1:990, col:true},
-    // pontas: coluna estreita na beirada, para quem grava no meio da tela (o texto vai embaixo do desenho)
-    'ponta-esquerda':{bg:'linear-gradient(90deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.84) 22%,rgba(6,7,9,0) 34%)', m:'linear-gradient(90deg,#000 22%,transparent 32%)', x:270, y0:110, y1:990, col:true, estreito:true},
-    'ponta-direita': {bg:'linear-gradient(270deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.84) 22%,rgba(6,7,9,0) 34%)', m:'linear-gradient(270deg,#000 22%,transparent 32%)', x:1650, y0:110, y1:990, col:true, estreito:true}
-  }[lugar] || {};
-  // vídeo vertical: no "cheio", coluna no meio; no resto, a faixa de cima (de 300 a 800 px), acima da cabeça.
-  // Nos dois casos, longe das faixas que o Instagram cobre em cima e embaixo.
-  if (VERT && !FAIXA) Object.assign(G, {bg:'radial-gradient(ellipse at 50% 50%,rgba(6,7,9,.72),rgba(6,7,9,.92))', m:'linear-gradient(#000,#000)', x:480, y0:300, y1:1500, col:true, tx:540});
-  if (FAIXA) Object.assign(G, {bg:'linear-gradient(180deg,rgba(6,7,9,.94) 0%,rgba(6,7,9,.88) 30%,rgba(6,7,9,0) 47%)', m:'linear-gradient(180deg,#000 26%,transparent 44%)', x0:70, x1:1010, y:600, col:false, tx:540, ty:380});
-  // estilo Quadro: tinta escura direto na parede clara, sem degradê nem grade; no "cheio", a tela vira um quadro branco
-  if (QUADRO) G.bg = lugar === 'cheio' ? (ds.papel || '#f6f6f2') : 'none';
-  const n = Math.max(1, itens.length);
-  const tit = d.titulo ? 110 : 0;
-  const LADO = G.col && !G.estreito;            // coluna larga: o texto vai ao lado do desenho; na estreita, embaixo
-  const pos = itens.map((_, i) => G.col
-    ? [G.estreito ? G.x : G.x - 230, G.y0 + tit + (G.y1 - G.y0 - tit) * (i + .5) / n]
-    : [G.x0 + (G.x1 - G.x0) * (i + .5) / n, G.y + tit / 2]);
-  const tam = G.col ? Math.min(G.estreito ? 140 : 170, (G.y1 - G.y0 - tit) / n - (G.estreito ? 140 : 110)) : Math.min(230, (G.x1 - G.x0) / n - 150);
-  // largura que cada texto pode ocupar; a letra diminui para caber (a letra de mão tem cerca de 0,45 em por caractere)
-  // na faixa do vídeo em pé o rótulo pode ocupar quase a fatia toda, senão a letra fica pequena demais no celular
-  const larg = G.col ? (G.estreito ? 440 : 620) : (G.x1 - G.x0) / n - (n > 1 ? (FAIXA ? 30 : 110) : 0);
-  const cabe = (t, base) => Math.round(Math.min(base, larg / (Math.max(1, String(t).length) * (QUADRO ? 0.56 : 0.45))));   // maiúscula é mais larga
-  const R = tam / 2;                              // raio do desenho
-  // lista só de palavras: todas no mesmo tamanho (o da mais comprida)
-  const soTexto = itens.filter(it => it.texto && !it.icone && !it.balao && !it.imagem);
-  const tamSo = soTexto.length > 1 ? Math.min(...soTexto.map(it => cabe(it.texto, 100))) : 0;
-  // traço que se desenha: pathLength=1 e o tracejado corre de 1 até 0
-  const corre = (p) => p >= 1 ? '' : `pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - Math.max(0, p)).toFixed(3)}"`;
-  const parte = (p, a, b) => (p - a) / (b - a);  // progresso dentro de uma fatia
-  let svg = '';
-  // conector antes do item i (do item anterior até este)
-  const liga = (i, p) => {
-    if (i === 0 || p <= 0) return '';
-    const tipo = itens[i].liga || 'seta';
-    if (tipo === 'nada') return '';
-    const [ax, ay] = pos[i - 1], [bx, by] = pos[i];
-    if (tipo === 'seta') {
-      let x1, y1, x2, y2, cx, cy;
-      if (G.estreito) { x1 = ax - 4; y1 = ay + R + 62; x2 = bx + 4; y2 = by - R - 44; cx = ax - 60; cy = (y1 + y2) / 2; }
-      else if (G.col) { x1 = ax - 6; y1 = ay + R + 18; x2 = bx + 6; y2 = by - R - 18; cx = ax - 70; cy = (y1 + y2) / 2; }
-      else { x1 = ax + R + 40; y1 = ay - 10; x2 = bx - R - 40; y2 = by - 10; cx = (x1 + x2) / 2; cy = ay - 70; }
-      const ang = Math.atan2(y2 - cy, x2 - cx), k = 34;
-      const pa = `M${x2} ${y2}L${x2 - k * Math.cos(ang - .5)} ${y2 - k * Math.sin(ang - .5)}M${x2} ${y2}L${x2 - k * Math.cos(ang + .5)} ${y2 - k * Math.sin(ang + .5)}`;
-      return `<path class="traco" d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}" ${corre(parte(p, 0, .75))}/>` +
-             `<path class="traco" d="${pa}" ${corre(parte(p, .7, 1))}/>`;
-    }
-    const mx = (ax + bx) / 2, my = (ay + by) / 2 + (G.col ? 0 : -10), s = 34;
-    const formas = {
-      igual: [`M${mx - s} ${my - 14}L${mx + s} ${my - 16}`, `M${mx - s} ${my + 16}L${mx + s} ${my + 14}`],
-      mais:  [`M${mx - s} ${my}L${mx + s} ${my - 2}`, `M${mx} ${my - s}L${mx + 2} ${my + s}`],
-      nao:   [`M${mx - s} ${my - 14}L${mx + s} ${my - 16}`, `M${mx - s} ${my + 16}L${mx + s} ${my + 14}`, `M${mx + 18} ${my - s - 6}L${mx - 18} ${my + s + 6}`],
-      vira:  [`M${mx - s * 1.4} ${my}L${mx + s * 1.4} ${my}`, `M${mx + s * .5} ${my - s * .7}L${mx + s * 1.4} ${my}L${mx + s * .5} ${my + s * .7}`]
-    }[tipo] || [];
-    return formas.map((f, j) => `<path class="traco" d="${f}" ${corre(parte(p, j / formas.length, (j + 1) / formas.length))}/>`).join('');
-  };
-  const rotulos = [];
-  let fotos = '';
-  // print (notícia, resultado, depoimento) pequeno dentro da faixa, com moldura desenhada à mão em volta
-  const foto = (i, it, x, y, pn) => {
-    const nat = FOTOS[i], cx = LADO ? (G.tx || G.x) : x;
-    const bw = G.col ? (G.estreito ? 380 : 560) : Math.min(larg - 40, FAIXA ? 820 : 900);
-    const bh = G.col ? Math.max(160, (G.y1 - G.y0 - tit) / n - (it.texto ? 120 : 60)) : (FAIXA ? 400 : lugar === 'topo' ? 330 : 520) - (it.texto ? 70 : 0);
-    const ar = nat ? nat.w / nat.h : 4 / 3;
-    let w = bw, h = bw / ar; if (h > bh) { h = bh; w = bh * ar; }
-    const cy = y - (it.texto ? 40 : 0), x0 = cx - w / 2, y0 = cy - h / 2, m = 16, rot = `rotate(-2 ${cx} ${cy})`;
-    const op = Math.max(0, Math.min(1, parte(pn, .2, .7)));
-    if (nat && op > 0) fotos += `<image href="${esc(it.imagem)}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" opacity="${op}" transform="${rot}"/>`;
-    if (!nat) rotulos.push({i, x: cx, y: cy + 20, txt: 'print', p: parte(pn, .3, .8), tam: 64});   // sem o arquivo: o lugar do print fica marcado
-    if (it.texto) rotulos.push({i, x: cx, y: y0 + h + m + 62, txt: it.texto, p: parte(pn, .7, 1), tam: cabe(it.texto, 72)});
-    const a = [x0 - m, y0 - m], b = [x0 + w + m, y0 + h + m];
-    return `<path class="traco" d="M${a[0] + 4} ${a[1]}L${b[0]} ${a[1] + 3}L${b[0] - 3} ${b[1]}L${a[0]} ${b[1] - 2}Z" transform="${rot}" ${corre(parte(pn, 0, .6))}/>`;
-  };
-  itens.forEach((it, i) => {
-    const p = fase(i); if (p <= 0) return;
-    const temLiga = i > 0 && (it.liga || 'seta') !== 'nada';
-    const pl = temLiga ? parte(p, 0, .3) : 1, pn = temLiga ? parte(p, .3, 1) : p;   // 30% para o conector, 70% para o desenho
-    svg += liga(i, pl);
-    if (pn <= 0) return;
-    const [x, y] = pos[i];
-    if (it.imagem) { svg += foto(i, it, x, y, pn); return; }
-    if (it.balao) {
-      // a palavra do chamado se escreve dentro de um balão; balão e seta são desenhados depois que a letra carrega (terminaRabisco)
-      const tb = Math.round(Math.min(130, (larg - 130) / (Math.max(1, String(it.texto).length) * (QUADRO ? .56 : .45))));
-      rotulos.push({i, x: LADO ? (G.tx || G.x) : x, y: y + 22, txt: it.texto, p: parte(pn, .3, .78), tam: tb, balao: Math.min(1, pn / .35), seta: parte(pn, .78, 1)});
-      return;
-    }
-    const icone = it.icone && ((ds.icones && ds.icones[it.icone]) || RAB[it.icone]);
-    let g = '';
-    if (icone) {
-      // cada forma do ícone se desenha numa fatia do tempo, uma depois da outra
-      const formas = icone.match(/<(path|circle|rect|ellipse|line|polyline)[^>]*\/>/g) || [];
-      const fim = it.texto ? .72 : 1;
-      formas.forEach((f, j) => {
-        const pf = parte(pn, fim * j / formas.length, fim * (j + 1) / formas.length);
-        if (pf > 0) g += f.replace(/\/>$/, ` class="traco" style="stroke-width:${(7 * 24 / tam).toFixed(2)}" ${corre(pf)}/>`);
-      });
-      const sobe = it.texto && !LADO ? 30 : 0;
-      svg += `<g transform="translate(${x - R} ${y - R - sobe}) scale(${tam / 24})">${g}</g>`;
-      if (it.texto) rotulos.push(LADO
-        ? {i, x: x + R + 50, y: y + 22, txt: it.texto, p: parte(pn, .72, 1), tam: cabe(it.texto, 76), ini: true}
-        : {i, x, y: y + R + 40, txt: it.texto, p: parte(pn, .72, 1), tam: cabe(it.texto, Math.min(72, tam * (FAIXA ? .45 : .38)))});
-    } else if (it.texto) {
-      rotulos.push({i, x: LADO ? x - R : x, y: y + 22, txt: it.texto, p: parte(pn, 0, it.risca ? .65 : 1), tam: tamSo || cabe(it.texto, 100), risca: it.risca ? parte(pn, .7, 1) : 0, ini: LADO});
-    }
-    // círculo de destaque em volta do desenho (sem cortar o texto embaixo); no mapa, a ideia central ganha o círculo na volta (P.circulo)
-    const pc = it.circula && pn > .85 ? parte(pn, .85, 1) * 1.05 : (P.circulo != null && i === P.central ? P.circulo : 0);
-    if (pc > 0) {
-      const cy = icone ? y - (it.texto && !LADO ? 30 : 0) : y;
-      const rx = icone ? R * 1.3 : Math.min(larg / 2 + 24, String(it.texto).length * (tamSo || cabe(it.texto, 100)) * (QUADRO ? .3 : .25) + 40), ry = icone ? R * 1.22 : R * .75;
-      svg += `<ellipse class="traco ${QUADRO ? 'realce' : ''}" cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(-6 ${x} ${cy})" ${corre(pc)}/>`;
-    }
-  });
-  const titulo = d.titulo ? `<text id="tit" x="${G.tx || (G.col ? G.x - (G.estreito ? 0 : 60) : 960)}" y="${G.ty || (G.col ? G.y0 : (lugar === 'topo' ? 60 : 150)) + 60}" text-anchor="middle" font-size="76">${esc(caixa(d.titulo))}</text>` : '';
-  const txt = rotulos.map(r => `<text data-p="${r.p}" data-risca="${r.risca || 0}" data-balao="${r.balao ?? ''}" data-seta="${r.seta || 0}" x="${r.x}" y="${r.y}" text-anchor="${r.ini ? 'start' : 'middle'}" font-size="${r.tam}">${esc(caixa(r.txt))}</text>`).join('');
-  // o print fica fora do filtro de mão (senão a foto treme); a moldura, por cima, treme como o resto
-  return `<div class="rab"><div class="fundo ${QUADRO ? 'limpo' : ''}" style="background:${G.bg};--mascara:${G.m}"></div>
-    <svg viewBox="${VERT ? '0 0 1080 1920' : '0 0 1920 1080'}"><defs><filter id="mao" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="${(d.semente || 7)}"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></defs>
-    <g id="fotos">${fotos}</g><g filter="url(#mao)">${titulo}${svg}<g id="rot">${txt}</g><g id="riscos"></g></g></svg></div>`;
-}
-/* depois que a fonte de mão carrega: o texto se escreve da esquerda para a direita e o risco passa por cima */
-function terminaRabisco() {
-  // Quadro: o título ganha um sublinhado feito à mão na cor de destaque
-  const tt = document.getElementById('tit');
-  if (QUADRO && tt) {
-    const b = tt.getBBox(), y = b.y + b.height + 6;
-    tt.insertAdjacentHTML('afterend', `<path class="traco realce" d="M${b.x - 6} ${y + 4}C${b.x + b.width * .35} ${y - 4} ${b.x + b.width * .7} ${y + 6} ${b.x + b.width + 8} ${y - 2}"/>`);
-  }
-  document.querySelectorAll('#rot text').forEach((t, k) => {
-    const p = +t.dataset.p, b = t.getBBox();
-    if (p < 1) {
-      const id = 'c' + k;
-      t.insertAdjacentHTML('beforebegin', `<clipPath id="${id}"><rect x="${b.x - 4}" y="${b.y - 10}" width="${Math.max(0, (b.width + 8) * p)}" height="${b.height + 20}"/></clipPath>`);
-      t.setAttribute('clip-path', `url(#${id})`);
-    }
-    if (t.dataset.balao !== '') balao(t, b, +t.dataset.balao, +t.dataset.seta);
-    const r = +t.dataset.risca;
-    if (r > 0) {
-      // um risco de caneta, levemente torto, passando pelo meio da palavra
-      const y0 = b.y + b.height * .62, y1 = b.y + b.height * .5;
-      const dd = `M${b.x - 14} ${y0}C${b.x + b.width * .3} ${y0 - 10} ${b.x + b.width * .6} ${y1 + 12} ${b.x + b.width + 14} ${y1}`;
-      document.getElementById('riscos').insertAdjacentHTML('beforeend', `<path class="traco" d="${dd}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - r).toFixed(3)}"/>`);
-    }
-  });
-}
-
-/* balão do chamado: contorno à mão em volta da palavra, com a ponta e uma seta para onde a pessoa vai clicar.
-   Em pé, a seta desce para os comentários (embaixo à direita); deitado, aponta para baixo, para o botão embaixo do vídeo. */
-function balao(t, b, pb, ps) {
-  const VERT = P.formato === 'vertical', riscos = document.getElementById('riscos');
-  const cx = b.x + b.width / 2, cy = b.y + b.height / 2, rx = b.width / 2 + 48, ry = b.height / 2 + 34;
-  const th = (VERT ? 50 : 100) * Math.PI / 180, da = .22;
-  const pt = (a, k = 0) => [cx + (rx + k) * Math.cos(a), cy + (ry + k) * Math.sin(a)];
-  const [ax, ay] = pt(th - da), [bx, by] = pt(th + da), [px, py] = pt(th, 58);
-  const corre = p => p >= 1 ? '' : `pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - Math.max(0, p)).toFixed(3)}"`;
-  if (pb > 0) riscos.insertAdjacentHTML('beforeend', `<path class="traco" d="M${ax} ${ay}A${rx} ${ry} 0 1 0 ${bx} ${by}L${px} ${py}Z" ${corre(pb)}/>`);
-  if (ps <= 0) return;
-  const [sx, sy] = pt(th, 84);
-  const [tx, ty] = VERT ? [1000, Math.max(sy + 220, 1230)] : [sx + 30, Math.min(1000, Math.max(sy + 160, 850))];
-  const [qx, qy] = VERT ? [(sx + tx) / 2 + 120, (sy + ty) / 2 - 60] : [(sx + tx) / 2 + 50, (sy + ty) / 2];
-  const ang = Math.atan2(ty - qy, tx - qx), k = 40;
-  const ponta = `M${tx} ${ty}L${tx - k * Math.cos(ang - .5)} ${ty - k * Math.sin(ang - .5)}M${tx} ${ty}L${tx - k * Math.cos(ang + .5)} ${ty - k * Math.sin(ang + .5)}`;
-  const parte = (p, a, z) => (p - a) / (z - a);
-  riscos.insertAdjacentHTML('beforeend', `<path class="traco" d="M${sx} ${sy}Q${qx} ${qy} ${tx} ${ty}" ${corre(parte(ps, 0, .75))}/>` +
-    (ps > .7 ? `<path class="traco" d="${ponta}" ${corre(parte(ps, .7, 1))}/>` : ''));
-}
 /* a imagem já vem recortada (canto transparente)? Na colagem ela vira adesivo; a que tem fundo vira foto com borda branca */
 function recortada(im) {
+  if (/\.jpe?g$/i.test(im.src)) return false;                       // JPG não tem parte transparente
   try {
     const c = document.createElement('canvas'); c.width = c.height = 24;
     const x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 24);
+    if (!x.getImageData(0, 0, 24, 24).data.some((v, i) => i % 4 === 3 && v > 40)) return false;      // não abriu a tempo: nada foi desenhado
     return [[0, 0], [23, 0], [0, 23], [23, 23]].filter(([a, b]) => x.getImageData(a, b, 1, 1).data[3] < 40).length >= 2;
   } catch (e) { return /\.(png|webp)$/i.test(im.src); }
 }
@@ -487,28 +309,14 @@ function carregaFotos() {
   const its = ['rabisco', 'colagem'].includes(P.tipo) ? (d.itens || []) : [];
   return Promise.all(its.map((it, i) => !it.imagem ? null : new Promise(ok => {
     const im = new Image();
-    im.onload = () => { const col = P.tipo === 'colagem'; FOTOS[i] = {src: it.imagem, w: im.naturalWidth, h: im.naturalHeight, alfa: col && recortada(im)};
+    im.onload = async () => { await im.decode().catch(() => 0);         // com o computador ocupado, "carregada" ainda não é "aberta"
+      const col = P.tipo === 'colagem'; FOTOS[i] = {src: it.imagem, w: im.naturalWidth, h: im.naturalHeight, alfa: col && recortada(im)};
       if (col && !FOTOS[i].alfa) FOTOS[i] = semFundo(im) || FOTOS[i]; ok(); };
     im.onerror = ok; im.src = it.imagem; setTimeout(ok, 2000);
   })));
 }
-
-T.rabisco = rabisco;
-/* a fonte de mão (Caveat, ou design.fonteMao) carrega antes de desenhar, para o texto ser medido nela; sem internet cai na letra de mão do sistema */
-function carregaMao() {
-  if (QUADRO) R.setProperty('--tinta', ds.tinta || '#161616');
-  else if (ds.tinta) R.setProperty('--tinta', ds.tinta);
-  const fam = ds.fonteMao || (QUADRO ? 'Patrick Hand' : 'Caveat');
-  R.setProperty('--fonte-mao', `"${fam}", "Segoe Print", "Comic Sans MS", cursive`);
-  if (ds.fonteMaoUrl === false) return Promise.resolve();
-  return new Promise(ok => {
-    const l = document.createElement('link'); l.rel = 'stylesheet';
-    l.href = ds.fonteMaoUrl || `https://fonts.googleapis.com/css2?family=${QUADRO && !ds.fonteMao ? 'Patrick+Hand' : 'Caveat:wght@600'}&display=block`;
-    l.onload = () => document.fonts.load(`600 80px "${fam}"`).then(ok, ok); l.onerror = ok;
-    document.head.appendChild(l); setTimeout(ok, 2000);
-  });
-}
 </script>
+<script src="desenho.js"></script>
 <script src="cenas.js"></script>
 <script src="colagem.js"></script>
 <script src="cenario.js"></script>

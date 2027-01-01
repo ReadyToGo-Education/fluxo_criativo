@@ -183,11 +183,7 @@ Cria video animado para Meta Ads usando Remotion (requer Node.js).
 
 ### /video-editar
 
-Edita videos existentes com FFmpeg (corte, legenda, compressao).
-
-### /video-estilos
-
-Edita um vídeo em pé num estilo animado que acompanha a fala: Rabisco, Colagem, Cenário desenhado ou Sem rosto.
+Edita videos existentes com FFmpeg (corte, legenda, compressao). Também refaz o vídeo em pé num estilo animado que acompanha a fala: Rabisco, Colagem, Cenário desenhado ou Sem rosto (só a voz).
 
 Resultado: `meus-produtos/{ativo}/entregas/videos/`
 

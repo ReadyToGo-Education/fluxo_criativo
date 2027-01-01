@@ -98,9 +98,8 @@ os outros são chamados pelo nome ("usar o instagram-dashboard").
 
 ## Vídeo
 
-- `/video-editar`. Editar vídeos gravados com FFmpeg: recebe o vídeo e já faz a edição automática da fala (legenda, corte de erros e corte de silêncios), sem perguntas; no fim oferece reeditar a partir de um vídeo de referência, cujas…
+- `/video-editar`. Editar vídeos gravados com FFmpeg: recebe o vídeo e já faz a edição automática da fala (legenda, corte de erros e corte de silêncios), sem perguntas; no fim oferece refazer num estilo animado em pé que acompanha a fala…
 - `/video-efeitos`. Aplicar motion graphics animados em vídeos existentes usando GSAP + Puppeteer + FFmpeg.
-- `/video-estilos`. Editar um vídeo em pé (Reels, Stories ou anúncio 9:16) num estilo animado que acompanha a fala.
 - `/video-heygen`. Criar vídeo com avatar IA usando HeyGen com múltiplas cenas, avatares rotacionados, backgrounds variados e direção visual baseada em dados reais (Apify/dashboard) ou Urgências Ocultas do perfil.
 - `/video-remotion`. Criar vídeo para Meta Ads com Remotion.
 

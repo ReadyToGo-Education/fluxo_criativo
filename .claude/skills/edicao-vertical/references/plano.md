@@ -76,7 +76,7 @@ Os blocos são as partes do vídeo, em ordem. O comum é gancho, conteúdo (um b
 | `preco` | `ancora` (`"R$ 397"`), `preco` (só o valor, `"47"`: o R$ já vem), `sub`, `titulo` | O momento do preço. No Sem rosto, sem `titulo` sai "Hoje, por apenas". |
 | `garantia` | `dias`, `texto`, `titulo` | O selo da garantia. No Sem rosto, sem `titulo` sai "Risco zero para você". |
 | `botao` | `texto` (o pedido) e `botao` (o que está escrito nele) | O chamado final para o botão. Sem `botao`, sai "Quero começar": troque pela frase do botão da página dela. |
-| `letreiro` | `nome`, `credencial` | Uma vez, na apresentação. Fica por cima do rosto. |
+| `letreiro` | `nome`, `credencial` | Uma vez, na apresentação. Fica embaixo, na altura do peito (no Cenário, em cima), e no Rabisco convive com o desenho. |
 | `palavra` | `texto` (1 a 3 palavras) | Destaque por cima do rosto, sem tirar a pessoa da tela. |
 | `rabisco` | `itens`, `lugar`, `titulo` | Desenho à mão, branco sobre degradê escuro, explicando o que é dito. Só no estilo Rabisco. Veja abaixo. |
 | `mapa` | `principal`, `central`, `cenas` | No fim, junta as cenas de rabisco numa folha só: a câmera se afasta para mostrar todas e volta para a principal. Veja abaixo. |
@@ -102,17 +102,38 @@ Use quando a fala encadeia coisas: causa e efeito ("acorda, a cabeça liga, olha
  "motivo": "o mecanismo do problema em quatro passos, desenhado enquanto ela conta"}
 ```
 
+**Na cena** (em `dados`):
+
 | Campo | O que é |
 |---|---|
-| `lugar` | `topo` (faixa escura em cima, acima da cabeça; até 3 desenhos) ou `cheio` (degradê na tela toda, o rosto fica ao fundo; até 4). |
-| `itens` | Cada um com `icone` e/ou `texto` (até 3 palavras). Só texto vira palavra escrita à mão; `risca: true` passa um risco por cima; `circula: true` faz um círculo de destaque. |
-| `liga` | O conector antes do item: `seta` (padrão), `igual`, `mais`, `nao` (diferente), `vira` (seta reta) ou `nada`. |
+| `lugar` | `topo` (o normal: a faixa escura em cima, acima da cabeça; até 3 itens) ou `cheio` (escurece a tela toda e empilha os itens no meio; até 6, com no máximo 4 desenhos). |
 | `titulo` | Opcional, escrito à mão em cima. |
-| `imagem` | No item: um print (notícia, resultado, depoimento), relativo à pasta. Aparece pequeno dentro da faixa, com uma moldura desenhada à mão em volta, e entra na palavra como os outros desenhos. `texto` vira a legenda embaixo do print. Sem o arquivo, a moldura fica vazia, com "print" escrito. |
-| `balao` | No item: `true` escreve o `texto` (a palavra do chamado: "comenta", "clica") dentro de um balão desenhado à mão, com uma seta que desce para os comentários, embaixo à direita. |
-| `pronto` | No item: `true` faz o item aparecer já desenhado, sem contar como etapa. Serve para uma lista que volta com um item a mais: os anteriores vão com `pronto`, sempre antes dos novos, e só o novo se escreve. |
+| `itens` | Os desenhos, na ordem em que aparecem. |
 
-Ícones do rabisco: todos os da lista do `icone`, mais despertador, lua, sol, cama, lampada, casa, celular, nuvem, sobe, desce, pessoa, dinheiro, pergunta, cafe, remedio, cerebro, fabrica, aviao, roda. A letra é Caveat (baixada na hora). Sem internet, cai na letra de mão do sistema. Para outra letra, ponha `fonteMao` e `fonteMaoUrl` no `design.json`; para outra tinta, `tinta`.
+**Em cada item:**
+
+| Campo | O que é |
+|---|---|
+| `icone`, `texto` | O desenho e o rótulo (até 4 palavras). Só `texto` vira palavra escrita à mão. |
+| `liga` | O que liga ao item anterior: `seta` (padrão), `vira` (seta reta), `voltas` (seta enrolada, o caminho difícil), `igual`, `mais`, `nao` (diferente), `maior`, `menor` ou `nada`. |
+| `ligaTexto` | Uma palavra escrita em cima da seta ("motor"). |
+| `numero` | O número do passo, numa bola feita à mão. Com `titulo`, escrever `"1 distância certa"` no `texto` dá no mesmo. |
+| `quebra` | `true` começa uma linha nova na faixa de cima. Use em lista: lado a lado, a letra fica pequena. |
+| `circula`, `caixa`, `marca`, `risca` | `true` faz um círculo em volta, uma caixa, um sublinhado ou um risco por cima. |
+| `brilho` | `true` põe uns risquinhos em volta do desenho, como luz. |
+| `grande`, `pequeno` | `true` muda o tamanho. `grande` é para o número ou a palavra da cena. |
+| `divide` | Uma palavra embaixo de um traço, como numa fração: "lucro" sobre "horas". |
+| `junto` | No `cheio`: `true` põe o item na mesma linha do anterior. |
+| `escolha` | `{"nao": "bronca", "sim": "distância", "certo": "sim"}`: o `texto` vira uma pergunta num losango, com os dois caminhos. `certo` circula um deles. |
+| `imagem` | Um print (notícia, resultado, depoimento), relativo à pasta, com uma moldura feita à mão. `texto` vira a legenda dele. Sem o arquivo, a moldura fica vazia, com "print" escrito. |
+| `balao` | `true` escreve o `texto` (a palavra do chamado: "comenta", "clica") num balão com uma seta que desce para os comentários, embaixo à direita. |
+| `pronto` | `true` mostra o item já desenhado, sem contar como etapa. Serve para a lista que volta com um item a mais: os `pronto` vêm sempre antes dos novos. |
+
+**Banco de desenhos:** `pessoa`, `feliz`, `triste`, `pessoas`, `acordo`, `cachorro`, `aviao`, `fabrica`, `loja`, `casa`, `turbina`, `roda`, `relogio`, `moeda`, `dinheiro`, `moedas`, `grafico`, `sobe`, `desce`, `site`, `celular`, `livro`, `prancheta`, `lampada`, `alvo`, `escudo`, `cadeado`, `coracao`, `trofeu`, `bandeira`, `presente`, `calendario`, `funil`, `gargalo`, `lupa`, `megafone`, `gangorra`, `degraus`, `olho`, `raio`, `alerta`, `pergunta`, `check`, `x`, `carta`, `carrinho`, `play`, `mapa`, `bomba`. Os da lista do `icone` também servem, e mais: `despertador`, `lua`, `sol`, `cama`, `nuvem`, `cafe`, `remedio`, `cerebro`. Se a fala pede um que não existe, desenhe: em `design.json`, `"desenhos": {"coleira": ["M10 50C...", "M..."]}`, um traço por item, num quadro de 100 x 100, na ordem em que a mão faria.
+
+**Os outros gráficos saem à mão.** No Rabisco, `numero`, `lista`, `metodo`, `passo`, `comparacao`, `pilha`, `preco`, `garantia`, `botao` e os demais viram desenho na faixa de cima, sem você mudar nada no plano.
+
+**Letra e tinta.** Gochi Hand, baixada uma vez por vídeo. Sem internet, cai na letra de mão do sistema. Para trocar: `fonteMao`, `fonteMaoUrl` e `tinta` no `design.json`.
 
 A cena sai deslizando para a esquerda, e a próxima começa vazia.
 

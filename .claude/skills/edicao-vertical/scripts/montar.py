@@ -67,7 +67,7 @@ if not ja_cortado and not (a.pular_corte and os.path.exists(cortado) and medidas
         # zoom puxa um pouco para cima, onde fica o rosto; gravação deitada que sai vertical corta em volta do rosto (foco x)
         fx, fy = segs.get('foco', [0.5, 0.35])
         vf = (f"crop=iw/{z}:ih/{z}:(iw-iw/{z})*{fx}:(ih-ih/{z})*{fy}," if z != 1.0 else '') + \
-             f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:(iw-{W})*{fx}:(ih-{H})/2,fps={FPS}:start_time=0,setsar=1," \
+             f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:'clip(iw*{fx}-{W}/2,0,iw-{W})':(ih-{H})/2,fps={FPS}:start_time=0,setsar=1," \
              f"tpad=stop_mode=clone:stop_duration=1"
         n = q * 48000 // FPS
         af = f"aresample=48000,apad,atrim=end_sample={n},afade=t=in:d=0.015,afade=t=out:st={max(0, dur - 0.02):.4f}:d=0.02"
@@ -101,8 +101,10 @@ total = no_quadro(linha.total)
 tempos = {}
 for k, el in enumerate(fila):
     t0, t1 = tempo_elemento(el, linha)
-    if k + 1 < len(fila):
-        t1 = min(t1, tempo_elemento(fila[k + 1], linha)[0])
+    # o nome da pessoa fica embaixo: aparece junto com o desenho à mão, sem tirar ele da tela
+    seg_ = next((e for e in fila[k + 1:] if {e['tipo'], el['tipo']} != {'letreiro', 'rabisco'}), None)
+    if seg_:
+        t1 = min(t1, tempo_elemento(seg_, linha)[0])
     tempos[el['id']] = (no_quadro(t0), no_quadro(min(t1, linha.total)))
 curtos = {el['id'] for el in fila if tempos[el['id']][1] - tempos[el['id']][0] < 0.5}
 for i in sorted(curtos):
@@ -336,7 +338,7 @@ def cena(B, el, t0, t1):
     marcas = el.get('etapas') or []
     # rabisco com itens "pronto": eles aparecem já na entrada, antes do item novo começar a se desenhar
     base = os.path.join(P, 'graficos', f"{el['id']}-0.png")
-    recorte = el['tipo'] == 'colagem'
+    recorte, folha = el['tipo'] == 'colagem', el['tipo'] == 'rabisco'
     espera = 0
     # no Sem rosto a cena chega e sai desfocando, em quadros curtos: uma vira a outra sem tela vazia no meio
     solta = SEM_ROSTO and el['tipo'] == 'cena'
@@ -359,8 +361,8 @@ def cena(B, el, t0, t1):
         ini = comeca(j)
         if ini >= t1 - 0.05:
             continue
-        # no Sem rosto e na Colagem a etapa nova toma o lugar da anterior: empilhadas, o vidro dos cartões e as sombras iriam somando
-        ate = min([t1] + [comeca(q) for q in range(j + 1, k + 1) if comeca(q) > ini]) if solta or recorte else t1
+        # no Sem rosto, na Colagem e no desenho à mão a etapa nova toma o lugar da anterior: empilhadas, o vidro, as sombras e a faixa escura iriam somando
+        ate = min([t1] + [comeca(q) for q in range(j + 1, k + 1) if comeca(q) > ini]) if solta or recorte or folha else t1
         camadas = [(base, t0 + (espera if solta else 0), ini)] if j == 1 and os.path.exists(base) and ini > t0 + 0.05 else []
         # número contando, traço do rabisco, letra digitada: quadros curtos antes da imagem final da etapa
         conta = sorted(glob.glob(os.path.join(P, 'graficos', f"{el['id']}-{j}-c*.png")),
@@ -378,7 +380,7 @@ def cena(B, el, t0, t1):
                 continue
             entra = 0 if recorte else (0.25 if (j == 1 and c == 0) else (0.12 if c == 0 and not conta else 0))
             camada(B, img, a0, a1, t0, t1, cheia=el['tipo'] in TELA_CHEIA, entra=entra,
-                   corre=ESTILO == 'rabisco' and el['tipo'] == 'rabisco', sobe=not recorte)
+                   corre=ESTILO == 'rabisco' and folha, sobe=not recorte and not folha)
 
 
 def pessoa(B, el, t0, t1, filtro_video, filtro_mascara):
@@ -612,7 +614,8 @@ fim_n = round(total * FPS)
 blocos, atual, carga, ini = [], [], 0, 0
 for el in usados:
     n = round(tempos[el['id']][0] * FPS)
-    if n > ini and atual and (n - ini >= 15 * FPS or carga + peso(el) > 60):
+    livre = all(round(tempos[e['id']][1] * FPS) <= n for e in atual)      # o nome da pessoa entra com um desenho ainda na tela
+    if n > ini and atual and livre and (n - ini >= 15 * FPS or carga + peso(el) > 60):
         blocos.append((ini, n, atual)); atual, carga, ini = [], 0, n
     atual.append(el); carga += peso(el)
 blocos.append((ini, fim_n, atual))

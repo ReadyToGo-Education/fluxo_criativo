@@ -59,7 +59,7 @@ Um vídeo de 60 s leva de 8 a 12 cenas, cada uma com 2 a 4 partes que entram na 
 
 ## Como a skill faz
 
-1. `"estilo": "sem-rosto"` e `"visual"` no `plano.json`. Com áudio em vez de vídeo, o `transcrever.py` e o `montar.py` recebem o arquivo de áudio no lugar do vídeo.
+1. `"estilo": "sem-rosto"` e `"visual"` no `plano.json`. Com áudio em vez de vídeo, o `/video-editar` analisa o arquivo de áudio do mesmo jeito, e o `montar.py` recebe ele no lugar do vídeo.
 2. Um elemento atrás do outro, com `etapas` em quase todos. Sem `duracao`, a cena vai sozinha até a próxima entrar.
 3. O fundo troca sozinho. Para escolher, `"fundo"` em `dados`: no editorial, `azul`, `creme`, `verde` ou `lilas`; nos blocos, `noite`, `papel` ou `marca`. Em qualquer visual, `alerta` deixa a cena vermelho-escura.
 4. `"palavrasChave": ["método", "calma"]` no `plano.json` acende essas palavras na legenda, além dos números e das que estão em `*asteriscos*`.

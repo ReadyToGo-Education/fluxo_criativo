@@ -157,11 +157,11 @@ def threads_padrao():
 # Informações do vídeo
 # ----------------------------------------------------------------------------
 
-def info_video(caminho):
+def info_video(caminho, so_audio=False):
     r = rodar([
         "ffprobe", "-v", "error", "-show_entries",
         "format=duration:stream=index,codec_type,width,height,avg_frame_rate,r_frame_rate"
-        ":stream_side_data=rotation:stream_tags=rotate",
+        ":stream_side_data=rotation:stream_tags=rotate:stream_disposition=attached_pic",
         "-of", "json", caminho,
     ])
     if r.returncode != 0:
@@ -169,8 +169,14 @@ def info_video(caminho):
     dados = json.loads(r.stdout or "{}")
     video = next((s for s in dados.get("streams", []) if s.get("codec_type") == "video"), None)
     audio = next((s for s in dados.get("streams", []) if s.get("codec_type") == "audio"), None)
+    duracao = float(dados.get("format", {}).get("duration", 0) or 0)
+    # Capa de música dentro do .mp3 ou .m4a aparece como vídeo, mas é uma imagem parada.
+    if video and video.get("disposition", {}).get("attached_pic"):
+        video = None
     if not video:
-        falhar("o arquivo não tem imagem de vídeo.")
+        if so_audio and audio:  # gravação só da voz: serve para transcrever e achar os cortes
+            return {"largura": 0, "altura": 0, "rotacao": 0, "fps": Fraction(30), "duracao": duracao, "tem_audio": True}
+        falhar("o arquivo não tem imagem de vídeo. Com só o áudio da voz, use o estilo animado Sem rosto.")
     largura, altura = int(video.get("width", 0)), int(video.get("height", 0))
     rotacao = 0
     for sd in video.get("side_data_list", []) or []:
@@ -191,7 +197,6 @@ def info_video(caminho):
             continue
     if fps is None:
         fps = Fraction(30)
-    duracao = float(dados.get("format", {}).get("duration", 0) or 0)
     return {
         "largura": largura, "altura": altura, "rotacao": rotacao,
         "fps": fps, "duracao": duracao, "tem_audio": audio is not None,
@@ -830,7 +835,7 @@ def cmd_preparar(a):
         falhar("vídeo não encontrado: %s" % video)
     pasta = Path(a.pasta).resolve()
     pasta.mkdir(parents=True, exist_ok=True)
-    info = info_video(video)
+    info = info_video(video, so_audio=True)
     if not info["tem_audio"]:
         falhar("o vídeo não tem áudio, então não dá para legendar nem achar erros e pausas.")
     ritmo = RITMOS[a.ritmo]
@@ -939,8 +944,11 @@ def cmd_preparar(a):
 
     # Resumo para o Claude ler
     print("RESUMO DA ANÁLISE")
-    print("Vídeo: %s | %s | %dx%d | %s qps" % (video.name, fmt(duracao), info["largura"], info["altura"],
-                                               round(float(info["fps"]), 2)))
+    if info["largura"]:
+        print("Vídeo: %s | %s | %dx%d | %s qps" % (video.name, fmt(duracao), info["largura"], info["altura"],
+                                                   round(float(info["fps"]), 2)))
+    else:
+        print("Áudio: %s | %s (sem imagem: só dá para usar no estilo animado Sem rosto)" % (video.name, fmt(duracao)))
     etapas = [n for n, v in (("legenda", a.legenda), ("erros", a.erros), ("silêncios", a.silencios)) if v]
     print("Etapas: " + ", ".join(etapas))
     if precisa_texto and not palavras:

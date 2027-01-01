@@ -1,6 +1,7 @@
 """Recorta a pessoa do fundo nos trechos de colagem e de cenário desenhado, e prepara o desenho da sala.
 
 Uso: python recortar.py pasta [--baixar]      (montar.py já chama este passo sozinho)
+     python recortar.py --verificar           (diz o que falta instalar, sem mexer em nada)
 Lê pasta/cortado.mp4, plano.json e segmentos.json; grava em pasta/recortes/:
   <id>.mkv e <id>.json   a máscara da pessoa quadro a quadro e onde ela está na tela
   <id>-cor.mp4           na Colagem, a imagem da cabeça já centralizada (a máscara dela é o <id>.mkv)
@@ -13,13 +14,24 @@ O recorte usa o Robust Video Matting (código aberto, GPL-3.0), um arquivo de 15
 import copy, hashlib, json, os, pickle, subprocess, sys, threading
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import ler, gravar, ffmpeg, medidas, rodar, Linha, tempo_elemento, em_paralelo, ler_plano, pecas, RECORTE, FPS
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    if '--verificar' not in sys.argv and '--baixar' not in sys.argv: sys.exit('Falta o numpy. Com o ok do aluno, rode: pip install onnxruntime numpy')
 
 URL = 'https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx'
 SHA = '88d4531297118f595bf2fd60f6f566aec2e559393802d1f436c380f0cbbd2828'
 MODELO = os.environ.get('EDITOR_RECORTE') or os.path.join(os.path.expanduser('~'), '.edicao-vertical', 'rvm_mobilenetv3_fp32.onnx')
 LADO = 960          # lado maior em que a máscara é calculada (a borda sai limpa e roda sem placa de vídeo)
 PINCELADA = 0.9     # segundos da pincelada
+
+
+def verificar():
+    import importlib.util
+    pacotes = [p for p in ('onnxruntime', 'numpy') if not importlib.util.find_spec(p)]
+    if pacotes: print('Falta instalar: pip install ' + ' '.join(pacotes))
+    if not os.path.exists(MODELO): print('Falta baixar o recorte (15 MB): python recortar.py --baixar')
+    if not pacotes and os.path.exists(MODELO): print('Recorte da pessoa pronto para usar.')
 
 
 def baixar():
@@ -40,12 +52,12 @@ def sessao():
     """Uma sessão por linha de trabalho: as cenas são recortadas ao mesmo tempo."""
     if not hasattr(_local, 's'):
         if not os.path.exists(MODELO):
-            sys.exit(f'Falta o arquivo que recorta a pessoa do fundo (15 MB, código aberto). Com o ok do aluno, rode: python recortar.py PASTA --baixar\n'
+            sys.exit(f'Falta o arquivo que recorta a pessoa do fundo (15 MB, código aberto). Com o ok do aluno, rode: python recortar.py --baixar\n'
                      f'Ele vem de {URL}')
         try:
             import onnxruntime as ort
         except ImportError:
-            sys.exit('Falta o onnxruntime. Rode: pip install onnxruntime')
+            sys.exit('Falta o onnxruntime. Com o ok do aluno, rode: pip install onnxruntime numpy')
         op = ort.SessionOptions(); op.intra_op_num_threads = 3; op.log_severity_level = 3
         gpu = [p for p in ('CUDAExecutionProvider', 'DmlExecutionProvider', 'CoreMLExecutionProvider') if p in ort.get_available_providers()]
         _local.s = ort.InferenceSession(MODELO, op, providers=gpu + ['CPUExecutionProvider'])
@@ -525,6 +537,8 @@ if __name__ == '__main__':
         with open(os.path.join(saida, '_pessoa.tmp'), 'rb') as f: p = pickle.load(f)
         for i, n0, n1, chave in json.loads(sys.argv[3]): p.cena(os.path.join(sys.argv[1], 'cortado.mp4'), {'id': i}, n0, n1, saida, chave)
         sys.exit()
+    if '--verificar' in sys.argv:
+        sys.exit(verificar())
     if '--baixar' in sys.argv:
         baixar()
     pasta = next((a for a in sys.argv[1:] if not a.startswith('--')), '')

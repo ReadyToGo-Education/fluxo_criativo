@@ -1,68 +1,66 @@
-"""Decide o que fica do vídeo gravado: corta respiros, pausas e os trechos errados.
+"""Prepara os cortes do vídeo no estilo animado, a partir dos que o /video-editar já fez.
 
-Uso: python cortar.py pasta [--remover "12-30,88-95"] [--pausa 0.30] [--zoom 1.15] [--foco 0.5,0.35]
-Lê pasta/palavras.json e grava pasta/segmentos.json.
---remover: faixas de índices de palavras que saem (tomada repetida, erro, frase abandonada).
+Uso: python cortar.py pasta [--remover "12-30,88-95"] [--pausa 0.3] [--zoom 1.15] [--foco 0.5,0.35]
+Lê pasta/palavras.json e pasta/automatico.json (do aproveitar.py); grava pasta/segmentos.json e pasta/fala.txt.
+Sem opções, os cortes são exatamente os do vídeo já editado.
+--remover: faixas de números de palavras (transcricao.txt) que saem além do que já saiu.
+--pausa: tira também as pausas acima desse tempo, em segundos, que o ritmo escolhido tinha deixado.
 Cada corte vira troca de enquadramento (aberto e fechado), para o corte não parecer pulo.
 """
 import argparse, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import ler, gravar, Linha, FPS
+from aproveitar import fora_dos
 
 ap = argparse.ArgumentParser()
-ap.add_argument('pasta'); ap.add_argument('--remover', default=''); ap.add_argument('--pausa', type=float, default=0.30)
+ap.add_argument('pasta'); ap.add_argument('--remover', default=''); ap.add_argument('--pausa', type=float, default=0)
 ap.add_argument('--zoom', type=float, default=1.15); ap.add_argument('--antes', type=float, default=0.08)
 ap.add_argument('--depois', type=float, default=0.12)
-ap.add_argument('--foco', default='0.5,0.35', help='onde fica o rosto, de 0 a 1 (x,y): 1,0.35 = rosto à direita, como em gravação de tela com câmera no canto')
+ap.add_argument('--foco', default='0.5,0.35', help='onde fica o rosto na gravação, de 0 a 1 (x,y): 0.5,0.35 = no meio; 0.9,0.35 = no canto direito')
 a = ap.parse_args()
 
 pal = ler(os.path.join(a.pasta, 'palavras.json'))
-fora = set()
+auto = os.path.join(a.pasta, 'automatico.json')
+if not os.path.exists(auto): sys.exit('Falta o automatico.json: rode aproveitar.py antes.')
+ficam = [tuple(x) for x in ler(auto)['manter']]
+
+
+def tira(ini, fim):
+    """Tira um pedaço (em segundos da gravação) dos trechos que ficam."""
+    global ficam
+    if fim > ini: ficam = [(x, y) for p, q in ficam for x, y in ((p, min(q, ini)), (max(p, fim), q)) if y > x]
+
+
+ultima = len(pal) - 1
 for faixa in filter(None, a.remover.replace(' ', '').split(',')):
     i, _, j = faixa.partition('-')
-    fora.update(range(int(i), int(j or i) + 1))
-
-fica = [p for p in pal if p['i'] not in fora]
-grupos = []
-for p in fica:
-    ultimo = grupos[-1][-1] if grupos else None
-    # novo trecho quando há pausa ou quando há palavras removidas no meio
-    if ultimo and p['s'] - ultimo['e'] <= a.pausa and p['i'] == ultimo['i'] + 1:
-        grupos[-1].append(p)
-    else:
-        grupos.append([p])
+    i, j = int(i), min(int(j or i), ultima)
+    # fica um respiro curto antes e depois, sem invadir a palavra vizinha
+    tira(min(pal[i]['s'], pal[i - 1]['e'] + a.depois) if i else 0, max(pal[j]['e'], pal[j + 1]['s'] - a.antes) if j < ultima else 1e9)
+if a.pausa:
+    for x, y in zip(pal, pal[1:]):
+        if y['s'] - x['e'] > a.pausa: tira(x['e'] + a.depois, y['s'] - a.antes)
 
 seg, saida, zoom, ultima_troca, quadros = [], 0.0, 1.0, -99.0, 0
-for k, g in enumerate(grupos):
-    ini = max(0.0, g[0]['s'] - a.antes)
-    fim = g[-1]['e'] + a.depois
-    # a margem nunca invade a palavra vizinha na gravação, mesmo quando ela foi removida
-    i0, i1 = g[0]['i'], g[-1]['i']
-    if i0 > 0:
-        ini = max(ini, pal[i0 - 1]['e'] + 0.02)
-    if i1 + 1 < len(pal):
-        fim = min(fim, pal[i1 + 1]['s'] - 0.02)
-    fim = max(fim, g[-1]['e'])
-    if seg and ini < seg[-1]['fim']:
-        ini = seg[-1]['fim']
-    if k + 1 < len(grupos):
-        fim = min(fim, grupos[k + 1][0]['s'] - 0.02)
+for ini, fim in ficam:
     # cada trecho tem um número inteiro de quadros: sem isso, cada corte atrasa um pouco e, no fim de um vídeo longo,
     # a legenda e os gráficos ficam segundos fora da fala
     n = int((fim - ini) * FPS + 1e-6)
-    if ini + n / FPS < g[-1]['e']:
-        n += 1
-    if n < 2:
-        continue
+    if n < 3: continue
     fim = ini + n / FPS
     # troca o enquadramento no corte, mas não troca de novo em menos de 2 s (evita piscar)
     if seg and saida - ultima_troca >= 2.0:
         zoom = 1.0 if zoom != 1.0 else a.zoom
         ultima_troca = saida
+    dentro = [p['i'] for p in pal if ini <= (p['s'] + p['e']) / 2 <= fim + 1 / FPS]
+    prox = next((p['i'] for p in pal if p['s'] >= ini), len(pal))
     seg.append({'ini': round(ini, 4), 'fim': round(fim, 4), 'saida': round(saida, 4), 'zoom': zoom,
-                'de': g[0]['i'], 'ate': g[-1]['i']})
+                'de': dentro[0] if dentro else prox, 'ate': dentro[-1] if dentro else prox - 1})       # trecho sem fala: nenhuma palavra
     quadros += n
     saida = quadros / FPS
+if not seg: sys.exit('Os cortes tiraram o vídeo inteiro. Confira as faixas de --remover.')
+fora = fora_dos(pal, [(s['ini'], s['fim'] + 1 / FPS) for s in seg])
+fica = [p for p in pal if p['i'] not in fora]
 
 fx, fy = (float(v) for v in a.foco.split(','))
 gravar(os.path.join(a.pasta, 'segmentos.json'), {'segmentos': seg, 'removidas': sorted(fora), 'foco': [fx, fy]})
